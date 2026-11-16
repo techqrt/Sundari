@@ -13,6 +13,10 @@ def artist_photo_upload_path(instance, filename):
 
 class ArtistProfile(models.Model):
     PROFILE_TYPE_CHOICES = [('freelance', 'Freelance'), ('studio', 'Studio')]
+    # The experience an artist picks, shown exactly as chosen (never averaged into one number). years_experience is kept
+    # alongside as the low end of the range, so sorting by experience and older app versions keep working.
+    EXPERIENCE_RANGE_CHOICES = [('0-1', '0-1 years'), ('1-3', '1-3 years'), ('3-5', '3-5 years'), ('5-10', '5-10 years'), ('10+', '10+ years')]
+    EXPERIENCE_RANGE_LOW_END = {'0-1': 0, '1-3': 1, '3-5': 3, '5-10': 5, '10+': 10}
 
     artist_id = models.AutoField(primary_key=True)
     user = models.OneToOneField(
@@ -23,11 +27,18 @@ class ArtistProfile(models.Model):
     display_name = models.CharField(max_length=100, null=True, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     instagram_url = models.URLField(max_length=300, null=True, blank=True)
+    # profile_type is the single value older app versions read and send. profile_types holds everything the artist works
+    # as (freelance, studio or both) as a comma-separated list; profile_type is always the first of them, so an older app
+    # keeps seeing one valid value. Kept as text, not a list column, because the profile responses are built by a table
+    # mapper that cannot hold list cells; ArtistsUtils.mapper turns it into a list for the API.
     profile_type = models.CharField(max_length=10, choices=PROFILE_TYPE_CHOICES, null=True, blank=True)
+    profile_types = models.CharField(max_length=20, blank=True, default='')
     profile_photo = models.FileField(upload_to=artist_photo_upload_path, null=True, blank=True)
     cover_photo = models.FileField(upload_to=artist_photo_upload_path, null=True, blank=True)
     bio = models.TextField(null=True, blank=True)
     years_experience = models.PositiveIntegerField(default=0)
+    # Null for artists who have not picked a range (all older ones): they keep showing years_experience as it was.
+    experience_range = models.CharField(max_length=5, choices=EXPERIENCE_RANGE_CHOICES, null=True, blank=True)
     city = models.CharField(max_length=100, null=True, blank=True)
     service_radius_km = models.PositiveIntegerField(default=50)
     # Snapshotted onto each booking (see customers.Booking) — informational for now.
@@ -137,9 +148,9 @@ class ArtistProfile(models.Model):
         else:
             return None
         return qs.values(
-            'artist_id', 'user_id', 'display_name', 'date_of_birth', 'instagram_url', 'profile_type',
+            'artist_id', 'user_id', 'display_name', 'date_of_birth', 'instagram_url', 'profile_type', 'profile_types',
             'profile_photo', 'cover_photo', 'travel_time_before_minutes', 'return_buffer_minutes',
-            'is_accepting_bookings', 'accepting_locked_by_admin', 'public_slug', 'profile_view_count', 'agreement_version', 'bio', 'years_experience', 'city',
+            'is_accepting_bookings', 'accepting_locked_by_admin', 'public_slug', 'profile_view_count', 'agreement_version', 'bio', 'years_experience', 'experience_range', 'city',
             'service_radius_km', 'avg_rating', 'total_reviews',
             'commission_rate', 'approval_status_id', 'portfolio_approval_status', 'base_address_id',
             'terms_accepted_at', 'submitted_for_review_at', 'rejection_reason',
@@ -151,6 +162,7 @@ class ArtistProfile(models.Model):
         user_id: int,
         bio: str = None,
         years_experience: int = None,
+        experience_range: str = None,
         city: str = None,
         service_radius_km: int = None,
         base_address_id: int = None,
@@ -161,6 +173,7 @@ class ArtistProfile(models.Model):
         date_of_birth=None,
         instagram_url: str = None,
         profile_type: str = None,
+        profile_types: list = None,
     ) -> None:
         profile = ArtistProfile.objects.get(user_id=user_id)
         if display_name is not None:
@@ -173,12 +186,31 @@ class ArtistProfile(models.Model):
             profile.date_of_birth = date_of_birth
         if instagram_url is not None:
             profile.instagram_url = instagram_url
-        if profile_type is not None:
+        if profile_types is not None:
+            # The full list the artist picked, in the order they picked it; the first becomes the single value.
+            profile.profile_types = ','.join(profile_types)
+            profile.profile_type = profile_types[0]
+        elif profile_type is not None:
+            # An older app sending the single value. If it is one of the artist's types, keep them all and just make it
+            # the first (so resubmitting a form cannot drop the other type); otherwise it becomes their only type.
+            current = [t for t in (profile.profile_types or '').split(',') if t]
+            if profile_type in current:
+                current.remove(profile_type)
+                profile.profile_types = ','.join([profile_type] + current)
+            else:
+                profile.profile_types = profile_type
             profile.profile_type = profile_type
         if bio is not None:
             profile.bio = bio
-        if years_experience is not None:
+        if experience_range is not None:
+            # A chosen range wins over a number sent with it; the number follows as the range's low end.
+            profile.experience_range = experience_range
+            profile.years_experience = ArtistProfile.EXPERIENCE_RANGE_LOW_END[experience_range]
+        elif years_experience is not None:
             profile.years_experience = years_experience
+            # A plain number no longer says which range the artist chose, so the stored range is cleared rather than
+            # left saying something that is not true.
+            profile.experience_range = None
         if city is not None:
             profile.city = city
         if service_radius_km is not None:
@@ -388,7 +420,7 @@ class ArtistProfile(models.Model):
         if sort_by:
             data = data.order_by(('-' if sort_order == 'desc' else '') + sort_by)
         return list(data.values(
-            'artist_id', 'user_id', 'bio', 'years_experience', 'city',
+            'artist_id', 'user_id', 'bio', 'years_experience', 'experience_range', 'city',
             'service_radius_km', 'approval_status_id', 'submitted_for_review_at', 'created_at',
         ))
 
@@ -409,7 +441,7 @@ class ArtistProfile(models.Model):
         if sort_by:
             data = data.order_by(('-' if sort_order == 'desc' else '') + sort_by)
         return list(data.values(
-            'artist_id', 'user_id', 'bio', 'years_experience', 'city',
+            'artist_id', 'user_id', 'bio', 'years_experience', 'experience_range', 'city',
             'service_radius_km', 'avg_rating', 'total_reviews',
             'commission_rate', 'approval_status_id', 'created_at', 'updated_at',
         ))

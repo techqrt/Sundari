@@ -16,7 +16,7 @@ from sunndari_apps.artists.serializers.response.get_all.get_all_profile import A
 from sunndari_apps.artists.utils import ArtistsUtils
 from urllib.parse import urlsplit
 
-from sunndari_apps.common.uploads import validate_image, absolute_file_url
+from sunndari_apps.common.uploads import process_uploaded_image, absolute_file_url
 from sunndari_apps.core.models.service_sub_category import ServiceSubCategory
 from sunndari_apps.core.models.location_type import LocationType
 from sunndari_apps.users.models.customer_address import CustomerAddress
@@ -39,8 +39,8 @@ class ArtistProfileView:
     # (commission rate, review/approval state, agreement, rejection reason, base address)
     # are only ever returned to the artist themselves.
     PUBLIC_PROFILE_FIELDS = (
-        'artist_id', 'user_id', 'display_name', 'instagram_url', 'profile_type', 'profile_photo',
-        'cover_photo', 'is_accepting_bookings', 'bio', 'years_experience', 'city', 'service_radius_km', 'avg_rating', 'total_reviews', 'created_at', 'updated_at',
+        'artist_id', 'user_id', 'display_name', 'instagram_url', 'profile_type', 'profile_types', 'profile_photo',
+        'cover_photo', 'is_accepting_bookings', 'bio', 'years_experience', 'experience_range', 'city', 'service_radius_km', 'avg_rating', 'total_reviews', 'created_at', 'updated_at',
     )
 
     @staticmethod
@@ -105,8 +105,10 @@ class ArtistProfileView:
                 date_of_birth=params.date_of_birth,
                 instagram_url=params.instagram_url,
                 profile_type=params.profile_type,
+                profile_types=params.profile_types,
                 bio=params.bio,
                 years_experience=params.years_experience,
+                experience_range=params.experience_range,
                 city=params.city,
                 service_radius_km=params.service_radius_km,
                 base_address_id=params.base_address_id,
@@ -267,9 +269,9 @@ class ArtistProfileView:
     def upload_photos_extract(self, params, profile_photo=None, cover_photo=None):
         if not profile_photo and not cover_photo:
             raise ValueError(Constants.photo_required)
-        for upload in (profile_photo, cover_photo):
-            if upload:
-                validate_image(upload)
+        # Accepted at phone-original size and stored as a small, metadata-free WebP (see common.uploads).
+        profile_photo = process_uploaded_image(profile_photo) if profile_photo else None
+        cover_photo = process_uploaded_image(cover_photo) if cover_photo else None
         with transaction.atomic():
             self._get_artist_profile(user_id=params.user_id)
             ArtistProfile.set_photos(

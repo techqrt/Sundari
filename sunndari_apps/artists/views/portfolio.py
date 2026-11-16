@@ -6,7 +6,10 @@ from rest_framework.response import Response
 
 from sunndari_apps.common.common import Common
 from sunndari_apps.common.utils import Utils
-from sunndari_apps.common.uploads import validate_portfolio_media
+from sunndari_apps.common.uploads import validate_portfolio_media, prepare_portfolio_video
+from sunndari_apps.common import video as video_tools
+from sunndari_apps.common.queueing import enqueue
+from sunndari_apps.artists.tasks import process_portfolio_video
 from sunndari_apps.common.dataclasses.request.get_all import GetAll
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.artists.models.portfolio import Portfolio
@@ -35,7 +38,13 @@ class PortfolioView:
     def create_extract(self, params, file):
         if not file:
             raise ValueError(Constants.file_required)
-        validate_portfolio_media(file, media_type=params.media_type)
+        # With ffmpeg on the server a video is checked quickly here and shrunk in the background; without it the old strict
+        # rules apply and the video is stored as sent, so nothing breaks before ffmpeg is installed.
+        process_video = params.media_type == 'video' and video_tools.ffmpeg_available()
+        if process_video:
+            prepare_portfolio_video(file)
+        else:
+            file = validate_portfolio_media(file, media_type=params.media_type)
         with transaction.atomic():
             profile = self._get_profile(user_id=params.user_id)
             if params.is_work_sample:
@@ -52,10 +61,16 @@ class PortfolioView:
                 sub_category_id=params.sub_category_id,
                 caption=params.caption,
                 is_work_sample=params.is_work_sample,
+                original_file=file if process_video else None,
             )
+            if process_video:
+                transaction.on_commit(lambda: enqueue(process_portfolio_video, portfolio_id))
         return Response(
             status=status.HTTP_201_CREATED,
-            data=Utils.success_response_data(message='Portfolio item added successfully', data={'portfolio_id': portfolio_id})
+            data=Utils.success_response_data(
+                message='Portfolio item added successfully' if not process_video else 'Video uploaded; it is being processed',
+                data={'portfolio_id': portfolio_id, 'processing_status': 'pending' if process_video else 'ready'},
+            )
         )
 
     @Common().exception_handler
@@ -117,6 +132,7 @@ class PortfolioView:
             Portfolio.get_all(
                 artist_id=profile.artist_id,
                 only_active=is_foreign,
+                only_ready=is_foreign,                      # a customer never sees a video that is still being processed
                 sort_by=reversed_mapped.get(params.sort_by, ''),
                 sort_order=params.sort_order,
                 filter_key=reversed_mapped.get(params.filter_key, ''),

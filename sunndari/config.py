@@ -24,6 +24,34 @@ class Configurations:
     otp_expiry_minutes = 10
     # Minimum gap between two OTP requests for the same account (phone login).
     otp_resend_seconds = 60
+    # Photos (profile, cover, package, portfolio) are accepted at phone-original size and re-encoded by the server; the
+    # stored file is a small WebP. The limits below only protect the server from abuse (a 25 MB file, a 200-megapixel
+    # image), they are not the size the app has to compress to.
+    image_input_max_mb = 25
+    image_max_megapixels = 60
+    # The longest side of a stored image. Phone photos (12 MP is about 4000 pixels wide) are not resized at all; only
+    # larger ones are brought down, keeping the aspect ratio.
+    image_max_side_px = 4096
+    image_quality = 82
+    # 'WEBP' or 'AVIF'. WebP is what every Android and iOS version the apps run on can show; AVIF is smaller but not
+    # shown by every device, so it is opt-in until the whole pipeline is known to handle it.
+    image_output_format = 'WEBP'
+    # Portfolio videos are accepted at phone-original size and shrunk by the server in the background (see common/video.py):
+    # an H.264 + AAC MP4 no wider than 1080 pixels on its short side. The limits protect the server, they are not the size
+    # the app has to compress to. Everything below only matters once ffmpeg is installed on the server.
+    # Whether completing a booking needs the artist's photo of the finished service (see BookingCompletionProof). On by
+    # default. Apps update later than the server: set COMPLETION_PROOF_REQUIRED=False in the server's .env until the artist
+    # app that uploads the photo is out, so artists still on the old app can finish bookings, and turn it on afterwards.
+    completion_proof_required = config('COMPLETION_PROOF_REQUIRED', default=True, cast=bool)
+    video_max_mb = 300
+    video_max_seconds = 90
+    video_short_side_px = 1080
+    video_crf = 26                   # H.264 quality: lower is better and bigger; 23 is x264's own default
+    video_preset = 'fast'
+    video_audio_kbps = 128
+    video_threads = 2                # keeps one encode from taking every core of the server
+    video_probe_timeout_seconds = 20
+    video_transcode_timeout_seconds = 900
     otp_max_attempts = 3
     account_lockout_attempts = 5
     account_lockout_minutes = 30
@@ -31,6 +59,9 @@ class Configurations:
     slot_lock_minutes = 15
     on_my_way_window_hours = 2
     min_booking_advance_hours = 2
+    # Appointments may only START on this grid (:00 and :30). It is the gap between start times, not how long a service
+    # takes: a 90-minute service still starts on the half hour and simply occupies three of these steps.
+    slot_interval_minutes = 30
     booking_missed_grace_hours = 2
     reschedule_response_hours = 24
     # An unpaid payment order older than this is considered abandoned (it no longer blocks a new one).

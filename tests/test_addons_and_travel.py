@@ -452,7 +452,7 @@ class TravelBufferTest(TestCase):
         seed_booking_statuses()
         self.artist_client, self.artist_user, self.profile = make_artist(phone_number='+919000002400')
         ArtistProfile.objects.filter(artist_id=self.profile.artist_id).update(
-            travel_time_before_minutes=30, return_buffer_minutes=15)
+            travel_time_before_minutes=30, return_buffer_minutes=30)
         self.package = make_package(self.profile, price=1000, duration=60)
         self.home = make_location_type('Home Visit')
         self.studio = make_location_type('Studio')
@@ -472,33 +472,34 @@ class TravelBufferTest(TestCase):
     def test_snapshots_are_taken_only_for_home_visits(self):
         home = self._book('10:00:00').data['data']['booking_id']
         studio = self._book('15:00:00', location=self.studio).data['data']['booking_id']
-        self.assertEqual((Booking.objects.get(booking_id=home).travel_minutes_before, Booking.objects.get(booking_id=home).return_buffer_minutes), (30, 15))
+        self.assertEqual((Booking.objects.get(booking_id=home).travel_minutes_before, Booking.objects.get(booking_id=home).return_buffer_minutes), (30, 30))
         self.assertEqual((Booking.objects.get(booking_id=studio).travel_minutes_before, Booking.objects.get(booking_id=studio).return_buffer_minutes), (0, 0))
 
-    def test_next_home_visit_needs_return_plus_travel_gap(self):
-        self.assertEqual(self._book('10:00:00').status_code, 201)            # 10:00-11:00, occupies 09:30-11:15
-        self.assertEqual(self._book('11:15:00').status_code, 400)            # own travel starts 10:45 -> clash
-        self.assertEqual(self._book('11:30:00').status_code, 400)            # travel starts 11:00 -> clash
-        self.assertEqual(self._book('11:45:00').status_code, 201)            # travel starts 11:15 == end of window -> ok
+    def test_consecutive_home_visits_share_one_trip(self):
+        # R5: back-to-back Home Visits are one chain: travel before the first, return after the last, nothing between.
+        self.assertEqual(self._book('10:00:00').status_code, 201)            # 10:00-11:00, trip 09:30-11:30 so far
+        self.assertEqual(self._book('11:00:00').status_code, 201)            # straight on: no travel and no return between
+        self.assertEqual(self._book('12:00:00').status_code, 201)            # and again: the chain's trip is now 09:30-13:30
+        self.assertEqual(self._book('10:30:00').status_code, 400)            # overlapping visits never chain
 
-    def test_booking_before_an_existing_one_also_needs_room(self):
-        self.assertEqual(self._book('12:00:00').status_code, 201)            # occupies 11:30-13:15
-        self.assertEqual(self._book('10:30:00').status_code, 400)            # 10:30-11:30 + 15 return = 11:45 > 11:30 -> clash
-        self.assertEqual(self._book('09:45:00').status_code, 201)            # ends 10:45 + 15 = 11:00 <= 11:30
+    def test_a_studio_booking_before_a_home_visit_still_needs_the_travel_time(self):
+        self.assertEqual(self._book('12:00:00').status_code, 201)            # home visit: travel from 11:30
+        self.assertEqual(self._book('11:00:00', location=self.studio).status_code, 400)   # studio 11:00-12:00 touches the travel
+        self.assertEqual(self._book('10:30:00', location=self.studio).status_code, 201)   # ends 11:30: just clears the travel
 
     def test_exact_touching_windows_are_allowed(self):
-        self.assertEqual(self._book('10:00:00').status_code, 201)            # window ends 11:15
-        self.assertEqual(self._book('11:45:00').status_code, 201)            # window starts 11:15
+        self.assertEqual(self._book('10:00:00').status_code, 201)            # window ends 11:30
+        self.assertEqual(self._book('12:00:00').status_code, 201)            # window starts 11:30
         self.assertEqual(Booking.objects.count(), 2)
 
     def test_studio_booking_after_a_home_visit_still_waits_for_the_return_trip(self):
-        self.assertEqual(self._book('10:00:00').status_code, 201)            # return trip until 11:15
-        self.assertEqual(self._book('11:05:00', location=self.studio).status_code, 400)
-        self.assertEqual(self._book('11:15:00', location=self.studio).status_code, 201)
+        self.assertEqual(self._book('10:00:00').status_code, 201)            # return trip until 11:30
+        self.assertEqual(self._book('11:00:00', location=self.studio).status_code, 400)
+        self.assertEqual(self._book('11:30:00', location=self.studio).status_code, 201)
 
     def test_home_visit_after_a_studio_booking_needs_travel_time(self):
         self.assertEqual(self._book('10:00:00', location=self.studio).status_code, 201)   # no buffers, ends 11:00
-        self.assertEqual(self._book('11:15:00').status_code, 400)            # travel from 10:45
+        self.assertEqual(self._book('11:00:00').status_code, 400)            # travel from 10:30
         self.assertEqual(self._book('11:30:00').status_code, 201)
 
     def test_two_studio_bookings_behave_exactly_as_before(self):
@@ -513,22 +514,22 @@ class TravelBufferTest(TestCase):
 
     def test_cancelled_bookings_release_their_buffers(self):
         booking_id = self._book('10:00:00').data['data']['booking_id']
-        self.assertEqual(self._book('11:15:00').status_code, 400)
+        self.assertEqual(self._book('11:00:00', location=self.studio).status_code, 400)   # the home visit's return trip
         Booking.objects.filter(booking_id=booking_id).update(status=type(Booking.objects.get(booking_id=booking_id).status).objects.get(name='cancelled'))
-        self.assertEqual(self._book('11:15:00').status_code, 201)
+        self.assertEqual(self._book('11:00:00', location=self.studio).status_code, 201)
 
     def test_changing_the_artists_buffers_does_not_move_existing_bookings(self):
-        self.assertEqual(self._book('10:00:00').status_code, 201)            # snapshot 30/15
+        self.assertEqual(self._book('10:00:00').status_code, 201)            # snapshot 30/30
         ArtistProfile.objects.filter(artist_id=self.profile.artist_id).update(travel_time_before_minutes=0, return_buffer_minutes=0)
-        # the old booking still occupies 09:30-11:15, a zero-buffer home visit just needs to clear that
-        self.assertEqual(self._book('11:00:00').status_code, 400)
-        self.assertEqual(self._book('11:15:00').status_code, 201)
+        # the old booking still occupies 09:30-11:30; a studio booking (which cannot share its trip) must clear that
+        self.assertEqual(self._book('11:00:00', location=self.studio).status_code, 400)
+        self.assertEqual(self._book('11:30:00', location=self.studio).status_code, 201)
 
     def test_legacy_bookings_without_snapshots_count_as_zero_buffers(self):
         from tests.test_customers import make_booking
         make_booking(self.customer_user, self.profile, self.package, self.studio, self.date, '10:00', '11:00', status_name='confirmed')
         self.assertIsNone(Booking.objects.get().travel_minutes_before)
-        self.assertEqual(self._book('11:15:00').status_code, 400)            # own travel (30) still applies
+        self.assertEqual(self._book('11:00:00').status_code, 400)            # own travel (30) still applies
         self.assertEqual(self._book('11:30:00').status_code, 201)
 
     def test_availability_endpoint_shows_blocked_windows_and_buffers(self):
@@ -536,8 +537,8 @@ class TravelBufferTest(TestCase):
         data = self.customer.get('/customers/artists/availability/', {
             'artist_id': self.profile.artist_id, 'booking_date': self.date.strftime('%d-%m-%y')}).data['data']
         self.assertEqual([(str(r['startTime']), str(r['endTime'])) for r in data['bookedRanges']], [('10:00:00', '11:00:00')])
-        self.assertEqual([(str(r['startTime']), str(r['endTime'])) for r in data['blockedRanges']], [('09:30:00', '11:15:00')])
-        self.assertEqual((data['bufferBeforeMinutes'], data['bufferAfterMinutes']), (30, 15))
+        self.assertEqual([(str(r['startTime']), str(r['endTime'])) for r in data['blockedRanges']], [('09:30:00', '11:30:00')])
+        self.assertEqual((data['bufferBeforeMinutes'], data['bufferAfterMinutes']), (30, 30))
 
     def test_reschedule_respects_buffers_and_ignores_the_booking_itself(self):
         confirmed = Booking.objects.get(booking_id=self._book('10:00:00').data['data']['booking_id'])
@@ -547,8 +548,8 @@ class TravelBufferTest(TestCase):
         request = lambda start: self.artist_client.post('/artists/bookings/reschedule/request/', {
             'booking_id': confirmed.booking_id, 'proposed_date': self.date.strftime('%d-%m-%y'),
             'proposed_start_time': start}, format='json')
-        self.assertEqual(request('12:30:00').status_code, 400)               # 12:30-13:30 +15 = 13:45 vs other's 13:30 start -> clash
-        self.assertEqual(request('11:45:00').status_code, 201)               # 11:45-12:45, window 11:15-13:00 fits before 13:30
+        self.assertEqual(request('13:30:00').status_code, 400)               # 13:30-14:30 overlaps the other visit at 14:00
+        self.assertEqual(request('11:30:00').status_code, 201)               # 11:30-12:30 fits (ignoring its own old slot)
         reschedule = BookingReschedule.objects.get()
         self.assertEqual(self.customer.put('/customers/bookings/reschedule/respond/', {
             'reschedule_id': reschedule.reschedule_id, 'decision': 'accepted'}, format='json').status_code, 200)

@@ -11,6 +11,7 @@ from django.utils import timezone as dj_timezone
 from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.customers.models import Booking
 
+from tests.booking_proof import add_proof, upload_proof
 from tests.test_customers import (
     make_artist, make_customer, make_sub_category, make_package, make_location_type, make_booking,
     make_paid_payment, seed_booking_statuses,
@@ -71,6 +72,8 @@ class BookingStateMatrixTest(TestCase):
         if state == 'confirmed' or state == 'on_my_way' or state == 'arrived' or state.startswith('in_') or state == 'completion_requested':
             fields.setdefault('expires_at', None)
         Booking.objects.filter(booking_id=booking.booking_id).update(**fields)
+        if state in ('in_progress', 'completion_requested'):
+            add_proof(booking.booking_id)          # the artist's photo of the finished service
         return artist_client, customer_client, booking.booking_id
 
     def call(self, action, artist_client, customer_client, booking_id):
@@ -109,6 +112,8 @@ class BookingStateMatrixTest(TestCase):
         self.assertEqual(artist_client.put('/artists/bookings/start_pin/verify/',
                                            {'booking_id': booking_id, 'start_service_pin': pin}, format='json').status_code, 200)
         self.assertEqual(self.call('customer_completion_pin', artist_client, customer_client, booking_id).status_code, 400)
+        self.assertEqual(self.call('completion_request', artist_client, customer_client, booking_id).status_code, 400)   # no photo yet
+        self.assertEqual(upload_proof(artist_client, booking_id).status_code, 200)
         self.assertEqual(self.call('completion_request', artist_client, customer_client, booking_id).status_code, 200)
         done_pin = customer_client.get('/customers/bookings/completion_pin/', {'booking_id': booking_id}).data['data']['completionPin']
         self.assertEqual(artist_client.put('/artists/bookings/completion_pin/verify/',

@@ -87,7 +87,10 @@ class PricingPackageController:
         return PricingPackageView().get_all_extract(params=request.params)
 
     @extend_schema(
-        description='Upload or replace the service photo of one of your packages (multipart: package_id, photo).',
+        description=(
+            'Upload or replace the service photo of one of your packages (multipart: package_id, photo; JPEG/PNG/WEBP up to '
+            '25 MB: the server stores it as a small WebP, see profile/photo/upload).'
+        ),
         request={'multipart/form-data': UploadPackagePhotoSerializer},
         responses=SwaggerPage.response(description='Package photo uploaded successfully'),
         tags=['Artists - Packages'],

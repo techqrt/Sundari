@@ -7,6 +7,7 @@ from django.utils import timezone
 from sunndari_apps.customers.models import Booking
 from sunndari_apps.notifications.models.notification import Notification
 
+from tests.booking_proof import add_proof, upload_proof
 from tests.test_customers import (
     make_artist, make_customer, make_sub_category, make_package, make_location_type, make_booking, next_weekday,
 )
@@ -25,6 +26,7 @@ class RequestCompletionPinTest(TestCase):
             self.customer, self.profile, package, make_location_type(),
             booking_date=next_weekday(2), start_time='10:00:00', end_time='11:00:00', status_name='in_progress',
         )
+        add_proof(self.booking.booking_id)          # the artist's photo of the finished service
 
     def request(self, booking=None, client=None):
         return (client or self.artist_client).put(

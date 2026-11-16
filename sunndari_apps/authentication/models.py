@@ -104,6 +104,16 @@ class User(AbstractBaseUser):
         ).first()
 
     @staticmethod
+    def release_fcm_token(token: str, except_user_id: int = None) -> None:
+        """A device token belongs to one account at a time. When it is registered for a user, any other account still
+        holding the same token (the previous owner of a shared phone, who logged out) lets it go, so that account's
+        pushes can never reach this device."""
+        holders = User.objects.filter(fcm_token=token)
+        if except_user_id is not None:
+            holders = holders.exclude(user_id=except_user_id)
+        holders.update(fcm_token=None)
+
+    @staticmethod
     def update(
         user_id: int,
         name: str = None,
@@ -122,6 +132,8 @@ class User(AbstractBaseUser):
         if role is not None:
             user.role = role
         if fcm_token is not None:
+            if fcm_token.strip():
+                User.release_fcm_token(fcm_token, except_user_id=user_id)
             user.fcm_token = fcm_token
         user.save()
         return user.user_id

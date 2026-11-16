@@ -30,6 +30,7 @@ from sunndari_apps.core.models import LocationType
 from sunndari_apps.customers.models import Booking
 from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.wallet.models import CoinConfig, CoinTransaction, CustomerWallet
+from tests.booking_proof import upload_proof
 from tests.booking_address import address_for
 from tests.test_customers import (
     IST, make_artist, make_customer, make_location_type, make_package, make_sub_category, seed_booking_statuses,
@@ -107,7 +108,9 @@ class SalonLifecycleBase(TestCase):
         return resp.json()['data']['salonAddresses']
 
     def start_at(self, hours_ahead=3, extra_days=0):
-        return (timezone.now() + timedelta(hours=hours_ahead, days=extra_days)).astimezone(IST)
+        """An appointment start on the 30-minute grid (the next :00 or :30), at least hours_ahead from now."""
+        moment = (timezone.now() + timedelta(hours=hours_ahead, days=extra_days)).astimezone(IST).replace(second=0, microsecond=0)
+        return moment + timedelta(minutes=(30 - moment.minute % 30) % 30)
 
     def book(self, location_type, when, client=None, **extra):
         body = {'artist_id': self.profile.artist_id, 'package_id': self.package.package_id,
@@ -205,16 +208,17 @@ class SalonFullLifecycleTest(SalonLifecycleBase):
         near = self.start_at(1)
         booking.booking_date, booking.start_time = near.date(), near.time()
         booking.save()
+        # In-Salon has no On My Way or Arrived: the artist taps Start Service and the customer reads out the PIN.
         self.assertEqual(self.artist_client.put('/artists/bookings/on_my_way/', {'booking_id': booking_id},
-                                                format='json').status_code, 200)
-        self.assert_both_see(booking_id, chosen)
-        self.assertEqual(self.artist_client.put('/artists/bookings/arrived/', {'booking_id': booking_id},
+                                                format='json').status_code, 400)
+        self.assertEqual(self.artist_client.put('/artists/bookings/start_pin/request/', {'booking_id': booking_id},
                                                 format='json').status_code, 200)
         self.assert_both_see(booking_id, chosen)
         pin = self.customer_client.get('/customers/bookings/start_pin/', {'booking_id': booking_id}).data['data']['startServicePin']
         self.assertEqual(self.artist_client.put('/artists/bookings/start_pin/verify/', {
             'booking_id': booking_id, 'start_service_pin': pin}, format='json').status_code, 200)
         self.assert_both_see(booking_id, chosen)
+        self.assertEqual(upload_proof(self.artist_client, booking_id).status_code, 200)
         self.assertEqual(self.artist_client.put('/artists/bookings/completion_pin/request/', {'booking_id': booking_id},
                                                 format='json').status_code, 200)
         pin = self.customer_client.get('/customers/bookings/completion_pin/', {'booking_id': booking_id}).data['data']['completionPin']
@@ -293,11 +297,11 @@ class SalonFullLifecycleTest(SalonLifecycleBase):
         self.assertEqual(self.book(self.salon_type, first, salon_address_id=salon).status_code, 201)
         second = self.book(self.salon_type, first + timedelta(minutes=30), salon_address_id=salon)
         self.assertEqual(second.status_code, 201, second.content)
-        clash = self.book(self.salon_type, first + timedelta(minutes=15), salon_address_id=salon)
         # (an unpaid pending booking holds no slot, so the clash only shows once the first is paid)
         self.pay(Booking.objects.order_by('booking_id').first().booking_id)
-        clash = self.book(self.salon_type, first + timedelta(minutes=15), salon_address_id=salon)
+        clash = self.book(self.salon_type, first, salon_address_id=salon)
         self.assertEqual(clash.status_code, 400)
+        self.assertIn(Constants.double_booking, clash.json()['message'])
 
 
 class SalonLogicChecksTest(SalonLifecycleBase):

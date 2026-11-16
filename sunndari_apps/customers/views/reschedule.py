@@ -16,6 +16,7 @@ from sunndari_apps.customers.slot_rules import validate_slot
 from sunndari_apps.customers.serializers.response.get_all.get_all_reschedule import RescheduleResponseGetAllSerializer
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari.constants import Constants
+from sunndari_apps.core.models.location_type import LocationType
 
 
 class CustomerRescheduleView:
@@ -47,6 +48,8 @@ class CustomerRescheduleView:
                     reschedule.proposed_end_time, exclude_booking_id=booking.booking_id,
                     travel_before=booking.travel_minutes_before or 0,
                     return_buffer=booking.return_buffer_minutes or 0,
+                    is_home=booking.location_type.name == LocationType.HOME_VISIT,
+                    enforce_grid=False,
                 )
                 Booking.reschedule_slot(
                     booking_id=booking.booking_id,

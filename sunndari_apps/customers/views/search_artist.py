@@ -55,7 +55,7 @@ class SearchArtistView:
 
         pages = Paginator(
             qs.values(
-                'artist_id', 'user__name', 'bio', 'city', 'years_experience',
+                'artist_id', 'user__name', 'bio', 'city', 'years_experience', 'experience_range',
                 'avg_rating', 'total_reviews', 'starting_price',
             ),
             per_page=params.limit,

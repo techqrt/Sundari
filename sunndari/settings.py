@@ -286,6 +286,10 @@ CELERY_BEAT_SCHEDULE = {
         # Each payment backs off on its own (1m, 2m, 4m ... capped); this is just how often the queue is looked at.
         'schedule': 300.0,
     },
+    'requeue-stuck-portfolio-videos': {
+        'task': 'sunndari_apps.artists.tasks.requeue_stuck_portfolio_videos',
+        'schedule': 300.0,
+    },
     'retry-owed-registration-refunds': {
         'task': 'sunndari_apps.payments.tasks.retry_owed_registration_refunds',
         'schedule': 300.0,

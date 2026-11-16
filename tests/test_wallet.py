@@ -10,6 +10,7 @@ from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.payments.models import Payment
 from sunndari_apps.wallet.models import CustomerWallet, CoinTransaction, CoinConfig, RedemptionTier
 
+from tests.booking_proof import add_proof, upload_proof
 from tests.test_customers import (
     make_user, make_customer, make_artist, make_sub_category, make_location_type, make_package, make_booking,
     next_weekday, seed_payment_statuses,
@@ -346,6 +347,7 @@ class AwardCashbackTest(TestCase):
         booking.completion_pin = 4444
         booking.completion_pin_expiry = timezone.now() + timedelta(hours=2)
         booking.save()
+        add_proof(booking.booking_id)
 
         stale_snapshot = Booking.get_lifecycle_state(booking_id=booking.booking_id)
 
@@ -394,6 +396,7 @@ class CashbackCompletionIntegrationTest(TestCase):
         booking.completion_pin = 4321
         booking.completion_pin_expiry = timezone.now() + timedelta(hours=2)
         booking.save()
+        add_proof(booking.booking_id)
         return artist_client, customer, booking
 
     def test_successful_completion_credits_cashback(self):

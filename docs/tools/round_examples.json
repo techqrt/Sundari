@@ -1,0 +1,3969 @@
+[
+ {
+  "method": "POST",
+  "path": "/artists/locations/add/",
+  "query": null,
+  "request": {
+   "location_type_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Location preference added successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/locations/add/",
+  "query": null,
+  "request": {
+   "location_type_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Location preference added successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/locations/add/",
+  "query": null,
+  "request": {
+   "location_type_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Location preference added successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/profile/update/",
+  "query": null,
+  "request": {
+   "experience_range": "3-5",
+   "profile_types": [
+    "studio",
+    "freelance"
+   ],
+   "bio": "Bridal makeup",
+   "travel_time_before_minutes": 30,
+   "return_buffer_minutes": 30
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Profile updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/profile/photo/upload/",
+  "query": null,
+  "request": {
+   "profile_photo": "<file me.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Photos uploaded successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/salon_addresses/create/",
+  "query": null,
+  "request": {
+   "name": "Gomti Nagar Studio",
+   "address_line_1": "Gomti Nagar Studio Road",
+   "city": "Lucknow",
+   "pin_code": "226010",
+   "latitude": "26.846694",
+   "longitude": "80.946166",
+   "address_line_2": "Near Metro Pillar 120"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Salon address added successfully",
+   "data": {
+    "salon_address_id": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/salon_addresses/create/",
+  "query": null,
+  "request": {
+   "name": "Hazratganj Studio",
+   "address_line_1": "Hazratganj Studio Road",
+   "city": "Lucknow",
+   "pin_code": "226010",
+   "latitude": "26.85",
+   "longitude": "80.94"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Salon address added successfully",
+   "data": {
+    "salon_address_id": 2
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/portfolio/create/",
+  "query": null,
+  "request": {
+   "media_type": "image",
+   "sub_category_id": 1,
+   "file": "<file work.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Portfolio item added successfully",
+   "data": {
+    "portfolio_id": 1,
+    "processing_status": "ready"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/portfolio/create/",
+  "query": null,
+  "request": {
+   "media_type": "video",
+   "sub_category_id": 1,
+   "file": "<file clip.mp4>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Portfolio item added successfully",
+   "data": {
+    "portfolio_id": 2,
+    "processing_status": "ready"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "profile": {
+     "artistId": 1,
+     "userId": 2,
+     "displayName": null,
+     "instagramUrl": null,
+     "profileType": "studio",
+     "profileTypes": [
+      "studio",
+      "freelance"
+     ],
+     "isAcceptingBookings": true,
+     "bio": "Bridal makeup",
+     "yearsExperience": 3,
+     "experienceRange": "3-5",
+     "city": null,
+     "serviceRadiusKm": 50,
+     "avgRating": "0.00",
+     "totalReviews": 0,
+     "commissionRate": "10.00",
+     "approvalStatusId": 2,
+     "createdAt": "2026-11-16T06:24:38.580809+00:00",
+     "updatedAt": "2026-11-16T06:24:38.882238+00:00"
+    },
+    "packages": [
+     {
+      "packageId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "name": "Basic Package",
+      "price": "1500.00",
+      "durationMinutes": 30,
+      "description": null,
+      "makeupType": null,
+      "productDetails": null,
+      "photoUrl": null,
+      "isActive": true,
+      "createdAt": "2026-11-16T06:24:38.582372+00:00",
+      "updatedAt": "2026-11-16T06:24:38.582432+00:00",
+      "brands": [],
+      "category": {
+       "categoryId": 1,
+       "name": "Bridal Makeup"
+      },
+      "inclusions": []
+     }
+    ],
+    "portfolio": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/artist_1/ad89e7d971904af1ab1427a3a594c9a9.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": null,
+      "approvalStatusId": 1,
+      "isActive": true,
+      "createdAt": "2026-11-16T06:24:38.887956+00:00",
+      "updatedAt": "2026-11-16T06:24:38.888572+00:00",
+      "posterUrl": "",
+      "durationSeconds": null,
+      "processingStatus": "ready"
+     },
+     {
+      "portfolioId": 2,
+      "artistId": 1,
+      "fileUrl": "portfolios/artist_1/4234430f81b94648879b60e7efc6b207.mp4",
+      "mediaType": "video",
+      "subCategoryId": 1,
+      "caption": null,
+      "approvalStatusId": 1,
+      "isActive": true,
+      "createdAt": "2026-11-16T06:24:38.890121+00:00",
+      "updatedAt": "2026-11-16T06:24:38.890590+00:00",
+      "posterUrl": "",
+      "durationSeconds": null,
+      "processingStatus": "ready"
+     }
+    ],
+    "services": [],
+    "addOns": [],
+    "serviceAreas": [],
+    "salonAddresses": [
+     {
+      "salonAddressId": 1,
+      "name": "Gomti Nagar Studio",
+      "addressLine1": "Gomti Nagar Studio Road",
+      "addressLine2": "Near Metro Pillar 120",
+      "city": "Lucknow",
+      "pinCode": "226010",
+      "latitude": 26.846694,
+      "longitude": 80.946166
+     },
+     {
+      "salonAddressId": 2,
+      "name": "Hazratganj Studio",
+      "addressLine1": "Hazratganj Studio Road",
+      "addressLine2": null,
+      "city": "Lucknow",
+      "pinCode": "226010",
+      "latitude": 26.85,
+      "longitude": 80.94
+     }
+    ]
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/availability/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1,
+   "booking_date": "17-11-26",
+   "package_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "artistId": 1,
+    "bookingDate": "2026-11-17",
+    "dayOfWeek": 1,
+    "isBlocked": false,
+    "workingWindow": {
+     "startTime": "00:00:00",
+     "endTime": "23:59:00",
+     "locationTypeId": null
+    },
+    "bookedRanges": [],
+    "blockedRanges": [],
+    "bufferBeforeMinutes": 30,
+    "bufferAfterMinutes": 30,
+    "slotIntervalMinutes": 30,
+    "durationMinutes": 30,
+    "availableSlots": [
+     {
+      "startTime": "00:00:00",
+      "endTime": "00:30:00"
+     },
+     {
+      "startTime": "00:30:00",
+      "endTime": "01:00:00"
+     },
+     {
+      "startTime": "01:00:00",
+      "endTime": "01:30:00"
+     },
+     {
+      "startTime": "01:30:00",
+      "endTime": "02:00:00"
+     },
+     {
+      "startTime": "02:00:00",
+      "endTime": "02:30:00"
+     },
+     {
+      "startTime": "02:30:00",
+      "endTime": "03:00:00"
+     },
+     {
+      "startTime": "03:00:00",
+      "endTime": "03:30:00"
+     },
+     {
+      "startTime": "03:30:00",
+      "endTime": "04:00:00"
+     },
+     {
+      "startTime": "04:00:00",
+      "endTime": "04:30:00"
+     },
+     {
+      "startTime": "04:30:00",
+      "endTime": "05:00:00"
+     },
+     {
+      "startTime": "05:00:00",
+      "endTime": "05:30:00"
+     },
+     {
+      "startTime": "05:30:00",
+      "endTime": "06:00:00"
+     },
+     {
+      "startTime": "06:00:00",
+      "endTime": "06:30:00"
+     },
+     {
+      "startTime": "06:30:00",
+      "endTime": "07:00:00"
+     },
+     {
+      "startTime": "07:00:00",
+      "endTime": "07:30:00"
+     },
+     {
+      "startTime": "07:30:00",
+      "endTime": "08:00:00"
+     },
+     {
+      "startTime": "08:00:00",
+      "endTime": "08:30:00"
+     },
+     {
+      "startTime": "08:30:00",
+      "endTime": "09:00:00"
+     },
+     {
+      "startTime": "09:00:00",
+      "endTime": "09:30:00"
+     },
+     {
+      "startTime": "09:30:00",
+      "endTime": "10:00:00"
+     },
+     {
+      "startTime": "10:00:00",
+      "endTime": "10:30:00"
+     },
+     {
+      "startTime": "10:30:00",
+      "endTime": "11:00:00"
+     },
+     {
+      "startTime": "11:00:00",
+      "endTime": "11:30:00"
+     },
+     {
+      "startTime": "11:30:00",
+      "endTime": "12:00:00"
+     },
+     {
+      "startTime": "12:00:00",
+      "endTime": "12:30:00"
+     },
+     {
+      "startTime": "12:30:00",
+      "endTime": "13:00:00"
+     },
+     {
+      "startTime": "13:00:00",
+      "endTime": "13:30:00"
+     },
+     {
+      "startTime": "13:30:00",
+      "endTime": "14:00:00"
+     },
+     {
+      "startTime": "14:00:00",
+      "endTime": "14:30:00"
+     },
+     {
+      "startTime": "14:30:00",
+      "endTime": "15:00:00"
+     },
+     {
+      "startTime": "15:00:00",
+      "endTime": "15:30:00"
+     },
+     {
+      "startTime": "15:30:00",
+      "endTime": "16:00:00"
+     },
+     {
+      "startTime": "16:00:00",
+      "endTime": "16:30:00"
+     },
+     {
+      "startTime": "16:30:00",
+      "endTime": "17:00:00"
+     },
+     {
+      "startTime": "17:00:00",
+      "endTime": "17:30:00"
+     },
+     {
+      "startTime": "17:30:00",
+      "endTime": "18:00:00"
+     },
+     {
+      "startTime": "18:00:00",
+      "endTime": "18:30:00"
+     },
+     {
+      "startTime": "18:30:00",
+      "endTime": "19:00:00"
+     },
+     {
+      "startTime": "19:00:00",
+      "endTime": "19:30:00"
+     },
+     {
+      "startTime": "19:30:00",
+      "endTime": "20:00:00"
+     },
+     {
+      "startTime": "20:00:00",
+      "endTime": "20:30:00"
+     },
+     {
+      "startTime": "20:30:00",
+      "endTime": "21:00:00"
+     },
+     {
+      "startTime": "21:00:00",
+      "endTime": "21:30:00"
+     },
+     {
+      "startTime": "21:30:00",
+      "endTime": "22:00:00"
+     },
+     {
+      "startTime": "22:00:00",
+      "endTime": "22:30:00"
+     },
+     {
+      "startTime": "22:30:00",
+      "endTime": "23:00:00"
+     },
+     {
+      "startTime": "23:00:00",
+      "endTime": "23:30:00"
+     }
+    ],
+    "serverTime": "2026-11-16T06:24:38.905748Z"
+   }
+  },
+  "type": "application/json",
+  "cache": "no-store"
+ },
+ {
+  "method": "GET",
+  "path": "/artists/availability/slots/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_date": "17-11-26",
+   "package_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "artistId": 1,
+    "bookingDate": "2026-11-17",
+    "dayOfWeek": 1,
+    "isBlocked": false,
+    "workingWindow": {
+     "startTime": "00:00:00",
+     "endTime": "23:59:00",
+     "locationTypeId": null
+    },
+    "bookedRanges": [],
+    "blockedRanges": [],
+    "bufferBeforeMinutes": 30,
+    "bufferAfterMinutes": 30,
+    "slotIntervalMinutes": 30,
+    "durationMinutes": 30,
+    "availableSlots": [
+     {
+      "startTime": "00:00:00",
+      "endTime": "00:30:00"
+     },
+     {
+      "startTime": "00:30:00",
+      "endTime": "01:00:00"
+     },
+     {
+      "startTime": "01:00:00",
+      "endTime": "01:30:00"
+     },
+     {
+      "startTime": "01:30:00",
+      "endTime": "02:00:00"
+     },
+     {
+      "startTime": "02:00:00",
+      "endTime": "02:30:00"
+     },
+     {
+      "startTime": "02:30:00",
+      "endTime": "03:00:00"
+     },
+     {
+      "startTime": "03:00:00",
+      "endTime": "03:30:00"
+     },
+     {
+      "startTime": "03:30:00",
+      "endTime": "04:00:00"
+     },
+     {
+      "startTime": "04:00:00",
+      "endTime": "04:30:00"
+     },
+     {
+      "startTime": "04:30:00",
+      "endTime": "05:00:00"
+     },
+     {
+      "startTime": "05:00:00",
+      "endTime": "05:30:00"
+     },
+     {
+      "startTime": "05:30:00",
+      "endTime": "06:00:00"
+     },
+     {
+      "startTime": "06:00:00",
+      "endTime": "06:30:00"
+     },
+     {
+      "startTime": "06:30:00",
+      "endTime": "07:00:00"
+     },
+     {
+      "startTime": "07:00:00",
+      "endTime": "07:30:00"
+     },
+     {
+      "startTime": "07:30:00",
+      "endTime": "08:00:00"
+     },
+     {
+      "startTime": "08:00:00",
+      "endTime": "08:30:00"
+     },
+     {
+      "startTime": "08:30:00",
+      "endTime": "09:00:00"
+     },
+     {
+      "startTime": "09:00:00",
+      "endTime": "09:30:00"
+     },
+     {
+      "startTime": "09:30:00",
+      "endTime": "10:00:00"
+     },
+     {
+      "startTime": "10:00:00",
+      "endTime": "10:30:00"
+     },
+     {
+      "startTime": "10:30:00",
+      "endTime": "11:00:00"
+     },
+     {
+      "startTime": "11:00:00",
+      "endTime": "11:30:00"
+     },
+     {
+      "startTime": "11:30:00",
+      "endTime": "12:00:00"
+     },
+     {
+      "startTime": "12:00:00",
+      "endTime": "12:30:00"
+     },
+     {
+      "startTime": "12:30:00",
+      "endTime": "13:00:00"
+     },
+     {
+      "startTime": "13:00:00",
+      "endTime": "13:30:00"
+     },
+     {
+      "startTime": "13:30:00",
+      "endTime": "14:00:00"
+     },
+     {
+      "startTime": "14:00:00",
+      "endTime": "14:30:00"
+     },
+     {
+      "startTime": "14:30:00",
+      "endTime": "15:00:00"
+     },
+     {
+      "startTime": "15:00:00",
+      "endTime": "15:30:00"
+     },
+     {
+      "startTime": "15:30:00",
+      "endTime": "16:00:00"
+     },
+     {
+      "startTime": "16:00:00",
+      "endTime": "16:30:00"
+     },
+     {
+      "startTime": "16:30:00",
+      "endTime": "17:00:00"
+     },
+     {
+      "startTime": "17:00:00",
+      "endTime": "17:30:00"
+     },
+     {
+      "startTime": "17:30:00",
+      "endTime": "18:00:00"
+     },
+     {
+      "startTime": "18:00:00",
+      "endTime": "18:30:00"
+     },
+     {
+      "startTime": "18:30:00",
+      "endTime": "19:00:00"
+     },
+     {
+      "startTime": "19:00:00",
+      "endTime": "19:30:00"
+     },
+     {
+      "startTime": "19:30:00",
+      "endTime": "20:00:00"
+     },
+     {
+      "startTime": "20:00:00",
+      "endTime": "20:30:00"
+     },
+     {
+      "startTime": "20:30:00",
+      "endTime": "21:00:00"
+     },
+     {
+      "startTime": "21:00:00",
+      "endTime": "21:30:00"
+     },
+     {
+      "startTime": "21:30:00",
+      "endTime": "22:00:00"
+     },
+     {
+      "startTime": "22:00:00",
+      "endTime": "22:30:00"
+     },
+     {
+      "startTime": "22:30:00",
+      "endTime": "23:00:00"
+     },
+     {
+      "startTime": "23:00:00",
+      "endTime": "23:30:00"
+     }
+    ],
+    "serverTime": "2026-11-16T06:24:38.909895Z"
+   }
+  },
+  "type": "application/json",
+  "cache": "no-store"
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "10:00:00",
+   "salon_address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 1,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "10:00:00",
+   "salon_address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 1,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "10:15:00",
+   "salon_address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Appointments can start only on the hour or the half hour",
+   "error": [
+    "Appointments can start only on the hour or the half hour"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "10:00:00"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Choose one of the artist's salon addresses for an In-Salon booking",
+   "error": [
+    "Choose one of the artist's salon addresses for an In-Salon booking"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 2,
+   "booking_date": "17-11-26",
+   "start_time": "11:00:00",
+   "salon_address_id": 1,
+   "address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error A salon address can only be chosen for an In-Salon booking",
+   "error": [
+    "A salon address can only be chosen for an In-Salon booking"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 1,
+    "gateway_order_id": "order_payment_1",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 150000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_1",
+   "razorpay_payment_id": "pay_order_payment_1",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "10:00:00",
+   "salon_address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This slot is already booked",
+   "error": [
+    "This slot is already booked"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 2,
+   "booking_date": "17-11-26",
+   "start_time": "14:00:00",
+   "address_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 2,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 2,
+    "gateway_order_id": "order_payment_2",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 150000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_2",
+   "razorpay_payment_id": "pay_order_payment_2",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 2,
+   "booking_date": "17-11-26",
+   "start_time": "15:00:00",
+   "address_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 3,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 3,
+    "gateway_order_id": "order_payment_3",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 150000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_3",
+   "razorpay_payment_id": "pay_order_payment_3",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 2,
+   "booking_date": "17-11-26",
+   "start_time": "16:00:00",
+   "address_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 4,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 4
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 4,
+    "gateway_order_id": "order_payment_4",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 150000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_4",
+   "razorpay_payment_id": "pay_order_payment_4",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/availability/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1,
+   "booking_date": "17-11-26",
+   "package_id": 1,
+   "location_type_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "artistId": 1,
+    "bookingDate": "2026-11-17",
+    "dayOfWeek": 1,
+    "isBlocked": false,
+    "workingWindow": {
+     "startTime": "00:00:00",
+     "endTime": "23:59:00",
+     "locationTypeId": null
+    },
+    "bookedRanges": [
+     {
+      "startTime": "10:00:00",
+      "endTime": "10:30:00"
+     },
+     {
+      "startTime": "14:00:00",
+      "endTime": "14:30:00"
+     },
+     {
+      "startTime": "15:00:00",
+      "endTime": "15:30:00"
+     },
+     {
+      "startTime": "16:00:00",
+      "endTime": "16:30:00"
+     }
+    ],
+    "blockedRanges": [
+     {
+      "startTime": "10:00:00",
+      "endTime": "10:30:00"
+     },
+     {
+      "startTime": "13:30:00",
+      "endTime": "17:00:00"
+     }
+    ],
+    "bufferBeforeMinutes": 30,
+    "bufferAfterMinutes": 30,
+    "slotIntervalMinutes": 30,
+    "durationMinutes": 30,
+    "availableSlots": [
+     {
+      "startTime": "00:00:00",
+      "endTime": "00:30:00"
+     },
+     {
+      "startTime": "00:30:00",
+      "endTime": "01:00:00"
+     },
+     {
+      "startTime": "01:00:00",
+      "endTime": "01:30:00"
+     },
+     {
+      "startTime": "01:30:00",
+      "endTime": "02:00:00"
+     },
+     {
+      "startTime": "02:00:00",
+      "endTime": "02:30:00"
+     },
+     {
+      "startTime": "02:30:00",
+      "endTime": "03:00:00"
+     },
+     {
+      "startTime": "03:00:00",
+      "endTime": "03:30:00"
+     },
+     {
+      "startTime": "03:30:00",
+      "endTime": "04:00:00"
+     },
+     {
+      "startTime": "04:00:00",
+      "endTime": "04:30:00"
+     },
+     {
+      "startTime": "04:30:00",
+      "endTime": "05:00:00"
+     },
+     {
+      "startTime": "05:00:00",
+      "endTime": "05:30:00"
+     },
+     {
+      "startTime": "05:30:00",
+      "endTime": "06:00:00"
+     },
+     {
+      "startTime": "06:00:00",
+      "endTime": "06:30:00"
+     },
+     {
+      "startTime": "06:30:00",
+      "endTime": "07:00:00"
+     },
+     {
+      "startTime": "07:00:00",
+      "endTime": "07:30:00"
+     },
+     {
+      "startTime": "07:30:00",
+      "endTime": "08:00:00"
+     },
+     {
+      "startTime": "08:00:00",
+      "endTime": "08:30:00"
+     },
+     {
+      "startTime": "08:30:00",
+      "endTime": "09:00:00"
+     },
+     {
+      "startTime": "09:00:00",
+      "endTime": "09:30:00"
+     },
+     {
+      "startTime": "11:00:00",
+      "endTime": "11:30:00"
+     },
+     {
+      "startTime": "11:30:00",
+      "endTime": "12:00:00"
+     },
+     {
+      "startTime": "12:00:00",
+      "endTime": "12:30:00"
+     },
+     {
+      "startTime": "12:30:00",
+      "endTime": "13:00:00"
+     },
+     {
+      "startTime": "13:00:00",
+      "endTime": "13:30:00"
+     },
+     {
+      "startTime": "13:30:00",
+      "endTime": "14:00:00"
+     },
+     {
+      "startTime": "14:30:00",
+      "endTime": "15:00:00"
+     },
+     {
+      "startTime": "15:30:00",
+      "endTime": "16:00:00"
+     },
+     {
+      "startTime": "16:30:00",
+      "endTime": "17:00:00"
+     },
+     {
+      "startTime": "17:00:00",
+      "endTime": "17:30:00"
+     },
+     {
+      "startTime": "17:30:00",
+      "endTime": "18:00:00"
+     },
+     {
+      "startTime": "18:00:00",
+      "endTime": "18:30:00"
+     },
+     {
+      "startTime": "18:30:00",
+      "endTime": "19:00:00"
+     },
+     {
+      "startTime": "19:00:00",
+      "endTime": "19:30:00"
+     },
+     {
+      "startTime": "19:30:00",
+      "endTime": "20:00:00"
+     },
+     {
+      "startTime": "20:00:00",
+      "endTime": "20:30:00"
+     },
+     {
+      "startTime": "20:30:00",
+      "endTime": "21:00:00"
+     },
+     {
+      "startTime": "21:00:00",
+      "endTime": "21:30:00"
+     },
+     {
+      "startTime": "21:30:00",
+      "endTime": "22:00:00"
+     },
+     {
+      "startTime": "22:00:00",
+      "endTime": "22:30:00"
+     },
+     {
+      "startTime": "22:30:00",
+      "endTime": "23:00:00"
+     },
+     {
+      "startTime": "23:00:00",
+      "endTime": "23:30:00"
+     }
+    ],
+    "serverTime": "2026-11-16T06:24:38.986041Z"
+   }
+  },
+  "type": "application/json",
+  "cache": "no-store"
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "14:30:00",
+   "salon_address_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This slot is already booked",
+   "error": [
+    "This slot is already booked"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "17-11-26",
+   "start_time": "19:00:00",
+   "salon_address_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 5,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 5
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 5,
+    "gateway_order_id": "order_payment_5",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 150000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_5",
+   "razorpay_payment_id": "pay_order_payment_5",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/customers/bookings/cancel/",
+  "query": null,
+  "request": {
+   "booking_id": 5,
+   "reason": "Change of plans"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking cancelled successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 5
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 5,
+    "customerId": 4,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-17",
+    "startTime": "19:00:00",
+    "endTime": "19:30:00",
+    "statusId": 5,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": "customer",
+    "cancellationReason": "Change of plans",
+    "expiresAt": null,
+    "createdAt": "2026-11-16T06:24:38.994480+00:00",
+    "updatedAt": "2026-11-16T06:24:39.006508+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentStatus": "refunded",
+    "statusLabel": "Cancelled",
+    "salonAddress": {
+     "salonAddressId": 2,
+     "name": "Hazratganj Studio",
+     "addressLine1": "Hazratganj Studio Road",
+     "addressLine2": null,
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.85,
+     "longitude": 80.94
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "status": "confirmed"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "status": "confirmed"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "status": "confirmed"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 4,
+   "status": "confirmed"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-17",
+    "startTime": "10:00:00",
+    "endTime": "10:30:00",
+    "statusId": 2,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-11-17T12:00:00+05:30",
+    "createdAt": "2026-11-16T06:24:38.915839+00:00",
+    "updatedAt": "2026-11-16T06:24:39.014965+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentStatus": "paid",
+    "statusLabel": "Confirmed",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Gomti Nagar Studio",
+     "addressLine1": "Gomti Nagar Studio Road",
+     "addressLine2": "Near Metro Pillar 120",
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/salon_addresses/update/",
+  "query": null,
+  "request": {
+   "salon_address_id": 1,
+   "name": "Renamed",
+   "city": "Kanpur",
+   "latitude": "1.5"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Salon address updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/artists/salon_addresses/delete/",
+  "query": "salon_address_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Salon address deleted successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-17",
+    "startTime": "10:00:00",
+    "endTime": "10:30:00",
+    "statusId": 2,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-11-17T12:00:00+05:30",
+    "createdAt": "2026-11-16T06:24:38.915839+00:00",
+    "updatedAt": "2026-11-16T06:24:39.014965+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentStatus": "paid",
+    "statusLabel": "Confirmed",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Gomti Nagar Studio",
+     "addressLine1": "Gomti Nagar Studio Road",
+     "addressLine2": "Near Metro Pillar 120",
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "profile": {
+     "artistId": 1,
+     "userId": 2,
+     "displayName": null,
+     "instagramUrl": null,
+     "profileType": "studio",
+     "profileTypes": [
+      "studio",
+      "freelance"
+     ],
+     "isAcceptingBookings": true,
+     "bio": "Bridal makeup",
+     "yearsExperience": 3,
+     "experienceRange": "3-5",
+     "city": null,
+     "serviceRadiusKm": 50,
+     "avgRating": "0.00",
+     "totalReviews": 0,
+     "commissionRate": "10.00",
+     "approvalStatusId": 2,
+     "createdAt": "2026-11-16T06:24:38.580809+00:00",
+     "updatedAt": "2026-11-16T06:24:38.882238+00:00"
+    },
+    "packages": [
+     {
+      "packageId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "name": "Basic Package",
+      "price": "1500.00",
+      "durationMinutes": 30,
+      "description": null,
+      "makeupType": null,
+      "productDetails": null,
+      "photoUrl": null,
+      "isActive": true,
+      "createdAt": "2026-11-16T06:24:38.582372+00:00",
+      "updatedAt": "2026-11-16T06:24:38.582432+00:00",
+      "brands": [],
+      "category": {
+       "categoryId": 1,
+       "name": "Bridal Makeup"
+      },
+      "inclusions": []
+     }
+    ],
+    "portfolio": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/artist_1/ad89e7d971904af1ab1427a3a594c9a9.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": null,
+      "approvalStatusId": 1,
+      "isActive": true,
+      "createdAt": "2026-11-16T06:24:38.887956+00:00",
+      "updatedAt": "2026-11-16T06:24:38.888572+00:00",
+      "posterUrl": "",
+      "durationSeconds": null,
+      "processingStatus": "ready"
+     },
+     {
+      "portfolioId": 2,
+      "artistId": 1,
+      "fileUrl": "portfolios/artist_1/4234430f81b94648879b60e7efc6b207.mp4",
+      "mediaType": "video",
+      "subCategoryId": 1,
+      "caption": null,
+      "approvalStatusId": 1,
+      "isActive": true,
+      "createdAt": "2026-11-16T06:24:38.890121+00:00",
+      "updatedAt": "2026-11-16T06:24:38.890590+00:00",
+      "posterUrl": "",
+      "durationSeconds": null,
+      "processingStatus": "ready"
+     }
+    ],
+    "services": [],
+    "addOns": [],
+    "serviceAreas": [],
+    "salonAddresses": [
+     {
+      "salonAddressId": 2,
+      "name": "Hazratganj Studio",
+      "addressLine1": "Hazratganj Studio Road",
+      "addressLine2": null,
+      "city": "Lucknow",
+      "pinCode": "226010",
+      "latitude": 26.85,
+      "longitude": 80.94
+     }
+    ]
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/on_my_way/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error An In-Salon booking has no On My Way or Arrived step. Use Start Service when the customer is there",
+   "error": [
+    "An In-Salon booking has no On My Way or Arrived step. Use Start Service when the customer is there"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/arrived/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error An In-Salon booking has no On My Way or Arrived step. Use Start Service when the customer is there",
+   "error": [
+    "An In-Salon booking has no On My Way or Arrived step. Use Start Service when the customer is there"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Start Service PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/start_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "startServicePin": 7790
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "start_service_pin": 7790
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service started"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-16",
+    "startTime": "13:00:00",
+    "endTime": "13:30:00",
+    "statusId": 3,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-11-16T15:00:00+05:30",
+    "createdAt": "2026-11-16T06:24:38.915839+00:00",
+    "updatedAt": "2026-11-16T06:24:39.050034+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentStatus": "paid",
+    "statusLabel": "In Progress",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Gomti Nagar Studio",
+     "addressLine1": "Gomti Nagar Studio Road",
+     "addressLine2": "Near Metro Pillar 120",
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Take a photo of the finished service first, then complete it",
+   "error": [
+    "Take a photo of the finished service first, then complete it"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_proof/upload/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "photo": "<file proof.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion photo uploaded"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "completionPin": 5334
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "completion_pin": 5334
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service completed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-16",
+    "startTime": "13:00:00",
+    "endTime": "13:30:00",
+    "statusId": 4,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": null,
+    "createdAt": "2026-11-16T06:24:38.915839+00:00",
+    "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
+    "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": {
+     "uploadedAt": "2026-11-16T06:24:39.057092Z",
+     "url": "/customers/bookings/completion_proof/file/?booking_id=1"
+    },
+    "paymentStatus": "paid",
+    "statusLabel": "Completed and Payment Received",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Gomti Nagar Studio",
+     "addressLine1": "Gomti Nagar Studio Road",
+     "addressLine2": "Near Metro Pillar 120",
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_proof/file/",
+  "query": "booking_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": null,
+  "type": "image/webp",
+  "cache": "private, no-store"
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_proof/file/",
+  "query": "booking_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Booking not found",
+   "error": [
+    "Booking not found"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first",
+   "error": [
+    "Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/on_my_way/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Marked as on the way"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/arrived/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Arrival confirmed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/start_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 2,
+    "startServicePin": 9960
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "start_service_pin": 9960
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service started"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Take a photo of the finished service first, then complete it",
+   "error": [
+    "Take a photo of the finished service first, then complete it"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_proof/upload/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "photo": "<file proof.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion photo uploaded"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 2,
+    "completionPin": 4083
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "completion_pin": 4083
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service completed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 2,
+    "customerId": 3,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 2,
+    "addressId": 2,
+    "bookingDate": "2026-11-16",
+    "startTime": "13:00:00",
+    "endTime": "14:00:00",
+    "statusId": 4,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": null,
+    "createdAt": "2026-11-16T06:24:38.944755+00:00",
+    "updatedAt": "2026-11-16T06:24:39.086662+00:00",
+    "onMyWayAt": "2026-11-16T06:24:39.071483+00:00",
+    "arrivedAt": "2026-11-16T06:24:39.073618+00:00",
+    "serviceStartedAt": "2026-11-16T06:24:39.077138+00:00",
+    "serviceCompletedAt": "2026-11-16T06:24:39.086634+00:00",
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 2,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": {
+     "uploadedAt": "2026-11-16T06:24:39.081414Z",
+     "url": "/customers/bookings/completion_proof/file/?booking_id=2"
+    },
+    "paymentStatus": "paid",
+    "statusLabel": "Completed and Payment Received",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first",
+   "error": [
+    "Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/on_my_way/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Marked as on the way"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/arrived/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Arrival confirmed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/start_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 3
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 3,
+    "startServicePin": 3800
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "start_service_pin": 3800
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service started"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Take a photo of the finished service first, then complete it",
+   "error": [
+    "Take a photo of the finished service first, then complete it"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_proof/upload/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "photo": "<file proof.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion photo uploaded"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 3
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 3,
+    "completionPin": 7172
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "completion_pin": 7172
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service completed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 3
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 3,
+    "customerId": 3,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 2,
+    "addressId": 2,
+    "bookingDate": "2026-11-16",
+    "startTime": "13:00:00",
+    "endTime": "14:00:00",
+    "statusId": 4,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": null,
+    "createdAt": "2026-11-16T06:24:38.958820+00:00",
+    "updatedAt": "2026-11-16T06:24:39.109190+00:00",
+    "onMyWayAt": "2026-11-16T06:24:39.094067+00:00",
+    "arrivedAt": "2026-11-16T06:24:39.096253+00:00",
+    "serviceStartedAt": "2026-11-16T06:24:39.099765+00:00",
+    "serviceCompletedAt": "2026-11-16T06:24:39.109161+00:00",
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 2,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": {
+     "uploadedAt": "2026-11-16T06:24:39.103798Z",
+     "url": "/customers/bookings/completion_proof/file/?booking_id=3"
+    },
+    "paymentStatus": "paid",
+    "statusLabel": "Completed and Payment Received",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 4
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first",
+   "error": [
+    "Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/on_my_way/",
+  "query": null,
+  "request": {
+   "booking_id": 4
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Marked as on the way"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/arrived/",
+  "query": null,
+  "request": {
+   "booking_id": 4
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Arrival confirmed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/start_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 4
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 4,
+    "startServicePin": 4920
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 4,
+   "start_service_pin": 4920
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service started"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 4
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Take a photo of the finished service first, then complete it",
+   "error": [
+    "Take a photo of the finished service first, then complete it"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_proof/upload/",
+  "query": null,
+  "request": {
+   "booking_id": 4,
+   "photo": "<file proof.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion photo uploaded"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 4
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 4
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 4,
+    "completionPin": 3742
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 4,
+   "completion_pin": 3742
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service completed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 4
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 4,
+    "customerId": 3,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 2,
+    "addressId": 2,
+    "bookingDate": "2026-11-16",
+    "startTime": "13:00:00",
+    "endTime": "14:00:00",
+    "statusId": 4,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": null,
+    "createdAt": "2026-11-16T06:24:38.973121+00:00",
+    "updatedAt": "2026-11-16T06:24:39.131763+00:00",
+    "onMyWayAt": "2026-11-16T06:24:39.116814+00:00",
+    "arrivedAt": "2026-11-16T06:24:39.118943+00:00",
+    "serviceStartedAt": "2026-11-16T06:24:39.122541+00:00",
+    "serviceCompletedAt": "2026-11-16T06:24:39.131734+00:00",
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 2,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": {
+     "uploadedAt": "2026-11-16T06:24:39.126510Z",
+     "url": "/customers/bookings/completion_proof/file/?booking_id=4"
+    },
+    "paymentStatus": "paid",
+    "statusLabel": "Completed and Payment Received",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/bookings/get_all/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "bookingId": 5,
+      "customerId": 4,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-17",
+      "startTime": "19:00:00",
+      "endTime": "19:30:00",
+      "statusId": 5,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": "customer",
+      "cancellationReason": "Change of plans",
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.994480+00:00",
+      "updatedAt": "2026-11-16T06:24:39.006508+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": null,
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 0,
+      "returnBufferMinutes": 0,
+      "addOns": [],
+      "address": null,
+      "completionProof": null,
+      "paymentStatus": "refunded",
+      "statusLabel": "Cancelled",
+      "salonAddress": {
+       "salonAddressId": 2,
+       "name": "Hazratganj Studio",
+       "addressLine1": "Hazratganj Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.85,
+       "longitude": 80.94
+      }
+     },
+     {
+      "bookingId": 4,
+      "customerId": 3,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 2,
+      "addressId": 2,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "14:00:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.973121+00:00",
+      "updatedAt": "2026-11-16T06:24:39.131763+00:00",
+      "onMyWayAt": "2026-11-16T06:24:39.116814+00:00",
+      "arrivedAt": "2026-11-16T06:24:39.118943+00:00",
+      "serviceStartedAt": "2026-11-16T06:24:39.122541+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.131734+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 30,
+      "returnBufferMinutes": 30,
+      "addOns": [],
+      "address": {
+       "addressId": 2,
+       "addressLine1": "12 Test Street",
+       "addressLine2": null,
+       "city": "Gurugram",
+       "pinCode": "122001"
+      },
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.126510Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=4"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": null
+     },
+     {
+      "bookingId": 3,
+      "customerId": 3,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 2,
+      "addressId": 2,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "14:00:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.958820+00:00",
+      "updatedAt": "2026-11-16T06:24:39.109190+00:00",
+      "onMyWayAt": "2026-11-16T06:24:39.094067+00:00",
+      "arrivedAt": "2026-11-16T06:24:39.096253+00:00",
+      "serviceStartedAt": "2026-11-16T06:24:39.099765+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.109161+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 30,
+      "returnBufferMinutes": 30,
+      "addOns": [],
+      "address": {
+       "addressId": 2,
+       "addressLine1": "12 Test Street",
+       "addressLine2": null,
+       "city": "Gurugram",
+       "pinCode": "122001"
+      },
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.103798Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=3"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": null
+     },
+     {
+      "bookingId": 2,
+      "customerId": 3,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 2,
+      "addressId": 2,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "14:00:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.944755+00:00",
+      "updatedAt": "2026-11-16T06:24:39.086662+00:00",
+      "onMyWayAt": "2026-11-16T06:24:39.071483+00:00",
+      "arrivedAt": "2026-11-16T06:24:39.073618+00:00",
+      "serviceStartedAt": "2026-11-16T06:24:39.077138+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.086634+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 30,
+      "returnBufferMinutes": 30,
+      "addOns": [],
+      "address": {
+       "addressId": 2,
+       "addressLine1": "12 Test Street",
+       "addressLine2": null,
+       "city": "Gurugram",
+       "pinCode": "122001"
+      },
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.081414Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=2"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": null
+     },
+     {
+      "bookingId": 1,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "13:30:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.915839+00:00",
+      "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 0,
+      "returnBufferMinutes": 0,
+      "addOns": [],
+      "address": null,
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.057092Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=1"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Gomti Nagar Studio",
+       "addressLine1": "Gomti Nagar Studio Road",
+       "addressLine2": "Near Metro Pillar 120",
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/profile/get/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "artistId": 1,
+    "userId": 2,
+    "displayName": null,
+    "dateOfBirth": null,
+    "instagramUrl": null,
+    "profileType": "studio",
+    "profileTypes": [
+     "studio",
+     "freelance"
+    ],
+    "profilePhotoUrl": "http://testserver/media/artist_photos/artist_1/041612b8a312400dac85d69ed9cbc0ad.webp",
+    "coverPhotoUrl": null,
+    "travelTimeBeforeMinutes": 30,
+    "returnBufferMinutes": 30,
+    "isAcceptingBookings": true,
+    "acceptingLockedByAdmin": false,
+    "publicSlug": null,
+    "profileViewCount": 2,
+    "agreementVersion": null,
+    "bio": "Bridal makeup",
+    "yearsExperience": 3,
+    "experienceRange": "3-5",
+    "city": null,
+    "serviceRadiusKm": 50,
+    "avgRating": "0.00",
+    "totalReviews": 0,
+    "commissionRate": "10.00",
+    "approvalStatusId": 2,
+    "portfolioApprovalStatus": false,
+    "baseAddressId": null,
+    "termsAcceptedAt": null,
+    "submittedForReviewAt": null,
+    "rejectionReason": null,
+    "createdAt": "2026-11-16T06:24:38.580809+00:00",
+    "updatedAt": "2026-11-16T06:24:38.882238+00:00",
+    "specialities": [],
+    "registrationEligible": true
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/profile/update/",
+  "query": null,
+  "request": {
+   "experience_range": "99"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Validation Error",
+   "error": [
+    {
+     "experience_range": [
+      "\"99\" is not a valid choice."
+     ]
+    }
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/profile/update/",
+  "query": null,
+  "request": {
+   "profile_types": [
+    "studio",
+    "studio"
+   ]
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Validation Error",
+   "error": [
+    {
+     "profile_types": [
+      "Choose each work type only once."
+     ]
+    }
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/search/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 5
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "artistId": 1,
+      "name": "Test Artist",
+      "bio": "Bridal makeup",
+      "city": null,
+      "yearsExperience": 3,
+      "experienceRange": "3-5",
+      "avgRating": "0.00",
+      "totalReviews": 0,
+      "startingPrice": "1500"
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 5
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "bookingId": 1,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "13:30:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.915839+00:00",
+      "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+      "travelFee": "0.00",
+      "addOns": [],
+      "address": null,
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.057092Z",
+       "url": "/customers/bookings/completion_proof/file/?booking_id=1"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Gomti Nagar Studio",
+       "addressLine1": "Gomti Nagar Studio Road",
+       "addressLine2": "Near Metro Pillar 120",
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/bookings/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 5
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "bookingId": 5,
+      "customerId": 4,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-17",
+      "startTime": "19:00:00",
+      "endTime": "19:30:00",
+      "statusId": 5,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": "customer",
+      "cancellationReason": "Change of plans",
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.994480+00:00",
+      "updatedAt": "2026-11-16T06:24:39.006508+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": null,
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 0,
+      "returnBufferMinutes": 0,
+      "addOns": [],
+      "address": null,
+      "completionProof": null,
+      "paymentStatus": "refunded",
+      "statusLabel": "Cancelled",
+      "salonAddress": {
+       "salonAddressId": 2,
+       "name": "Hazratganj Studio",
+       "addressLine1": "Hazratganj Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.85,
+       "longitude": 80.94
+      }
+     },
+     {
+      "bookingId": 4,
+      "customerId": 3,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 2,
+      "addressId": 2,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "14:00:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.973121+00:00",
+      "updatedAt": "2026-11-16T06:24:39.131763+00:00",
+      "onMyWayAt": "2026-11-16T06:24:39.116814+00:00",
+      "arrivedAt": "2026-11-16T06:24:39.118943+00:00",
+      "serviceStartedAt": "2026-11-16T06:24:39.122541+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.131734+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 30,
+      "returnBufferMinutes": 30,
+      "addOns": [],
+      "address": {
+       "addressId": 2,
+       "addressLine1": "12 Test Street",
+       "addressLine2": null,
+       "city": "Gurugram",
+       "pinCode": "122001"
+      },
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.126510Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=4"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": null
+     },
+     {
+      "bookingId": 3,
+      "customerId": 3,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 2,
+      "addressId": 2,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "14:00:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.958820+00:00",
+      "updatedAt": "2026-11-16T06:24:39.109190+00:00",
+      "onMyWayAt": "2026-11-16T06:24:39.094067+00:00",
+      "arrivedAt": "2026-11-16T06:24:39.096253+00:00",
+      "serviceStartedAt": "2026-11-16T06:24:39.099765+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.109161+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 30,
+      "returnBufferMinutes": 30,
+      "addOns": [],
+      "address": {
+       "addressId": 2,
+       "addressLine1": "12 Test Street",
+       "addressLine2": null,
+       "city": "Gurugram",
+       "pinCode": "122001"
+      },
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.103798Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=3"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": null
+     },
+     {
+      "bookingId": 2,
+      "customerId": 3,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 2,
+      "addressId": 2,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "14:00:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.944755+00:00",
+      "updatedAt": "2026-11-16T06:24:39.086662+00:00",
+      "onMyWayAt": "2026-11-16T06:24:39.071483+00:00",
+      "arrivedAt": "2026-11-16T06:24:39.073618+00:00",
+      "serviceStartedAt": "2026-11-16T06:24:39.077138+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.086634+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 30,
+      "returnBufferMinutes": 30,
+      "addOns": [],
+      "address": {
+       "addressId": 2,
+       "addressLine1": "12 Test Street",
+       "addressLine2": null,
+       "city": "Gurugram",
+       "pinCode": "122001"
+      },
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.081414Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=2"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": null
+     },
+     {
+      "bookingId": 1,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-16",
+      "startTime": "13:00:00",
+      "endTime": "13:30:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-16T06:24:38.915839+00:00",
+      "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
+      "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 0,
+      "returnBufferMinutes": 0,
+      "addOns": [],
+      "address": null,
+      "completionProof": {
+       "uploadedAt": "2026-11-16T06:24:39.057092Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=1"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Gomti Nagar Studio",
+       "addressLine1": "Gomti Nagar Studio Road",
+       "addressLine2": "Near Metro Pillar 120",
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "18-11-26",
+   "start_time": "11:00:00",
+   "salon_address_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 6,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 6
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 6,
+    "gateway_order_id": "order_payment_6",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 150000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_6",
+   "razorpay_payment_id": "pay_order_payment_6",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 6,
+   "status": "confirmed"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/bookings/reschedule/request/",
+  "query": null,
+  "request": {
+   "booking_id": 6,
+   "proposed_date": "19-11-26",
+   "proposed_start_time": "15:15:00",
+   "reason": "Studio closed that morning"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Appointments can start only on the hour or the half hour",
+   "error": [
+    "Appointments can start only on the hour or the half hour"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/bookings/reschedule/request/",
+  "query": null,
+  "request": {
+   "booking_id": 6,
+   "proposed_date": "19-11-26",
+   "proposed_start_time": "15:00:00",
+   "reason": "Studio closed that morning"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Reschedule requested; waiting for the customer",
+   "data": {
+    "reschedule_id": 1,
+    "expires_at": "2026-11-17T06:24:39.178629Z"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/customers/bookings/reschedule/respond/",
+  "query": null,
+  "request": {
+   "reschedule_id": 1,
+   "decision": "accepted"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Reschedule accepted"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/portfolio/get_all/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/artist_1/ad89e7d971904af1ab1427a3a594c9a9.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": null,
+      "approvalStatusId": 1,
+      "isActive": true,
+      "isWorkSample": false,
+      "sortOrder": 1,
+      "createdAt": "2026-11-16T06:24:38.887956+00:00",
+      "updatedAt": "2026-11-16T06:24:38.888572+00:00",
+      "processingStatus": "ready",
+      "processingError": null,
+      "posterUrl": "",
+      "durationSeconds": null
+     },
+     {
+      "portfolioId": 2,
+      "artistId": 1,
+      "fileUrl": "portfolios/artist_1/4234430f81b94648879b60e7efc6b207.mp4",
+      "mediaType": "video",
+      "subCategoryId": 1,
+      "caption": null,
+      "approvalStatusId": 1,
+      "isActive": true,
+      "isWorkSample": false,
+      "sortOrder": 2,
+      "createdAt": "2026-11-16T06:24:38.890121+00:00",
+      "updatedAt": "2026-11-16T06:24:38.890590+00:00",
+      "processingStatus": "ready",
+      "processingError": null,
+      "posterUrl": "",
+      "durationSeconds": null
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919876500777",
+   "otp": "123456",
+   "fcm_token": "device-token-abc"
+  },
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 5,
+    "name": "Test User",
+    "email": "fcm@example.com",
+    "phone_number": "+919876500777",
+    "role": "artist",
+    "fcm_token": "device-token-abc",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6ImYwOTlkYTZjYzUzMzRkYzU5YjY1YjA2M2FhYTk4MDEzIiwiZXhwIjoxNzk1NDE1MDc5LCJpYXQiOjE3OTQ4MTAyNzl9.V0imQrv1wtLsDmdEFkRXZGSEjhtDmFmvxtmyYC7Fo00",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJhYmQ3MTFhOGZkZGQ0ODVlYmJkYTFjZTdiMzc0MDdkMCIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.X5HJygQPeTaJATC17Qy4oQBHNYm6lP03j6sik_hic_8"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/login/",
+  "query": null,
+  "request": {
+   "username": "fcm@example.com",
+   "password": "mypassword123",
+   "fcm_token": "device-token-abc"
+  },
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 5,
+    "name": "Test User",
+    "email": "fcm@example.com",
+    "phone_number": "+919876500777",
+    "role": "artist",
+    "fcm_token": "device-token-abc",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjQ3NTE2MTA1YjZiMTQ5YzZhNzRmOTI2ZDFkM2NlOWIzIiwiZXhwIjoxNzk1NDE1MDc5LCJpYXQiOjE3OTQ4MTAyNzl9.WXrSewkH-K-8tX5tvR4cgPN2xQtXJ7sQWIlekiiSlTY",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJkMTg3NTY2YjY3ZGY0OGVlYmIxMWYzZmU2YWJkOTY0ZCIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.1Y8ajTzSaWuCNPzsFmbuP3_cd7aDLVMerwt2z8qN9mQ"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/token/refresh/",
+  "query": null,
+  "request": {
+   "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiIxYWU3YTA2OTBhYjY0YWQzYjAxNzJlYjI5NDUwYTcyYSIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.kKh-j2laaI117AoHU9m9yxLLiey9m27QOot9xVUd5Yg",
+   "fcm_token": "device-token-abc"
+  },
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 5,
+    "name": "Test User",
+    "email": "fcm@example.com",
+    "phone_number": "+919876500777",
+    "role": "artist",
+    "fcm_token": "device-token-abc",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6ImZmY2RlYmMzZjk1ZDQxNzZhYzFiOWE1OGE2ZDE0MjJhIiwiZXhwIjoxNzk1NDE1MDc5LCJpYXQiOjE3OTQ4MTAyNzl9.NU3xy4F6rEAsEFNEMUif53-msu_Z7M0ylnBCoBVg2-M",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiIzMjNmYTBhMGU1ZGY0Yjc2YThiYjBjMDIxZWNkMzQzMyIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.yC2G0O1WHlfoCUWBmc9-3DkeQ0vTshopguMpXLr7DxQ"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ }
+]

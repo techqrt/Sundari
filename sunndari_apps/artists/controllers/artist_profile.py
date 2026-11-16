@@ -174,7 +174,9 @@ class ArtistProfileController:
     @extend_schema(
         description=(
             'Upload the profile photo and/or cover photo (multipart: profile_photo, cover_photo; '
-            'JPEG/PNG/WEBP, 5 MB max each). Replaces the existing photo. URLs are returned by profile/get.'
+            'JPEG/PNG/WEBP, up to 25 MB and 60 megapixels each: send the photo as it is, the server stores it as a '
+            'small WebP with the same proportions, turned upright, and with the camera and GPS details removed). '
+            'Replaces the existing photo. URLs are returned by profile/get.'
         ),
         request={'multipart/form-data': UploadProfilePhotosSerializer},
         responses=SwaggerPage.response(description='Photos uploaded successfully'),

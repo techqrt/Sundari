@@ -22,6 +22,14 @@ class AvailabilitySerializer(serializers.Serializer):
     blockedRanges = serializers.ListField(child=BookedRangeSerializer(), required=False)
     bufferBeforeMinutes = serializers.IntegerField(required=False)
     bufferAfterMinutes = serializers.IntegerField(required=False)
+    # The gap between start times (30). A service can be longer: it occupies several steps.
+    slotIntervalMinutes = serializers.IntegerField(required=False)
+    # The length the list was built for: the package (plus add-ons), or one step when no package was given
+    durationMinutes = serializers.IntegerField(required=False)
+    # Every start time that can be booked right now, worked out by the server with the rules booking itself uses. Show
+    # these; do not work out your own.
+    availableSlots = serializers.ListField(child=BookedRangeSerializer(), required=False)
+    serverTime = serializers.DateTimeField(required=False)
 
 
 class AvailabilityResponseSerializer(serializers.Serializer):

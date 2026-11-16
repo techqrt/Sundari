@@ -18,6 +18,11 @@ from sunndari_apps.artists.dataclasses.request.update.arrived import ArrivedRequ
 from sunndari_apps.artists.dataclasses.request.update.verify_start_pin import VerifyStartPinRequest
 from sunndari_apps.artists.dataclasses.request.update.verify_completion_pin import VerifyCompletionPinRequest
 from sunndari_apps.artists.dataclasses.request.update.request_completion_pin import RequestCompletionPinRequest
+from sunndari_apps.artists.dataclasses.request.update.request_start_pin import RequestStartPinRequest
+from sunndari_apps.artists.dataclasses.request.update.upload_completion_proof import UploadCompletionProofRequest
+from sunndari_apps.common.uploads import process_uploaded_image
+from sunndari_apps.customers.models.completion_proof import BookingCompletionProof
+from sunndari_apps.core.models.location_type import LocationType
 from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
@@ -220,6 +225,8 @@ class ArtistBookingView:
         if not booking or booking['artist_id'] != artist_id:
             raise ValueError(Constants.booking_not_found)
 
+        if self._is_in_salon(booking):
+            raise ValueError(Constants.in_salon_no_travel_steps)
         current_status = BookingStatus.objects.filter(
             status_id=booking['status_id'],
         ).values_list('name', flat=True).first()
@@ -255,6 +262,8 @@ class ArtistBookingView:
         if not booking or booking['artist_id'] != artist_id:
             raise ValueError(Constants.booking_not_found)
 
+        if self._is_in_salon(booking):
+            raise ValueError(Constants.in_salon_no_travel_steps)
         current_status = BookingStatus.objects.filter(
             status_id=booking['status_id'],
         ).values_list('name', flat=True).first()
@@ -312,8 +321,14 @@ class ArtistBookingView:
         current_status = BookingStatus.objects.filter(
             status_id=booking['status_id'],
         ).values_list('name', flat=True).first()
-        if current_status != 'confirmed' or booking['arrived_at'] is None:
+        if current_status != 'confirmed':
             raise ValueError(Constants.start_pin_verify_not_allowed)
+        if booking['arrived_at'] is None:
+            # No arrival: only an In-Salon booking may start, and only once its PIN was requested (Start Service).
+            if not self._is_in_salon(booking):
+                raise ValueError(Constants.start_pin_verify_not_allowed)
+            if booking['start_service_pin'] is None:
+                raise ValueError(Constants.start_pin_not_requested)
 
         # No missed-deadline guard here, deliberately: arrived_at can only have been set
         # by a real, OTP-verified, timestamped arrival that itself already had to happen
@@ -357,6 +372,83 @@ class ArtistBookingView:
             data=Utils.success_response_data(message='Service started')
         )
 
+    @staticmethod
+    def _is_in_salon(booking: dict) -> bool:
+        return LocationType.objects.filter(
+            location_type_id=booking['location_type_id'], name=LocationType.IN_SALON,
+        ).exists()
+
+    @Common().exception_handler
+    def request_start_pin_extract(self, params: RequestStartPinRequest):
+        """In-Salon only: the artist taps 'Start Service' once the customer is there. The Start PIN is generated and sent
+        to the customer, who reads it out; the artist then enters it with start_pin/verify. (Home Visits get their PIN when
+        the artist taps Arrived.)"""
+        artist_id = self._get_artist_id(user_id=params.user_id)
+        booking = Booking.get_lifecycle_state(booking_id=params.booking_id)
+        if not booking or booking['artist_id'] != artist_id:
+            raise ValueError(Constants.booking_not_found)
+        if not self._is_in_salon(booking):
+            raise ValueError(Constants.start_pin_request_in_salon_only)
+
+        current_status = BookingStatus.objects.filter(
+            status_id=booking['status_id'],
+        ).values_list('name', flat=True).first()
+        if current_status != 'confirmed':
+            raise ValueError(Constants.start_pin_request_not_allowed)
+        if Booking.is_past_missed_deadline(booking['booking_date'], booking['start_time']):
+            raise ValueError(Constants.booking_expired)
+        booking_start = Booking.to_aware(booking['booking_date'], booking['start_time'])
+        if timezone.now() < booking_start - timedelta(hours=Configurations.on_my_way_window_hours):
+            raise ValueError(Constants.start_too_early)
+
+        # Asking again re-sends the notification (the PIN itself is kept), but not more than once a minute.
+        if Notification.objects.filter(
+            booking_id=params.booking_id, type='start_pin_ready',
+            created_at__gte=timezone.now() - timedelta(seconds=Configurations.otp_resend_seconds),
+        ).exists():
+            raise ValueError(Constants.contact_change_wait)
+
+        Booking.issue_start_pin(
+            booking_id=params.booking_id, booking_date=booking['booking_date'], end_time=booking['end_time'],
+        )
+        NotificationService.notify(
+            user_id=booking['customer_id'],
+            title='Start Service PIN ready',
+            message='Share your Start Service PIN with the artist to begin the service.',
+            type='start_pin_ready',
+            booking_id=params.booking_id,
+        )
+        BookingFirebaseUtils.sync_booking(booking_id=params.booking_id)
+        return Response(
+            status=status.HTTP_200_OK,
+            data=Utils.success_response_data(message='Start Service PIN sent to the customer')
+        )
+
+    @Common().exception_handler
+    def upload_completion_proof_extract(self, params: UploadCompletionProofRequest, photo):
+        """The artist's photo of the finished service. Allowed for their own booking while the service is in progress
+        (so before the booking is completed, and not for one that never started); adding another replaces it. Stored
+        privately, optimised, with no location or camera data. The completion PIN cannot be requested or accepted
+        without it. The server cannot tell a camera shot from a gallery picture: 'camera only' is the app's rule."""
+        artist_id = self._get_artist_id(user_id=params.user_id)
+        booking = Booking.get_lifecycle_state(booking_id=params.booking_id)
+        if not booking or booking['artist_id'] != artist_id:
+            raise ValueError(Constants.booking_not_found)
+        if not photo:
+            raise ValueError(Constants.file_required)
+        current_status = BookingStatus.objects.filter(
+            status_id=booking['status_id'],
+        ).values_list('name', flat=True).first()
+        if current_status != 'in_progress':
+            raise ValueError(Constants.completion_proof_not_allowed)
+        photo = process_uploaded_image(photo)
+        with transaction.atomic():
+            BookingCompletionProof.save_photo(booking_id=params.booking_id, photo=photo)
+        return Response(
+            status=status.HTTP_200_OK,
+            data=Utils.success_response_data(message='Completion photo uploaded')
+        )
+
     @Common().exception_handler
     def request_completion_pin_extract(self, params: RequestCompletionPinRequest):
         artist_id = self._get_artist_id(user_id=params.user_id)
@@ -369,6 +461,8 @@ class ArtistBookingView:
         ).values_list('name', flat=True).first()
         if current_status != 'in_progress':
             raise ValueError(Constants.completion_pin_request_not_allowed)
+        if Configurations.completion_proof_required and not BookingCompletionProof.exists_for(params.booking_id):
+            raise ValueError(Constants.completion_proof_required)
 
         # Asking again re-sends the notification (the PIN itself is kept), but not more than once
         # a minute. The last send time is read from the notifications already stored.
@@ -406,6 +500,8 @@ class ArtistBookingView:
         ).values_list('name', flat=True).first()
         if current_status != 'in_progress':
             raise ValueError(Constants.completion_pin_verify_not_allowed)
+        if Configurations.completion_proof_required and not BookingCompletionProof.exists_for(params.booking_id):
+            raise ValueError(Constants.completion_proof_required)
 
         if booking['completion_pin'] is None:
             raise ValueError(Constants.completion_pin_not_requested)

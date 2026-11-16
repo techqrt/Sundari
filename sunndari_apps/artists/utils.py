@@ -13,6 +13,7 @@ class ArtistsUtils:
             'date_of_birth': 'dateOfBirth',
             'instagram_url': 'instagramUrl',
             'profile_type': 'profileType',
+            'profile_types': 'profileTypes',
             'is_accepting_bookings': 'isAcceptingBookings',
             'accepting_locked_by_admin': 'acceptingLockedByAdmin',
             'public_slug': 'publicSlug',
@@ -24,6 +25,7 @@ class ArtistsUtils:
             'cover_photo': 'coverPhotoUrl',
             'bio': 'bio',
             'years_experience': 'yearsExperience',
+            'experience_range': 'experienceRange',
             'city': 'city',
             'service_radius_km': 'serviceRadiusKm',
             'avg_rating': 'avgRating',
@@ -65,6 +67,10 @@ class ArtistsUtils:
             'sort_order': 'sortOrder',
             'created_at': 'createdAt',
             'updated_at': 'updatedAt',
+            'processing_status': 'processingStatus',
+            'processing_error': 'processingError',
+            'poster': 'posterUrl',
+            'duration_seconds': 'durationSeconds',
         },
         'package': {
             'package_id': 'packageId',
@@ -161,6 +167,7 @@ class ArtistsUtils:
             'user_id': 'userId',
             'bio': 'bio',
             'years_experience': 'yearsExperience',
+            'experience_range': 'experienceRange',
             'city': 'city',
             'service_radius_km': 'serviceRadiusKm',
             'approval_status_id': 'approvalStatusId',
@@ -217,6 +224,10 @@ class ArtistsUtils:
             )
             dataframe = dataframe[self.columns_required]
         flatten_data, _ = self.flatten_to_nested_dict(dataframe)
+        for row in flatten_data:
+            # profile_types is stored as comma-separated text (the mapper cannot hold list cells); the API shows a list.
+            if 'profileTypes' in row:
+                row['profileTypes'] = [t for t in (row['profileTypes'] or '').split(',') if t]
         return json.dumps(flatten_data, default=str)
 
     @staticmethod

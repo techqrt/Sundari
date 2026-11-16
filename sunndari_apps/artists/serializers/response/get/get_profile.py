@@ -9,6 +9,8 @@ class ArtistProfileSerializer(serializers.Serializer):
     displayName = serializers.CharField(allow_null=True, allow_blank=True, required=False)
     instagramUrl = serializers.CharField(allow_null=True, allow_blank=True, required=False)
     profileType = serializers.CharField(allow_null=True, allow_blank=True, required=False)
+    # Everything the artist works as: freelance, studio or both. profileType is the first of them.
+    profileTypes = serializers.ListField(child=serializers.CharField(), required=False)
     specialities = serializers.ListField(child=serializers.IntegerField(), required=False)
     # Own-profile only (private): never part of the public subset.
     isAcceptingBookings = serializers.BooleanField(required=False)
@@ -22,6 +24,8 @@ class ArtistProfileSerializer(serializers.Serializer):
     dateOfBirth = serializers.DateField(allow_null=True, required=False)
     bio = serializers.CharField(allow_null=True, allow_blank=True)
     yearsExperience = serializers.IntegerField()
+    # The range the artist picked (0-1, 1-3, 3-5, 5-10, 10+); null until they pick one: then show yearsExperience
+    experienceRange = serializers.ChoiceField(choices=['0-1', '1-3', '3-5', '5-10', '10+'], allow_null=True, required=False)
     city = serializers.CharField(allow_null=True, allow_blank=True)
     serviceRadiusKm = serializers.IntegerField()
     avgRating = serializers.DecimalField(max_digits=3, decimal_places=2)

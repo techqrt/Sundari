@@ -12,6 +12,8 @@ from sunndari_apps.customers.serializers.request.update.cancel_booking import Ca
 from sunndari_apps.customers.serializers.response.get.get_booking import BookingResponseSerializer
 from sunndari_apps.customers.serializers.response.get_all.get_all_booking import BookingResponseGetAllSerializer
 from sunndari_apps.customers.views.booking import BookingView
+from sunndari_apps.customers.views.completion_proof import CompletionProofView
+from sunndari_apps.customers.serializers.request.get.get_completion_proof import GetCompletionProofSerializer
 
 
 class BookingController:
@@ -51,3 +53,18 @@ class BookingController:
     @SerializerValidations(serializer=CancelBookingSerializer).validate
     def cancel_booking(request: Request) -> Response:
         return BookingView().cancel_extract(params=request.params)
+
+    @extend_schema(
+        description=(
+            'The photo your artist took of the finished service (the image itself), for one of your bookings. Private: only '
+            'you and the booking\'s artist can open it. The booking response shows completionProof once it exists.'
+        ),
+        parameters=GetCompletionProofSerializer.get_parameters(),
+        responses={(200, 'image/webp'): bytes},
+        tags=['Customers - Booking'],
+    )
+    @api_view(['GET'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=GetCompletionProofSerializer).validate
+    def get_completion_proof(request: Request) -> Response:
+        return CompletionProofView().file_extract(params=request.params, as_artist=False)

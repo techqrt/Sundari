@@ -5,6 +5,7 @@ from sunndari_apps.authentication.utils import generate_jwt_token
 from sunndari_apps.chat.models import Conversation, Message
 from sunndari_apps.customers.models import Booking
 
+from tests.booking_proof import add_proof, upload_proof
 from tests.test_customers import (
     make_customer, make_artist, make_sub_category, make_location_type,
     make_package, make_booking, next_weekday,
@@ -46,6 +47,7 @@ def complete_via_pin(artist_client, booking, pin=5678):
     booking.completion_pin = pin
     booking.completion_pin_expiry = timezone.now() + timedelta(hours=6)
     booking.save()
+    add_proof(booking.booking_id)
     return artist_client.put(
         '/artists/bookings/completion_pin/verify/',
         {'booking_id': booking.booking_id, 'completion_pin': pin}, format='json',

@@ -173,7 +173,7 @@ class Booking(models.Model):
     # get/get_all booking endpoints, no matter what `values`/columns filter is requested.
     LIFECYCLE_FIELDS = (
         'booking_id', 'customer_id', 'artist_id', 'status_id', 'booking_date',
-        'start_time', 'end_time',
+        'start_time', 'end_time', 'location_type_id',
         'booking_otp', 'booking_otp_expiry', 'booking_otp_attempts',
         'booking_otp_locked_until', 'booking_otp_verified_at',
         'on_my_way_at', 'arrived_at',
@@ -380,19 +380,15 @@ class Booking(models.Model):
 
     @staticmethod
     def get_blocked_ranges(artist_id: int, booking_date) -> list:
-        """Each active booking widened by the travel/return buffers it was made with, clamped to
-        the day — the windows other appointments must stay clear of."""
-        def shift(moment, minutes):
-            total = max(0, min(24 * 60 - 1, moment.hour * 60 + moment.minute + minutes))
-            return time(total // 60, total % 60)
+        """The stretches the artist is out for on this day, clamped to it: each appointment widened by the travel and
+        return it needs, with consecutive Home Visits joined into one chain (travel only before the first, return only
+        after the last). The windows other appointments must stay clear of."""
+        from sunndari_apps.customers.slot_rules import ArtistDay
+        day = ArtistDay(artist_id, booking_date)
+        day.load_bookings()
         return [
-            {'start_time': shift(row['start_time'], -(row['travel_minutes_before'] or 0)),
-             'end_time': shift(row['end_time'], row['return_buffer_minutes'] or 0)}
-            for row in Booking.objects.filter(
-                artist_id=artist_id, booking_date=booking_date,
-            ).filter(Booking.blocking_filter()).values(
-                'start_time', 'end_time', 'travel_minutes_before', 'return_buffer_minutes',
-            )
+            {'start_time': time(begin // 60, begin % 60), 'end_time': time(end // 60, end % 60)}
+            for begin, end in day.blocked_ranges()
         ]
 
     @staticmethod
@@ -488,6 +484,27 @@ class Booking(models.Model):
         booking.start_pin_attempts = 0
         booking.start_pin_locked_until = None
         booking.save()
+
+    @staticmethod
+    def issue_start_pin(booking_id: int, booking_date, end_time, buffer_hours: int = 2) -> bool:
+        """Mints the Start Service PIN for an In-Salon booking, whose artist never 'arrives' (see confirm_arrival for
+        the Home Visit path). Returns True if a new PIN was minted, False if a still-valid one already exists (kept as
+        it is, so a repeated request can never refresh the attempt counter). Valid through the scheduled end plus the
+        running-late buffer, the same policy as the arrival PIN. Records no arrival: arrived_at stays empty."""
+        with transaction.atomic():
+            booking = Booking.objects.select_for_update().get(booking_id=booking_id)
+            now = timezone.now()
+            if booking.start_service_pin is not None and booking.start_pin_expiry and now <= booking.start_pin_expiry:
+                return False
+            booking.start_service_pin = random.randint(1000, 9999)
+            booking.start_pin_expiry = max(
+                Booking.to_aware(booking_date, end_time) + timedelta(hours=buffer_hours),
+                now + timedelta(hours=buffer_hours),
+            )
+            booking.start_pin_attempts = 0
+            booking.start_pin_locked_until = None
+            booking.save()
+            return True
 
     @staticmethod
     def issue_completion_pin(booking_id: int, booking_date, end_time, buffer_hours: int = 2) -> bool:

@@ -14,6 +14,10 @@ from sunndari_apps.artists.serializers.request.update.arrived import ArrivedSeri
 from sunndari_apps.artists.serializers.request.update.verify_start_pin import VerifyStartPinSerializer
 from sunndari_apps.artists.serializers.request.update.verify_completion_pin import VerifyCompletionPinSerializer
 from sunndari_apps.artists.serializers.request.update.request_completion_pin import RequestCompletionPinSerializer
+from sunndari_apps.artists.serializers.request.update.request_start_pin import RequestStartPinSerializer
+from sunndari_apps.artists.serializers.request.update.upload_completion_proof import UploadCompletionProofSerializer
+from sunndari_apps.customers.serializers.request.get.get_completion_proof import GetCompletionProofSerializer
+from sunndari_apps.customers.views.completion_proof import CompletionProofView
 from sunndari_apps.customers.serializers.response.get.get_booking import BookingResponseSerializer
 from sunndari_apps.customers.serializers.response.get_all.get_all_booking import BookingResponseGetAllSerializer
 from sunndari_apps.artists.views.booking import ArtistBookingView
@@ -89,6 +93,56 @@ class ArtistBookingController:
     @SerializerValidations(serializer=ArrivedSerializer).validate
     def arrived(request: Request) -> Response:
         return ArtistBookingView().arrived_extract(params=request.params)
+
+    @extend_schema(
+        description=(
+            "The photo of the finished service (multipart: booking_id, photo). Take it with the camera while the service "
+            "is in progress and upload it BEFORE tapping 'Complete service': completion_pin/request and completion_pin/verify "
+            "are refused until a photo exists. Allowed only for your own booking while it is in progress; uploading again "
+            "replaces the photo. The server stores it privately as a small image with no location or camera data (see "
+            "profile/photo/upload for the accepted formats). The server cannot tell a camera shot from a gallery picture, "
+            "so use the camera directly in the app. Booking responses show completionProof once it exists."
+        ),
+        request={'multipart/form-data': UploadCompletionProofSerializer},
+        responses=SwaggerPage.response(description='Completion photo uploaded'),
+        tags=['Artists - Bookings'],
+    )
+    @api_view(['PUT'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=UploadCompletionProofSerializer).validate
+    def upload_completion_proof(request: Request) -> Response:
+        return ArtistBookingView().upload_completion_proof_extract(params=request.params, photo=request.FILES.get('photo'))
+
+    @extend_schema(
+        description='The completion photo of one of your bookings (the image itself). Private: only you can open it, and the booking\'s customer.',
+        parameters=GetCompletionProofSerializer.get_parameters(),
+        responses={(200, 'image/webp'): bytes},
+        tags=['Artists - Bookings'],
+    )
+    @api_view(['GET'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=GetCompletionProofSerializer).validate
+    def get_completion_proof(request: Request) -> Response:
+        return CompletionProofView().file_extract(params=request.params, as_artist=True)
+
+    @extend_schema(
+        description=(
+            "In-Salon bookings only: the artist taps 'Start Service' once the customer is there. Generates the Start "
+            "Service PIN and notifies the customer (who reads it via customers/bookings/start_pin/). The booking must "
+            "be confirmed and within 2 hours of its start (or later, until it is missed). Calling it again re-sends the "
+            "notification (same PIN), at most once a minute. The artist then enters the PIN with start_pin/verify. "
+            "An In-Salon booking has no On My Way or Arrived step (both are refused); Home Visit and On-Site Event "
+            "bookings keep on_my_way, arrived and the PIN from arrival, and are refused here."
+        ),
+        request=RequestStartPinSerializer,
+        responses=SwaggerPage.response(description='Start Service PIN sent to the customer'),
+        tags=['Artists - Bookings'],
+    )
+    @api_view(['PUT'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=RequestStartPinSerializer).validate
+    def request_start_pin(request: Request) -> Response:
+        return ArtistBookingView().request_start_pin_extract(params=request.params)
 
     @extend_schema(
         description=(

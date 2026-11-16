@@ -5,14 +5,30 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from sunndari_apps.common.storage import PrivateMediaStorage
+
 
 def portfolio_upload_path(instance, filename):
     extension = os.path.splitext(filename)[1].lower()
     return f'portfolios/artist_{instance.artist_id}/{uuid.uuid4().hex}{extension}'
 
 
+def portfolio_poster_path(instance, filename):
+    extension = os.path.splitext(filename)[1].lower()
+    return f'portfolios/artist_{instance.artist_id}/posters/{uuid.uuid4().hex}{extension}'
+
+
+def portfolio_original_path(instance, filename):
+    # The artist's untouched upload while the server shrinks it: private, random name.
+    extension = os.path.splitext(filename)[1].lower()
+    return f'portfolio_originals/artist_{instance.artist_id}/{uuid.uuid4().hex}{extension}'
+
+
 class Portfolio(models.Model):
     MEDIA_TYPE_CHOICES = [('image', 'Image'), ('video', 'Video')]
+    # 'ready' for every image and every older item. A video is 'pending' (queued), 'processing' (being shrunk), 'ready' or
+    # 'failed'. Only 'ready' items are shown to customers.
+    PROCESSING_STATUS_CHOICES = [('pending', 'Pending'), ('processing', 'Processing'), ('ready', 'Ready'), ('failed', 'Failed')]
 
     portfolio_id = models.AutoField(primary_key=True)
     artist = models.ForeignKey(
@@ -21,6 +37,14 @@ class Portfolio(models.Model):
         related_name='portfolios',
     )
     file = models.FileField(upload_to=portfolio_upload_path)
+    # Video processing (see common/video.py and artists/tasks.py). A video's `file` stays empty until it is ready.
+    processing_status = models.CharField(max_length=12, choices=PROCESSING_STATUS_CHOICES, default='ready')
+    processing_error = models.CharField(max_length=300, null=True, blank=True)
+    processing_started_at = models.DateTimeField(null=True, blank=True)
+    processing_attempts = models.PositiveSmallIntegerField(default=0)
+    duration_seconds = models.PositiveIntegerField(null=True, blank=True)
+    poster = models.FileField(upload_to=portfolio_poster_path, null=True, blank=True)
+    original_file = models.FileField(upload_to=portfolio_original_path, storage=PrivateMediaStorage(), null=True, blank=True)
     media_type = models.CharField(max_length=10, choices=MEDIA_TYPE_CHOICES)
     sub_category = models.ForeignKey(
         'core.ServiceSubCategory',
@@ -70,11 +94,21 @@ class Portfolio(models.Model):
     def count_work_samples(artist_id: int) -> int:
         return Portfolio.objects.filter(artist_id=artist_id, is_active=True, is_work_sample=True).count()
 
-    def create(self, artist_id: int, file, media_type: str, sub_category_id: int, caption: str = None, is_work_sample: bool = False) -> int:
+    def create(
+        self, artist_id: int, file, media_type: str, sub_category_id: int, caption: str = None, is_work_sample: bool = False,
+        original_file=None,
+    ) -> int:
+        """`original_file` is given for a video that still has to be processed: the item starts 'pending' with no public
+        file, and the background task fills it in."""
         from sunndari_apps.core.models.approval_status import ApprovalStatus
         pending = ApprovalStatus.objects.filter(name='pending').first()
         self.artist_id = artist_id
-        self.file = file
+        if original_file is not None:
+            self.processing_status = 'pending'
+            self.original_file = original_file
+            self.file = ''
+        else:
+            self.file = file
         self.media_type = media_type
         self.sub_category_id = sub_category_id
         self.caption = caption
@@ -98,16 +132,18 @@ class Portfolio(models.Model):
     @staticmethod
     def remove(portfolio_id: int) -> None:
         item = Portfolio.objects.get(portfolio_id=portfolio_id)
-        stored = item.file
+        stored = [item.file, item.poster, item.original_file]
         item.delete()
-        if stored:
-            stored.delete(save=False)          # the row owns its media file
+        for field in stored:
+            if field:
+                field.delete(save=False)       # the row owns its media files
 
     @staticmethod
     def get(portfolio_id: int) -> dict:
         return Portfolio.objects.filter(portfolio_id=portfolio_id).values(
             'portfolio_id', 'artist_id', 'file', 'media_type', 'sub_category_id',
             'caption', 'approval_status_id', 'is_active', 'is_work_sample', 'sort_order', 'created_at', 'updated_at',
+            'processing_status', 'processing_error', 'poster', 'duration_seconds',
         ).first()
 
     @staticmethod
@@ -120,10 +156,13 @@ class Portfolio(models.Model):
         search_key: str = '',
         include_work_samples: bool = True,
         only_active: bool = False,
+        only_ready: bool = False,
     ) -> list:
         data = Portfolio.objects.filter(artist_id=artist_id)
         if only_active:
             data = data.filter(is_active=True)
+        if only_ready:
+            data = data.filter(processing_status='ready')
         if not include_work_samples:
             data = data.exclude(is_work_sample=True)
         if filter_key and filter_value:
@@ -138,4 +177,5 @@ class Portfolio(models.Model):
         return list(data.values(
             'portfolio_id', 'artist_id', 'file', 'media_type', 'sub_category_id',
             'caption', 'approval_status_id', 'is_active', 'is_work_sample', 'sort_order', 'created_at', 'updated_at',
+            'processing_status', 'processing_error', 'poster', 'duration_seconds',
         ))

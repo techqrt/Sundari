@@ -9,8 +9,10 @@ class ArtistProfileUpdateRequest:
     date_of_birth: object = None
     instagram_url: str = None
     profile_type: str = None
+    profile_types: list = None
     bio: str = None
     years_experience: int = None
+    experience_range: str = None
     city: str = None
     service_radius_km: int = None
     base_address_id: int = None

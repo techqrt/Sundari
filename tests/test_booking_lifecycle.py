@@ -14,6 +14,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from sunndari_apps.customers.models import Booking
+from tests.booking_proof import upload_proof
 from tests.booking_address import address_for
 from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.artists.models import ArtistAvailabilitySchedule
@@ -76,7 +77,8 @@ class FullBookingLifecycleTest(TestCase):
         # window (needs the booking within 2h of now) is brought into range afterward
         # by directly advancing the booking's own scheduled time, rather than racing
         # a wall-clock boundary that elapsed test-execution time would make flaky.
-        booking_start = (timezone.now() + timedelta(hours=3)).astimezone(IST)
+        booking_start = (timezone.now() + timedelta(hours=3)).astimezone(IST).replace(second=0, microsecond=0)
+        booking_start += timedelta(minutes=(30 - booking_start.minute % 30) % 30)       # appointments start on the 30-minute grid
         ArtistAvailabilitySchedule.objects.create(
             artist=profile, day_of_week=booking_start.weekday(),
             start_time='00:00:00', end_time='23:59:00',
@@ -180,6 +182,8 @@ class FullBookingLifecycleTest(TestCase):
         self.assertEqual(customer_client.get('/customers/bookings/completion_pin/', {'booking_id': booking_id}).status_code, 400)
 
         # ── Artist taps "Complete service": the Completion PIN is issued and sent ─
+        # ── Artist photographs the finished service (required before it can be completed) ──
+        self.assertEqual(upload_proof(artist_client, booking_id).status_code, 200)
         request_resp = artist_client.put('/artists/bookings/completion_pin/request/', {'booking_id': booking_id}, format='json')
         self.assertEqual(request_resp.status_code, 200)
         booking.refresh_from_db()
@@ -234,7 +238,8 @@ class FullBookingLifecycleTest(TestCase):
         location_type = make_location_type()
         make_location_preference(profile, location_type)
 
-        booking_start = (timezone.now() + timedelta(hours=3)).astimezone(IST)
+        booking_start = (timezone.now() + timedelta(hours=3)).astimezone(IST).replace(second=0, microsecond=0)
+        booking_start += timedelta(minutes=(30 - booking_start.minute % 30) % 30)       # appointments start on the 30-minute grid
         ArtistAvailabilitySchedule.objects.create(
             artist=profile, day_of_week=booking_start.weekday(),
             start_time='00:00:00', end_time='23:59:00',

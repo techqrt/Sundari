@@ -263,8 +263,10 @@ class AdminArtistReviewView:
             'profilePhotoUrl': artist.profile_photo.url if artist.profile_photo else None,
             'coverPhotoUrl': artist.cover_photo.url if artist.cover_photo else None,
             'profileType': artist.profile_type,
+            'profileTypes': [t for t in artist.profile_types.split(',') if t],
             'bio': artist.bio,
             'yearsExperience': artist.years_experience,
+            'experienceRange': artist.experience_range,
             'city': artist.city,
             'specialities': [
                 {'subCategoryId': row['sub_category_id'], 'name': row['sub_category__name']}

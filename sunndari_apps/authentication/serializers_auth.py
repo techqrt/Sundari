@@ -65,6 +65,8 @@ class PhoneOTPRequestSerializer(serializers.Serializer):
 
 class PhoneOTPVerifySerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=20)
+    # The device's current push token, sent at every sign-in (see views._issue_token).
+    fcm_token = serializers.CharField(required=False, allow_blank=True)
 
     def validate_phone_number(self, value):
         return clean_phone_number(value)
@@ -91,6 +93,7 @@ class EmailOTPRequestSerializer(serializers.Serializer):
 class EmailOTPVerifySerializer(serializers.Serializer):
     email = serializers.EmailField()
     otp = serializers.CharField(max_length=6)
+    fcm_token = serializers.CharField(required=False, allow_blank=True)
 
     def validate(self, data):
         otp = data.get('otp', '')
@@ -126,6 +129,7 @@ class RegisterWithPasswordSerializer(serializers.Serializer):
 class LoginWithPasswordSerializer(serializers.Serializer):
     username = serializers.CharField(help_text='Email or phone number')
     password = serializers.CharField(write_only=True)
+    fcm_token = serializers.CharField(required=False, allow_blank=True)
 
 
 class SetPasswordSerializer(serializers.Serializer):
@@ -164,6 +168,7 @@ class ResetPasswordSerializer(serializers.Serializer):
 
 class GoogleAuthSerializer(serializers.Serializer):
     id_token = serializers.CharField()
+    fcm_token = serializers.CharField(required=False, allow_blank=True)
     role = serializers.ChoiceField(
         choices=PUBLIC_ROLE_CHOICES,
         required=False,
@@ -174,6 +179,7 @@ class GoogleAuthSerializer(serializers.Serializer):
 
 class TokenRefreshSerializer(serializers.Serializer):
     refresh_token = serializers.CharField()
+    fcm_token = serializers.CharField(required=False, allow_blank=True)
 
 
 # ─── Response (Swagger only) ──────────────────────────────────────────────────

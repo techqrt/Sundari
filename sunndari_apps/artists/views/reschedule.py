@@ -16,6 +16,7 @@ from sunndari_apps.customers.slot_rules import slot_end_time, validate_slot
 from sunndari_apps.customers.serializers.response.get_all.get_all_reschedule import RescheduleResponseGetAllSerializer
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari.constants import Constants
+from sunndari_apps.core.models.location_type import LocationType
 
 
 class ArtistRescheduleView:
@@ -65,6 +66,7 @@ class ArtistRescheduleView:
                 artist.artist_id, params.proposed_date, params.proposed_start_time, proposed_end,
                 exclude_booking_id=booking.booking_id,
                 travel_before=booking.travel_minutes_before or 0, return_buffer=booking.return_buffer_minutes or 0,
+                is_home=booking.location_type.name == LocationType.HOME_VISIT,
             )
 
             reschedule = BookingReschedule.objects.create(

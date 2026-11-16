@@ -16,7 +16,11 @@ class CheckAvailabilityController:
     @extend_schema(
         description=(
             "Check an artist's working window, blocked-day status, and already-booked "
-            "time ranges for a given date."
+            "time ranges for a given date. availableSlots is the server's own list of start times (every 30 minutes) "
+            "that can be booked right now: show these and do not work out your own. Pass package_id (with addon_ids "
+            "and location_type_id) to fit the appointment you are about to book; without them the list shows every time "
+            "an appointment could start at all. A service can be longer than 30 minutes: it simply occupies several steps. "
+            "The answer is never cached."
         ),
         parameters=CheckAvailabilitySerializer.get_parameters(),
         responses=SwaggerPage.response(response=AvailabilityResponseSerializer),

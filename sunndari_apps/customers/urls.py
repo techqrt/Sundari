@@ -23,6 +23,7 @@ urlpatterns = [
     path('bookings/cancel/', BookingController.cancel_booking, name='customer_cancel_booking'),
     path('bookings/reschedule/respond/', RescheduleController.respond_reschedule, name='customer_respond_reschedule'),
     path('bookings/reschedule/get_all/', RescheduleController.get_all_reschedules, name='customer_get_all_reschedules'),
+    path('bookings/completion_proof/file/', BookingController.get_completion_proof, name='customer_get_completion_proof'),
     path('bookings/start_pin/', StartPinController.get_start_pin, name='customer_get_start_pin'),
     path('bookings/completion_pin/', CompletionPinController.get_completion_pin, name='customer_get_completion_pin'),
 

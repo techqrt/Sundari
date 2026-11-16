@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from sunndari_apps.authentication.models import User
+from tests.booking_proof import add_proof, upload_proof
 from tests.booking_address import address_for
 from tests.booking_paid import pay_response
 from sunndari_apps.authentication.utils import generate_jwt_token
@@ -1048,6 +1049,7 @@ class GetCompletionPinTest(TestCase):
             {'booking_id': booking.booking_id, 'start_service_pin': 4321}, format='json',
         )
         booking.refresh_from_db()
+        add_proof(booking.booking_id)               # the artist's photo of the finished service
         self.artist_client = artist_client
         return customer_client, booking
 
@@ -1100,6 +1102,7 @@ class VerifyCompletionPinTest(TestCase):
         booking.completion_pin = pin
         booking.completion_pin_expiry = timezone.now() + timedelta(hours=6)
         booking.save()
+        add_proof(booking.booking_id)               # the artist's photo of the finished service
         return artist_client, customer_client, booking
 
     def test_verify_correct_pin_completes_booking(self):

@@ -1,6 +1,9 @@
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.customers.models.booking_addon import BookingAddOn
+from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.users.models.customer_address import CustomerAddress
+from sunndari_apps.payments.models import Payment
+from sunndari_apps.customers.models.completion_proof import BookingCompletionProof
 
 
 class BookingExtras:
@@ -21,10 +24,14 @@ class BookingExtras:
     ADDONS_COLUMN = 'addOns'
     ADDRESS_COLUMN = 'address'          # the booking's full address, shown to its customer and its artist
     SALON_COLUMN = 'salonAddress'       # In-Salon bookings: the salon as it was when booked (null for other types)
+    PAYMENT_COLUMN = 'paymentStatus'    # paid / unpaid / refunded, worked out from the booking's payments
+    LABEL_COLUMN = 'statusLabel'        # the text to show for the booking's status (see status_label)
+    COMPLETED_AND_PAID = 'Completed and Payment Received'
+    PROOF_COLUMN = 'completionProof'    # the artist's photo of the finished service: {uploadedAt, url}, or null until it exists
 
     @classmethod
     def extra_names(cls, for_artist: bool) -> set:
-        return set((cls.ARTIST_COLUMNS if for_artist else cls.CUSTOMER_COLUMNS)) | {cls.ADDONS_COLUMN, cls.ADDRESS_COLUMN, cls.SALON_COLUMN}
+        return set((cls.ARTIST_COLUMNS if for_artist else cls.CUSTOMER_COLUMNS)) | {cls.ADDONS_COLUMN, cls.ADDRESS_COLUMN, cls.SALON_COLUMN, cls.PAYMENT_COLUMN, cls.LABEL_COLUMN, cls.PROOF_COLUMN}
 
     @classmethod
     def split_columns(cls, columns: list, for_artist: bool):
@@ -39,6 +46,25 @@ class BookingExtras:
     @staticmethod
     def _money(value):
         return None if value is None else f'{value:.2f}'
+
+    @staticmethod
+    def payment_status(payment_names) -> str:
+        """'paid' when money is held for the booking (a 'paid' or 'partially_refunded' payment, the same meaning as the
+        paymentStatus list filter), 'refunded' when it was paid and then fully refunded, otherwise 'unpaid' (never paid,
+        or the attempt failed)."""
+        names = set(payment_names)
+        if names & {'paid', 'partially_refunded'}:
+            return 'paid'
+        return 'refunded' if 'refunded' in names else 'unpaid'
+
+    @classmethod
+    def status_label(cls, status_name: str, payment_status: str) -> str:
+        """The text for a booking's status. Only a completed booking whose payment was actually received reads
+        'Completed and Payment Received'; a completed booking that was refunded (or never paid) just reads 'Completed',
+        so the label never claims money that is not there. Every other status reads as its plain name."""
+        if status_name == 'completed' and payment_status == 'paid':
+            return cls.COMPLETED_AND_PAID
+        return (status_name or '').replace('_', ' ').title()
 
     @staticmethod
     def salon_from_snapshot(snapshot):
@@ -67,6 +93,12 @@ class BookingExtras:
             )
         }
         addons = BookingAddOn.get_for_bookings(booking_ids)
+        status_names = dict(BookingStatus.objects.values_list('status_id', 'name'))
+        proofs = dict(BookingCompletionProof.objects.filter(booking_id__in=booking_ids).values_list('booking_id', 'updated_at'))
+        proof_route = '/artists/bookings/completion_proof/file/' if for_artist else '/customers/bookings/completion_proof/file/'
+        payment_names = {}
+        for booking_id, name in Payment.objects.filter(booking_id__in=booking_ids).values_list('booking_id', 'status__name'):
+            payment_names.setdefault(booking_id, set()).add(name)
         address_ids = {raw['address_id'] for raw in raw_rows if raw.get('address_id')}
         addresses = {
             row['address_id']: {
@@ -92,6 +124,16 @@ class BookingExtras:
                 ]
             if wanted is None or cls.ADDRESS_COLUMN in wanted:
                 data[cls.ADDRESS_COLUMN] = addresses.get(raw.get('address_id'))
+            if wanted is None or cls.PROOF_COLUMN in wanted:
+                uploaded_at = proofs.get(raw['booking_id'])
+                data[cls.PROOF_COLUMN] = (
+                    {'uploadedAt': uploaded_at, 'url': f"{proof_route}?booking_id={raw['booking_id']}"} if uploaded_at else None
+                )
+            payment_status = cls.payment_status(payment_names.get(raw['booking_id'], ()))
+            if wanted is None or cls.PAYMENT_COLUMN in wanted:
+                data[cls.PAYMENT_COLUMN] = payment_status
+            if wanted is None or cls.LABEL_COLUMN in wanted:
+                data[cls.LABEL_COLUMN] = cls.status_label(status_names.get(raw.get('status_id')), payment_status)
             if wanted is None or cls.SALON_COLUMN in wanted:
                 data[cls.SALON_COLUMN] = cls.salon_from_snapshot(row.get('salon_address_snapshot'))
         return mapped_rows

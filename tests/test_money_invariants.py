@@ -18,6 +18,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from sunndari_apps.customers.models import Booking
+from tests.booking_proof import add_proof, upload_proof
 from tests.booking_address import address_for
 from sunndari_apps.payments.models import Payment
 from sunndari_apps.wallet.models import CoinConfig, CoinTransaction, CustomerWallet, RedemptionTier
@@ -108,6 +109,7 @@ class MoneyInvariantSimulation(TestCase):
             status=type(booking.status).objects.get(name='in_progress'),
             completion_pin=4242, completion_pin_expiry=timezone.now() + timedelta(hours=2),
         )
+        add_proof(booking.booking_id)
         done = artist_client.put('/artists/bookings/completion_pin/verify/', {'booking_id': booking.booking_id, 'completion_pin': 4242}, format='json')
         if done.status_code != 200:
             self.problems.append(f'booking {booking.booking_id}: complete -> {done.status_code} {done.data}')

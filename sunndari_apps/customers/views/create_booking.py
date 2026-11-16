@@ -34,6 +34,26 @@ logger = logging.getLogger(__name__)
 
 class CreateBookingView:
 
+    @staticmethod
+    def _open_identical_booking(params, address_id, salon_address, addon_ids):
+        """The customer's own still-open, unpaid booking for exactly this request, or None. Same artist, package, booking
+        type, day, start, place, add-ons and note; pending, its 15-minute lock not yet run out, and nothing paid on it. A
+        payment that was started but not completed does not count: the customer is simply trying again on the same booking."""
+        from sunndari_apps.payments.models import Payment
+        candidates = Booking.objects.filter(
+            customer_id=params.user_id, artist_id=params.artist_id, package_id=params.package_id,
+            location_type_id=params.location_type_id, booking_date=params.booking_date, start_time=params.start_time,
+            address_id=address_id, salon_address_id=salon_address.salon_address_id if salon_address else None,
+            status__name='pending', expires_at__gt=timezone.now(), notes=params.notes or None,
+        ).order_by('booking_id')
+        for booking in candidates:
+            if Payment.objects.filter(booking_id=booking.booking_id, status__name__in=['paid', 'partially_refunded', 'refunded']).exists():
+                continue
+            existing = set(BookingAddOn.objects.filter(booking_id=booking.booking_id).values_list('addon_id', flat=True))
+            if existing == set(addon_ids):
+                return booking
+        return None
+
     @Common().exception_handler
     def create_extract(self, params: CreateBookingRequest):
         with transaction.atomic():
@@ -130,7 +150,20 @@ class CreateBookingView:
             validate_slot(
                 params.artist_id, params.booking_date, params.start_time, end_time,
                 travel_before=travel_before, return_buffer=return_buffer,
+                is_home=location_name == LocationType.HOME_VISIT,
             )
+
+            # A double tap or a retry after a dropped connection must not make a second booking (and a second payment page):
+            # the same customer asking again for exactly the same still-open, unpaid booking gets that booking back.
+            repeat = self._open_identical_booking(params, address_id, salon_address, requested_addon_ids)
+            if repeat is not None:
+                return Response(
+                    status=status.HTTP_201_CREATED,
+                    data=Utils.success_response_data(
+                        message=Constants.slot_locked,
+                        data={'booking_id': repeat.booking_id, 'total_amount': str(repeat.total_amount), 'travel_fee': str(repeat.travel_fee)},
+                    )
+                )
 
             pending_status = BookingStatus.objects.filter(name='pending').first()
             booking_id = Booking().create(

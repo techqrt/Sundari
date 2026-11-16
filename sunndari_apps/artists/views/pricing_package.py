@@ -6,7 +6,7 @@ from rest_framework.response import Response
 
 from sunndari_apps.common.common import Common
 from sunndari_apps.common.utils import Utils
-from sunndari_apps.common.uploads import validate_image
+from sunndari_apps.common.uploads import process_uploaded_image
 from sunndari_apps.common.dataclasses.request.get_all import GetAll
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.artists.models.pricing_package import PricingPackage
@@ -163,7 +163,7 @@ class PricingPackageView:
     def upload_photo_extract(self, params, photo):
         if not photo:
             raise ValueError(Constants.file_required)
-        validate_image(photo)
+        photo = process_uploaded_image(photo)
         with transaction.atomic():
             profile = self._get_profile(user_id=params.user_id)
             pkg = PricingPackage.get(package_id=params.package_id)

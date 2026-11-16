@@ -12,6 +12,7 @@ class CustomersUtils:
             'bio': 'bio',
             'city': 'city',
             'years_experience': 'yearsExperience',
+            'experience_range': 'experienceRange',
             'avg_rating': 'avgRating',
             'total_reviews': 'totalReviews',
             'starting_price': 'startingPrice',

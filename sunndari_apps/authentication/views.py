@@ -54,12 +54,17 @@ def _create_role_instance(user: User) -> None:
             ArtistProfile.create_for_user(user_id=user.user_id)
 
 
-def _issue_token(user: User) -> Response:
+def _issue_token(user: User, fcm_token: str = None) -> Response:
     if not user.is_active:
         return Response(
             Utils.error_response_data(Constants.account_inactive, [Constants.account_inactive]),
             status=status.HTTP_403_FORBIDDEN,
         )
+    # The app sends its current device token with every sign-in, so a user who signed up, reinstalled or got a new
+    # phone is reachable for push again. An absent or empty value leaves the saved token alone (older app versions).
+    if fcm_token and fcm_token.strip():
+        User.release_fcm_token(fcm_token, except_user_id=user.user_id)
+        user.fcm_token = fcm_token
     access_token = generate_jwt_token(user)
     refresh_token = generate_refresh_token(user)
     user.access_token = access_token
@@ -190,7 +195,7 @@ class PhoneOTPView:
         user.otp_attempts = 0
         user.save()
 
-        return _issue_token(user)
+        return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
 
 class EmailOTPView:
@@ -287,7 +292,7 @@ class EmailOTPView:
         user.otp_attempts = 0
         user.save()
 
-        return _issue_token(user)
+        return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
 
 class PasswordAuthView:
@@ -326,7 +331,7 @@ class PasswordAuthView:
             user.save()
             _create_role_instance(user)
 
-        return _issue_token(user)
+        return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
     def login(self, params: dict) -> Response:
         serializer = LoginWithPasswordSerializer(data=params)
@@ -357,7 +362,7 @@ class PasswordAuthView:
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        return _issue_token(user)
+        return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
     @staticmethod
     def _find_user(username: str):
@@ -515,7 +520,7 @@ class GoogleAuthView:
                 user.google_id = google_id
                 user.save()
 
-        return _issue_token(user)
+        return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
 
 class TokenRefreshView:
@@ -559,4 +564,4 @@ class TokenRefreshView:
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        return _issue_token(user)
+        return _issue_token(user, serializer.validated_data.get('fcm_token'))

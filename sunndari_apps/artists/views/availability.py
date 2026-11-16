@@ -10,6 +10,8 @@ from sunndari_apps.artists.models.availability_schedule import ArtistAvailabilit
 from sunndari_apps.artists.models.availability_block import ArtistAvailabilityBlock
 from sunndari_apps.artists.utils import ArtistsUtils
 from sunndari.constants import Constants
+from sunndari_apps.customers.availability import day_availability, parse_addon_ids
+from sunndari_apps.customers.serializers.response.get.check_availability import AvailabilityResponseSerializer
 
 
 class AvailabilityView:
@@ -21,6 +23,21 @@ class AvailabilityView:
         if not profile:
             raise ValueError(Constants.artist_not_found)
         return profile
+
+    @Common(response_handler=AvailabilityResponseSerializer).exception_handler
+    def day_slots_extract(self, params):
+        """The artist's own day, answered by the same code as the customer's availability call, so the artist app and the
+        customer app cannot show different free times."""
+        profile = self._get_profile(user_id=params.user_id)
+        data = day_availability(
+            profile, params.booking_date, package_id=params.package_id,
+            addon_ids=parse_addon_ids(params.addon_ids), location_type_id=params.location_type_id,
+        )
+        return Response(
+            status=status.HTTP_200_OK,
+            data=Utils.success_response_data(message=self.data_get, data=data),
+            headers={'Cache-Control': 'no-store'},
+        )
 
     @Common().exception_handler
     def set_schedule_extract(self, params):

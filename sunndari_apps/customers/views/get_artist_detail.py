@@ -29,8 +29,8 @@ class ArtistDetailView:
         profile_dict = ArtistProfile.objects.filter(
             ArtistProfile.public_filter(), artist_id=params.artist_id,
         ).values(
-            'artist_id', 'user_id', 'display_name', 'instagram_url', 'profile_type', 'is_accepting_bookings', 'bio',
-            'years_experience', 'city', 'service_radius_km', 'avg_rating', 'total_reviews',
+            'artist_id', 'user_id', 'display_name', 'instagram_url', 'profile_type', 'profile_types', 'is_accepting_bookings', 'bio',
+            'years_experience', 'experience_range', 'city', 'service_radius_km', 'avg_rating', 'total_reviews',
             'commission_rate', 'approval_status_id', 'created_at', 'updated_at',
         ).first()
         if not profile_dict:
@@ -51,10 +51,11 @@ class ArtistDetailView:
             packages_data[i]['inclusions'] = json.loads(ArtistsUtils(entity='inclusion').mapper(inclusions_raw))
 
         portfolio_raw = list(Portfolio.objects.filter(
-            artist_id=params.artist_id, is_active=True, is_work_sample=False,
+            artist_id=params.artist_id, is_active=True, is_work_sample=False, processing_status='ready',
         ).order_by('sort_order', 'portfolio_id').values(
             'portfolio_id', 'artist_id', 'file', 'media_type', 'sub_category_id',
             'caption', 'approval_status_id', 'is_active', 'created_at', 'updated_at',
+            'poster', 'duration_seconds', 'processing_status',
         ))
         portfolio_data = json.loads(ArtistsUtils(entity='portfolio').mapper(portfolio_raw))
 

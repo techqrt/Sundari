@@ -6,6 +6,8 @@ class ArtistReviewQueueItemSerializer(serializers.Serializer):
     userId = serializers.IntegerField()
     bio = serializers.CharField(allow_null=True, allow_blank=True)
     yearsExperience = serializers.IntegerField()
+    # The range the artist picked (0-1, 1-3, 3-5, 5-10, 10+); null until they pick one: then show yearsExperience
+    experienceRange = serializers.ChoiceField(choices=['0-1', '1-3', '3-5', '5-10', '10+'], allow_null=True, required=False)
     city = serializers.CharField(allow_null=True, allow_blank=True)
     serviceRadiusKm = serializers.IntegerField()
     approvalStatusId = serializers.IntegerField(allow_null=True)

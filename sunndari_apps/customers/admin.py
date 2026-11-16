@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 from sunndari_apps.common.admin_columns import related_column, preview_column
-from sunndari_apps.customers.models import Booking, Review, BookingAddOn, BookingReschedule, CustomerReview
+from sunndari_apps.customers.models import Booking, Review, BookingAddOn, BookingReschedule, CustomerReview, BookingCompletionProof
 
 CUSTOMER_SEARCH = ('customer__name', 'customer__phone_number')
 ARTIST_SEARCH = ('artist__user__name', 'artist__user__phone_number', 'artist__display_name')
@@ -62,3 +62,14 @@ class ReviewAdmin(ModelAdmin):
     @admin.display(description='Replied', boolean=True, ordering='replied_at')
     def has_reply(self, obj):
         return bool(obj.reply)
+
+
+@admin.register(BookingCompletionProof)
+class BookingCompletionProofAdmin(ModelAdmin):
+    """Only a record that a photo exists. The picture itself is private (a customer's face): it is never shown or linked
+    from here, and is opened only by the booking's artist and customer through the authenticated routes."""
+    list_display = ('proof_id', 'booking', 'created_at', 'updated_at')
+    search_fields = ('booking__customer__name', 'booking__customer__phone_number', 'booking__artist__display_name')
+    list_select_related = ('booking',)
+    exclude = ('photo',)
+    readonly_fields = ('booking', 'created_at', 'updated_at')
