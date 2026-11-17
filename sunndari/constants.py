@@ -65,6 +65,13 @@ class Constants:
     booking_not_completed = 'Review can only be submitted after the service is completed'
     slot_locked = 'Slot locked for 15 minutes pending payment'
     double_booking = 'This slot is already booked'
+    welcome_title = 'Welcome to SUNNDARI!'
+    welcome_message = (
+        "Your beauty journey just got bigger!\n"
+        "We're excited to have you on board. Your talent deserves to shine, and we're here to help you connect with "
+        "clients and grow your makeup business.\n"
+        "Let's create something beautiful together!"
+    )
     slot_not_on_grid = 'Appointments can start only on the hour or the half hour'
     on_my_way_not_allowed = 'Booking must be confirmed and not already marked as on the way'
     on_my_way_too_early = 'On My Way can only be marked within 2 hours of the booking start time'

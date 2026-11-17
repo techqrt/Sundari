@@ -34,20 +34,27 @@ class ArtistPayoutAccountView:
     def set_extract(self, params):
         with transaction.atomic():
             profile = self._get_profile(user_id=params.user_id)
-            ArtistPayoutAccount.set_for_artist(
+            outcome = ArtistPayoutAccount.set_for_artist(
                 artist_id=profile.artist_id,
                 account_holder_name=params.account_holder_name,
                 bank_account_number=params.bank_account_number,
                 ifsc_code=params.ifsc_code,
                 upi_id=params.upi_id or None,
             )
-            # Changing where money goes is security-sensitive: tell the account owner (the
-            # new account is also back to 'pending' verification — see set_for_artist).
-            NotificationService.notify(
-                user_id=params.user_id, title='Payout account updated',
-                message='Your payout bank account was changed. If this was not you, contact support.',
-                type='payout_account_changed',
-            )
+            if outcome == ArtistPayoutAccount.CHANGED:
+                # Changing where money goes is security-sensitive: tell the account owner (the new account is also back
+                # to 'pending' verification). Only a real change: not the first save, not the same details again.
+                NotificationService.notify(
+                    user_id=params.user_id, title='Payout account updated',
+                    message='Your payout bank account was changed. If this was not you, contact support.',
+                    type='payout_account_changed',
+                )
+            elif outcome == ArtistPayoutAccount.CREATED:
+                # The first account an artist saves is normally the end of onboarding: welcome them, once (an artist
+                # keeps their account row, so this branch cannot run a second time).
+                NotificationService.notify(
+                    user_id=params.user_id, title=Constants.welcome_title, message=Constants.welcome_message, type='generic',
+                )
         return Response(
             status=status.HTTP_200_OK,
             data=Utils.success_response_data(message='Payout account saved successfully')

@@ -31,6 +31,8 @@ class ArtistPayoutAccount(models.Model):
     def __str__(self):
         return f"Payout account (Artist #{self.artist_id})"
 
+    CREATED, CHANGED, UNCHANGED = 'created', 'changed', 'unchanged'
+
     @staticmethod
     def set_for_artist(
         artist_id: int,
@@ -38,20 +40,35 @@ class ArtistPayoutAccount(models.Model):
         bank_account_number: str,
         ifsc_code: str,
         upi_id: str = None,
-    ) -> int:
+    ) -> str:
+        """Saves the account and says what happened: CREATED (the artist had none), CHANGED (they had one and these details
+        differ) or UNCHANGED (the same details again: nothing is written, so an admin's verification stays as it was).
+        A created or changed account goes back to 'pending' verification."""
         from sunndari_apps.core.models.approval_status import ApprovalStatus
         pending = ApprovalStatus.objects.filter(name='pending').first()
-        obj, created = ArtistPayoutAccount.objects.update_or_create(
-            artist_id=artist_id,
-            defaults={
-                'account_holder_name': account_holder_name,
-                'bank_account_number': encrypt_text(bank_account_number),
-                'ifsc_code': ifsc_code,
-                'upi_id': upi_id,
-                'verification_status': pending,
-            },
+        existing = ArtistPayoutAccount.objects.filter(artist_id=artist_id).first()
+        if existing is None:
+            ArtistPayoutAccount.objects.create(
+                artist_id=artist_id, account_holder_name=account_holder_name,
+                bank_account_number=encrypt_text(bank_account_number), ifsc_code=ifsc_code, upi_id=upi_id,
+                verification_status=pending,
+            )
+            return ArtistPayoutAccount.CREATED
+        same = (
+            existing.account_holder_name == account_holder_name
+            and (decrypt_text(existing.bank_account_number) or '') == bank_account_number
+            and existing.ifsc_code == ifsc_code
+            and (existing.upi_id or None) == (upi_id or None)
         )
-        return obj.payout_account_id
+        if same:
+            return ArtistPayoutAccount.UNCHANGED
+        existing.account_holder_name = account_holder_name
+        existing.bank_account_number = encrypt_text(bank_account_number)
+        existing.ifsc_code = ifsc_code
+        existing.upi_id = upi_id
+        existing.verification_status = pending
+        existing.save()
+        return ArtistPayoutAccount.CHANGED
 
     @staticmethod
     def get(artist_id: int) -> dict:

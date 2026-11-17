@@ -1758,7 +1758,7 @@ class PayoutAccountEncryptionTest(TestCase):
         data = client.get('/artists/payout_account/get/').data['data']
         self.assertEqual(data['bankAccountNumberMasked'], 'XXXXXXXX9012')
         self.assertNotIn('123456789012', str(data))
-        self.assertTrue(Notification.objects.filter(user_id=user.user_id, type='payout_account_changed').exists())
+        self.assertFalse(Notification.objects.filter(user_id=user.user_id, type='payout_account_changed').exists())   # a first save is not a change
 
     def test_changing_the_account_resets_verification_to_pending(self):
         client, user = make_authenticated_client(phone_number='+919000004001')
