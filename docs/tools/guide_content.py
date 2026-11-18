@@ -100,6 +100,23 @@ RETURNS = {
                                          'acceptingLockedByAdmin': False, 'rejectionReason': None},
 }
 RETURNS = {k: v for k, v in RETURNS.items() if v is not None}
+# Real responses recorded from the server by tests/collect_round_examples.py (used only when the file exists).
+def _recorded(path, method='GET', status=200):
+    import json, os
+    file = os.path.join(os.path.dirname(__file__), 'round_examples.json')
+    if not os.path.exists(file):
+        return None
+    for call in json.load(open(file, encoding='utf-8')):
+        if call['method'] == method and call['path'] == path and call['status'] == status and call['body']:
+            return call['body'].get('data')
+    return None
+
+
+_slots = _recorded('/artists/availability/slots/')
+if _slots:
+    _slots = {**_slots, 'availableSlots': _slots['availableSlots'][:4]}
+    RETURNS['/artists/availability/slots/'] = _slots
+
 MESSAGES = {
     '/customers/bookings/create/': 'Slot locked. Complete payment within 15 minutes.', '/customers/payments/initiate/': 'Payment initiated. Complete payment using the returned order reference.',
     '/artists/documents/create/': 'Document uploaded successfully',
@@ -111,6 +128,10 @@ MESSAGES = {
 
 # ───────────────────────── extra notes / field notes ─────────────────────────
 ENDPOINT_NOTES = {
+    '/artists/bookings/completion_proof/upload/': 'Take the photo with the <b>camera</b> (do not offer the gallery: the server cannot tell the difference) while the booking is <code>in_progress</code>, upload it, then request the Completion PIN. Uploading again replaces the photo. Show it back from <code>completionProof.url</code> on the booking; fetch it with the Bearer header and show the bytes (see the file endpoints).',
+    '/artists/bookings/completion_proof/file/': 'Returns the <b>image bytes</b> (WebP), not JSON. It needs the Bearer header, so fetch it with your HTTP client and show a blob. Only the booking\'s artist and customer can open it.',
+    '/customers/bookings/completion_proof/file/': 'Returns the <b>image bytes</b> (WebP), not JSON. It needs the Bearer header, so fetch it with your HTTP client and show a blob. Only the booking\'s customer and artist can open it.',
+    '/artists/availability/slots/': 'The artist app\'s day view. It is the same answer the customer app gets from the availability call, so both apps always agree: show <code>availableSlots</code> as they are. Never cache it (<code>Cache-Control: no-store</code>).',
     '/artists/registration/fee/': 'Shows the one-time registration fee and whether this artist still has to pay it. <code>registrationRequired</code> is <code>false</code> once it is paid <b>or</b> the artist is exempt (artists approved before the fee existed). The fee is set on the server; never hard-code the amount in the app. Paying does not approve the artist and does not switch bookings on.',
     '/artists/registration/promo/validate/': 'A <b>preview only</b>: it returns the discount and the amount to pay for a promo code and records nothing, so call it as the artist types the code. The code is reserved only when the payment is started. Codes are not case-sensitive. 400 if the code is unknown, switched off, expired, already used by this artist, or fully redeemed.',
     '/artists/registration/payment/initiate/': 'Send an optional <code>promo_code</code> only &mdash; <b>never an amount</b>; the server works out every figure. <b>201</b> = new order, <b>200</b> = the same open order again (a double tap is safe); changing or removing the code replaces the open attempt. If <code>fully_covered_by_promo</code> is <code>true</code> (a 100% code) there is <b>no Razorpay step</b>: <code>amount</code> is 0, <code>gateway_order_id</code> is <code>null</code> and the fee is already paid. Otherwise open Razorpay Checkout with <code>gateway_order_id</code>, <code>razorpay_key_id</code> and <code>amount</code> (in paise), then call verify. Starting a payment does <b>not</b> mark the fee paid.',
@@ -218,6 +239,24 @@ CHANGED = {
 }
 
 
+# Latest round (Nov 2026): entries added after the dict so older text stays untouched.
+CHANGED.update({
+    '/public/artists/get/': (CH, 'The shared public page now also returns <code>profileTypes</code> (<code>freelance</code> / <code>studio</code>, one or both) and <code>experienceRange</code> (<code>0-1</code>, <code>1-3</code>, <code>3-5</code>, <code>5-10</code>, <code>10+</code>, or <code>null</code>). A video appears in its portfolio only once it is processed (<code>ready</code>).'),
+    '/artists/profile/photo/upload/': (CH, '<b>Send the original photo.</b> Up to 25 MB and 60 megapixels is accepted (it used to be about 5 MB, so the app had to compress first). The server stores a small <b>WebP</b>, longest side at most 4096 px, with camera and location data removed, so the returned URL ends in <code>.webp</code>. Applies to <code>profile_photo</code> and <code>cover_photo</code>. Too big: 400 &ldquo;The image is too large (60 megapixels maximum). Please choose a smaller photo&rdquo;.'),
+    '/artists/packages/photo/upload/': (CH, 'Same as the profile photo: send the original (up to 25 MB, 60 megapixels); the server stores a small WebP (URL ends in <code>.webp</code>).'),
+    '/artists/bookings/reschedule/request/': (CH, '<code>proposed_start_time</code> must be on the hour or half hour; otherwise 400 &ldquo;Appointments can start only on the hour or the half hour&rdquo;. For a Home Visit the chain rule applies: a proposal that starts within the artist\'s buffer of another Home Visit joins that trip instead of adding a second travel gap.'),
+    '/customers/bookings/reschedule/respond/': (CH, 'Accepting a proposal does <b>not</b> enforce the 30-minute start grid, so a time that was agreed before that rule existed can still be accepted. Availability, clashes and the Home Visit chain rule are still checked at that moment.'),
+    '/artists/bookings/completion_pin/request/': (CH, '<b>Upload the finished-service photo first</b> ([[PUT /artists/bookings/completion_proof/upload/]]). Without it this call, and [[PUT /artists/bookings/completion_pin/verify/]], return 400 &ldquo;Take a photo of the finished service first, then complete it&rdquo;. Rollout: the server has a switch (<code>COMPLETION_PROOF_REQUIRED</code>). While it is off the photo is optional, so artists still on an older app can complete bookings. Build the photo step now and always upload it.'),
+    '/admin-panel/artists/review_queue/get_all/': (CH, 'Each artist also carries <code>experienceRange</code> and <code>profileTypes</code>, as in [[GET /admin-panel/artists/review/get/]].'),
+})
+_extra = {
+    '/artists/payout_account/set/': ' <b>Notifications:</b> the security notice &ldquo;Payout account updated&rdquo; is sent <b>only</b> when the artist already had an account and the details are different. The <b>first</b> save (the end of onboarding) sends the welcome notification (&ldquo;Welcome to SUNNDARI!&rdquo;, a plain <code>generic</code> notification) once instead, and saving the <b>same</b> details again sends nothing and leaves an admin\'s verification untouched.',
+    '/customers/bookings/create/': ' <b>Double tap is safe:</b> if the same customer sends exactly the same request again while the first booking is still unpaid and not expired (same artist, package, booking type, date, start time, place, add-ons and notes), the server returns the <b>same <code>booking_id</code></b> with 201 and creates nothing new. Keep that id and open one payment page.',
+}
+for _path, _text in _extra.items():
+    CHANGED[_path] = (CHANGED[_path][0], CHANGED[_path][1] + _text)
+
+
 # ───────────────────────── helpers used by the builder ─────────────────────────
 _REF = re.compile(r'\[\[(GET|POST|PUT|DELETE|PATCH) (/[^\]\s]*)\]\]')
 
@@ -268,6 +307,7 @@ START_HERE = """
   <li><b>Payments:</b> accept HTTP 200 <i>or</i> 201 from initiate; handle “payment already in progress”; refund wording (<a href="#flow-payment">flow</a>).</li>
   <li><b>New artist tools:</b> add-ons, service areas, brands, reschedule, reviews &amp; replies, clients with notes, insights, accepting-bookings switch, share link (<a href="#flow-artist-tools">flow</a>).</li>
   <li><b>New shared features:</b> support tickets with attachments, Terms/Privacy/Contact info, forgot/reset password.</li>
+  <li><b>Latest round (see <a href="#latest">What changed in the latest round</a>):</b> show the server's <code>availableSlots</code> instead of building slots; show <code>statusLabel</code>; the In-Salon day is Start Service → PIN (no On my way / Arrived); upload the completion photo before completing; experience is five ranges and work type can be both; send <code>fcm_token</code> at every sign-in; send original photos (up to 25 MB) and allow videos up to 300 MB / 90 s.</li>
   <li><b>Authorization failures are still HTTP 400</b> (not 403) with <code>message</code> “Not allowed to access this resource” or “No matching record found” — keep reading the message, not just the code.</li>
 </ol>
 """
@@ -284,6 +324,21 @@ CHANGES_STATIC = """
 <tr><td>[[PUT /artists/profile/accepting_bookings/]]</td><td>New artists were on by default; any artist could switch on</td><td>New artists start OFF. ON is refused (400 with a reason) until the artist is approved and the registration fee is settled, and after an admin switch-off</td><td>Show the reason; after paying, prompt the artist to switch bookings on</td></tr>
 <tr><td>[[POST /customers/payments/initiate/]] and [[POST /customers/payments/initiate_group/]]</td><td>Payment could be started for any active booking</td><td>Refused (400) for a pending request whose artist can no longer accept it</td><td>Show the message and offer to cancel the booking</td></tr>
 <tr><td>[[GET /customers/artists/get/]] and the artist pages, share link and lists</td><td>An approved artist stayed viewable even with bookings off</td><td>Artists who are not approved, unpaid, refunded or switched off return “Artist not found”</td><td>Handle not-found for saved or shared links; do not rely on <code>isAcceptingBookings</code> being false on these pages</td></tr>
+</tbody></table></div>
+
+<h3 id="latest">What changed in the latest round (old &rarr; new)</h3>
+<div class="tablewrap"><table><thead><tr><th>Area</th><th>Before</th><th>Now</th><th>Endpoints</th></tr></thead><tbody>
+<tr><td>Time slots</td><td>The app worked out free times; slots could start at any minute</td><td>The server returns <code>availableSlots</code> every 30 minutes; both apps show the same list; only :00 and :30 starts are accepted</td><td>[[GET /customers/artists/availability/]], [[GET /artists/availability/slots/]], [[POST /customers/bookings/create/]]</td></tr>
+<tr><td>Back-to-back Home Visits</td><td>Each visit blocked travel time on both sides</td><td>Visits that follow each other within the artist's buffer count as one trip: travel is added only before the first and after the last</td><td>[[GET /customers/artists/availability/]], [[POST /customers/bookings/create/]], [[POST /artists/bookings/reschedule/request/]]</td></tr>
+<tr><td>Double tap on Book</td><td>Two pending bookings and two payment pages</td><td>The same request returns the same <code>booking_id</code></td><td>[[POST /customers/bookings/create/]]</td></tr>
+<tr><td>In-Salon booking day</td><td>Same steps as a Home Visit (On my way, Arrived)</td><td>Confirmed &rarr; Start Service &rarr; PIN &rarr; in progress &rarr; complete. On my way and Arrived are refused</td><td>[[PUT /artists/bookings/start_pin/request/]], [[PUT /artists/bookings/start_pin/verify/]], [[PUT /artists/bookings/on_my_way/]], [[PUT /artists/bookings/arrived/]]</td></tr>
+<tr><td>Completion photo</td><td>Not part of completing a service</td><td>The artist uploads a photo (camera only) before the Completion PIN; customer and artist can open it</td><td>[[PUT /artists/bookings/completion_proof/upload/]], [[GET /artists/bookings/completion_proof/file/]], [[GET /customers/bookings/completion_proof/file/]], [[PUT /artists/bookings/completion_pin/request/]]</td></tr>
+<tr><td>Status text</td><td>The app turned <code>statusId</code> into words</td><td><code>statusLabel</code> and <code>paymentStatus</code> on every booking; &ldquo;Completed and Payment Received&rdquo; only when completed and paid</td><td>[[GET /customers/bookings/get/]], [[GET /customers/bookings/get_all/]], [[GET /artists/bookings/get/]], [[GET /artists/bookings/get_all/]]</td></tr>
+<tr><td>Experience and work type</td><td>A number of years; one work type</td><td>Five fixed ranges shown as chosen; one or both of Freelance and In-Studio</td><td>[[PUT /artists/profile/update/]], [[GET /artists/profile/get/]], [[GET /customers/artists/get/]], [[GET /customers/artists/search/]]</td></tr>
+<tr><td>Photos</td><td>About 5 MB, compressed by the app</td><td>Send originals (25 MB); stored as a small WebP</td><td>[[PUT /artists/profile/photo/upload/]], [[PUT /artists/packages/photo/upload/]], [[POST /artists/portfolio/create/]]</td></tr>
+<tr><td>Portfolio videos</td><td>50 MB, stored as sent</td><td>Up to 300 MB and 90 s; shrunk on the server in the background with a processing status</td><td>[[POST /artists/portfolio/create/]], [[GET /artists/portfolio/get_all/]]</td></tr>
+<tr><td>Push notifications</td><td>Token only at sign-up</td><td>Optional <code>fcm_token</code> on every sign-in call</td><td>[[POST /auth/login/]], [[POST /auth/phone-otp/verify/]], [[POST /auth/email-otp/verify/]], [[POST /auth/google/]], [[POST /auth/token/refresh/]]</td></tr>
+<tr><td>Payout notifications</td><td>&ldquo;Payout account updated&rdquo; on every save</td><td>Only on a real change; welcome on the first save; nothing for the same details</td><td>[[PUT /artists/payout_account/set/]]</td></tr>
 </tbody></table></div>
 
 <h3 id="behaviour">Behaviour changes that need UI work</h3>
@@ -509,7 +564,7 @@ file=@front.jpg  back_file=@back.jpg</pre>
 <ol>
  <li><b>Discover</b> — [[GET /customers/artists/search/]] (artists customers can see: approved, registration fee settled, bookings on), then [[GET /customers/artists/get/]] for the artist page: <code>profile</code>, <code>packages</code> (with extras and category), <code>portfolio</code> (artist's order), <code>services</code>, <code>addOns</code> (each lists the <code>packageIds</code> it applies to), <code>serviceAreas</code> and <code>salonAddresses</code> (the artist's active salons with latitude and longitude, for In-Salon bookings). An artist who is not visible (including one who has since switched bookings off) returns “Artist not found”, so handle that for saved or shared links.</li>
  <li><i>Services switched off by an admin no longer appear in the lists above or in search, and cannot be booked (HTTP 400 “This service is currently unavailable”); bookings already made are unaffected.</i></li>
- <li><b>Pick a day</b> — [[GET /customers/artists/availability/]] for that date (<code>booking_date=DD-MM-YY</code>). Offer only times that fit the rules in the endpoint note (working window, <code>blockedRanges</code>, buffers).</li>
+ <li><b>Pick a day</b> — [[GET /customers/artists/availability/]] for that date (<code>booking_date=DD-MM-YY</code>). Send <code>package_id</code> (plus <code>addon_ids</code> and <code>location_type_id</code>) and show the server's <code>availableSlots</code>: every 30 minutes (:00 and :30), already fitted to the service length and, for a Home Visit, the travel buffers. Do not work out slots on the phone, and never cache the call.</li>
  <li><b>Salon (In-Salon only)</b> — for an <b>In-Salon</b> booking the customer picks one of the artist's <code>salonAddresses</code> from the artist page and sends its <code>salon_address_id</code> instead of <code>address_id</code> (no home address is needed, and none is chosen for them). The booking then returns <code>salonAddress</code> with the salon's name, address, <code>latitude</code> and <code>longitude</code> (for the map), unchanged even if the artist later edits or deletes that salon.</li>
  <li><b>Address</b> — for <b>Home Visit</b> and <b>On-Site Event</b> a saved address is required ([[POST /users/address/create/]]); <code>address_id</code> is required there and a <code>salon_address_id</code> is refused. For a <b>Home Visit</b>, if the artist has service areas, the address <code>city</code> must match one of them (case-insensitive) and the area's travel charge is added.</li>
  <li><b>Create</b> — [[POST /customers/bookings/create/]]:
@@ -517,7 +572,7 @@ file=@front.jpg  back_file=@back.jpg</pre>
   "booking_date": "12-10-26", "start_time": "10:00:00",
   "address_id": 5, "addon_ids": [3], "notes": "Please bring HD kit" }</pre>
  The response gives <code>booking_id</code>, <code>total_amount</code>, <code>travel_fee</code>. The slot is <b>locked for 15 minutes</b> (<code>expiresAt</code> on the booking); if it is not paid in time the booking is cancelled automatically.
- The total = package + add-ons + travel fee; the appointment length = package duration + add-on durations.</li>
+ The total = package + add-ons + travel fee; the appointment length = package duration + add-on durations. The start must be on the hour or half hour. <b>Tapping Book twice is safe:</b> the same request returns the same <code>booking_id</code> (still 201), so open one payment page.</li>
  <li><b>Pay</b> → next flow. After payment the artist confirms; the customer is notified (<code>booking_confirmed</code>).</li>
  <li><b>Follow the booking</b> — [[GET /customers/bookings/get/]] / [[GET /customers/bookings/get_all/]]. Map to screens with the table below.</li>
  <li><b>Cancel</b> — [[PUT /customers/bookings/cancel/]] is allowed while the booking is pending/confirmed <i>and the artist has not arrived</i>. A paid booking is refunded (see Payment).</li>
@@ -526,15 +581,17 @@ file=@front.jpg  back_file=@back.jpg</pre>
 <h4>Which screen to show</h4>
 <table class="kv"><thead><tr><th>Booking state</th><th>How to tell (status name from <a href="#flow-support">core statuses</a> + timestamps)</th><th>Customer sees</th></tr></thead><tbody>
 <tr><td>Awaiting payment / artist</td><td><code>pending</code></td><td>Pay now (countdown to <code>expiresAt</code>) / waiting for artist</td></tr>
-<tr><td>Upcoming</td><td><code>confirmed</code>, <code>onMyWayAt</code> null</td><td>Details, reschedule requests, cancel</td></tr>
+<tr><td>Upcoming</td><td><code>confirmed</code>, <code>onMyWayAt</code> null</td><td>Details, reschedule requests, cancel. <b>In-Salon:</b> nothing else until the artist taps Start Service</td></tr>
+<tr><td>In-Salon: Start Service tapped</td><td><code>confirmed</code> (In-Salon), a Start PIN exists</td><td>Show the <b>Start PIN</b> ([[GET /customers/bookings/start_pin/]]) to tell the artist. There is no On the way or Arrived step for In-Salon</td></tr>
 <tr><td>Artist on the way</td><td><code>confirmed</code>, <code>onMyWayAt</code> set, <code>arrivedAt</code> null</td><td>“On the way”</td></tr>
 <tr><td>Artist arrived</td><td><code>confirmed</code>, <code>arrivedAt</code> set</td><td>Show the <b>Start PIN</b> ([[GET /customers/bookings/start_pin/]]) to tell the artist</td></tr>
 <tr><td>In service</td><td><code>in_progress</code> (<code>serviceStartedAt</code>)</td><td>Show the <b>Completion PIN</b> ([[GET /customers/bookings/completion_pin/]])</td></tr>
-<tr><td>Done</td><td><code>completed</code></td><td>Review prompt; cashback coins credited</td></tr>
+<tr><td>Done</td><td><code>completed</code></td><td>Show <code>statusLabel</code> (&ldquo;Completed and Payment Received&rdquo; when paid) and the completion photo from <code>completionProof</code>; review prompt; cashback coins credited</td></tr>
 <tr><td>Cancelled / missed</td><td><code>cancelled</code> / <code>no_show</code></td><td>Reason in <code>cancellationReason</code>, <code>cancelledBy</code></td></tr>
 </tbody></table>
 <h4>Refusals to handle (all HTTP 400, show <code>message</code>)</h4>
 <ul class="tight">
+ <li>“Appointments can start only on the hour or the half hour” — the time is not on the 30-minute grid; pick from <code>availableSlots</code>.</li>
  <li>“This slot is already booked” — overlap, including the artist's travel/return buffers → re-fetch availability.</li>
  <li>“The selected time slot is not available” — blocked day, outside working hours, or would run past midnight.</li>
  <li>“Bookings must be made at least 2 hours in advance” · “Cannot book a date in the past”.</li>
@@ -567,9 +624,11 @@ file=@front.jpg  back_file=@back.jpg</pre>
 <ol>
  <li><b>Incoming</b> — the artist gets a <code>new_booking_alert</code> notification (the <code>booking_otp_issued</code> notification is switched off: there is no booking OTP step any more). Note the alert arrives when the customer books, <i>before</i> payment, so filter the list with <code>filter_key=paymentStatus&amp;filter_value=paid</code> to show only paid bookings. [[GET /artists/bookings/get_all/]] lists bookings; each shows <code>platformFee</code>, <code>netAmount</code>, <code>addOns</code>, <code>travelFee</code>.</li>
  <li><b>Accept or decline</b> — [[PUT /artists/bookings/update_status/]] with <code>status=confirmed</code> (only after the customer has paid in full; otherwise 400 “…cannot be confirmed until payment has been completed”) or <code>status=cancelled</code> + <code>reason</code> (decline/cancel; a paid booking is refunded).</li>
- <li><b>On my way</b> — [[PUT /artists/bookings/on_my_way/]], only within <b>2 hours before the start</b>.</li>
+ <li><b>In-Salon bookings</b> skip the next three steps: there is no On my way or Arrived (both are refused). When the customer is there the artist taps <b>Start Service</b> → [[PUT /artists/bookings/start_pin/request/]] (confirmed booking, within 2 hours of the start). The customer is notified and reads the Start PIN; the artist enters it in [[PUT /artists/bookings/start_pin/verify/]]. Then continue at <b>Complete service</b>. Home Visits and On-Site Events follow the steps below.</li>
+ <li><b>On my way</b> — [[PUT /artists/bookings/on_my_way/]], only within <b>2 hours before the start</b> (Home Visit / On-Site Event).</li>
  <li><b>Arrived</b> — [[PUT /artists/bookings/arrived/]] with just the <code>booking_id</code>. The customer is told their Start PIN is ready.</li>
  <li><b>Start</b> — the customer reads their Start PIN; the artist enters it in [[PUT /artists/bookings/start_pin/verify/]] → booking becomes <code>in_progress</code>.</li>
+ <li><b>Photo of the finished service</b> — while the booking is <code>in_progress</code> open the camera and upload with [[PUT /artists/bookings/completion_proof/upload/]] (<code>booking_id</code> + <code>photo</code>, multipart). The next step is refused until a photo exists. Show the booking's <code>completionProof</code> afterwards.</li>
  <li><b>Complete service</b> — when the artist taps it, call [[PUT /artists/bookings/completion_pin/request/]] (<code>booking_id</code>): the Completion PIN is created and the customer is notified (<code>completion_pin_ready</code>). It is no longer created when the service starts.</li>
  <li><b>Finish</b> — the customer reads their Completion PIN; the artist enters it in [[PUT /artists/bookings/completion_pin/verify/]] → <code>completed</code> (cashback is credited to the customer once).</li>
  <li><b>After</b> — rate the customer with [[POST /artists/customer_reviews/create/]] (once per completed booking; private to artists), and reply to the customer's review with [[PUT /artists/reviews/reply/]].</li>
@@ -579,7 +638,7 @@ file=@front.jpg  back_file=@back.jpg</pre>
 
 <section class="flow" id="flow-reschedule"><h3>7 · Reschedule</h3>
 <ol>
- <li><b>Artist proposes</b> — [[POST /artists/bookings/reschedule/request/]] (<code>booking_id</code>, <code>proposed_date</code> DD-MM-YY, <code>proposed_start_time</code>, optional <code>reason</code>). Only <code>confirmed</code> bookings the artist has not yet set off for. One open request per booking. The new slot must pass all booking rules (hours, blocked days, overlaps incl. buffers, at least 2 h ahead).</li>
+ <li><b>Artist proposes</b> — [[POST /artists/bookings/reschedule/request/]] (<code>booking_id</code>, <code>proposed_date</code> DD-MM-YY, <code>proposed_start_time</code>, optional <code>reason</code>). Only <code>confirmed</code> bookings the artist has not yet set off for. One open request per booking. The proposed start must be on the hour or half hour. The new slot must pass all booking rules (hours, blocked days, overlaps incl. buffers, at least 2 h ahead).</li>
  <li><b>Customer is notified</b> (<code>reschedule_requested</code>) and sees it in [[GET /customers/bookings/reschedule/get_all/]] (use <code>filter_key=bookingId&amp;filter_value=…</code>): <code>previous*</code> and <code>proposed*</code> date/times, <code>status</code> (<code>pending</code>), <code>expiresAt</code>.</li>
  <li><b>Customer answers</b> — [[PUT /customers/bookings/reschedule/respond/]] with <code>decision=accepted|rejected</code>. Accepting moves the booking (the slot is re-checked at that moment; if it has been taken the call fails with 400 and the request stays pending so they can reject it). The artist is notified (<code>reschedule_accepted</code>/<code>_rejected</code>).</li>
  <li><b>Artist can withdraw</b> — [[PUT /artists/bookings/reschedule/cancel/]]. Artist's list: [[GET /artists/bookings/reschedule/get_all/]].</li>
@@ -657,7 +716,15 @@ ENUMS = """
 <h3>Values you will send or receive</h3>
 <table class="kv"><tbody>
 <tr><td>Roles</td><td><code>customer</code>, <code>artist</code>, <code>admin</code> (admin is never selectable in the app)</td></tr>
-<tr><td><code>profile_type</code></td><td><code>freelance</code>, <code>studio</code></td></tr>
+<tr><td><code>profile_type</code></td><td><code>freelance</code>, <code>studio</code> (the first of <code>profile_types</code>)</td></tr>
+<tr><td><code>profile_types</code></td><td>1 or 2 of <code>freelance</code>, <code>studio</code>; no repeats</td></tr>
+<tr><td><code>experience_range</code></td><td><code>0-1</code>, <code>1-3</code>, <code>3-5</code>, <code>5-10</code>, <code>10+</code></td></tr>
+<tr><td>Slot grid</td><td>Starts at :00 and :30 only (every 30 minutes); a longer service occupies several steps</td></tr>
+<tr><td><code>paymentStatus</code> (booking)</td><td><code>paid</code>, <code>unpaid</code>, <code>refunded</code></td></tr>
+<tr><td><code>statusLabel</code> (booking)</td><td>The status in words (&ldquo;Pending&rdquo;, &ldquo;Confirmed&rdquo;, &ldquo;In Progress&rdquo;, &ldquo;Cancelled&rdquo;, &hellip;) or <b>Completed and Payment Received</b> (completed and paid only)</td></tr>
+<tr><td><code>processingStatus</code> (portfolio)</td><td><code>pending</code>, <code>processing</code>, <code>ready</code>, <code>failed</code></td></tr>
+<tr><td>Photo limits</td><td>In: 25 MB, 60 megapixels. Out: WebP, longest side 4096 px, no camera or location data</td></tr>
+<tr><td>Video limits</td><td>In: 300 MB, 90 seconds (with server processing on). Out: H.264 + AAC MP4, 1080 px short side</td></tr>
 <tr><td><code>document_type</code></td><td><code>id_proof</code>, <code>address_proof</code>, <code>certification</code></td></tr>
 <tr><td><code>id_type</code></td><td><code>aadhaar</code>, <code>voter_id</code>, <code>passport</code>, <code>driving_licence</code></td></tr>
 <tr><td>Approval / verification names</td><td><code>pending</code>, <code>approved</code>, <code>rejected</code>, <code>suspended</code> (ids from <code>/core/approval-status/get_all/</code>)</td></tr>
@@ -747,7 +814,16 @@ ERRORS = """
 <tr><td>Invalid promo code / This promo code is not valid at this time / You have already used this promo code / This promo code has been fully redeemed</td><td>promo validate, registration initiate</td><td>Show as-is under the code field</td></tr>
 <tr><td>The registration fee does not apply to this account or has already been paid</td><td>registration initiate, promo validate</td><td>Hide the fee screen and refresh the onboarding status</td></tr>
 <tr><td>This payment could not be applied to your registration, so it will be refunded</td><td>registration verify</td><td>Tell the artist the money will be returned; refresh the status</td></tr>
-<tr><td>Only genuine JPEG, PNG or WEBP images are allowed / The uploaded file is too large</td><td>uploads</td><td>Show as-is</td></tr>
+<tr><td>Only genuine JPEG, PNG or WEBP images are allowed / The uploaded file is too large</td><td>uploads (documents, tickets)</td><td>Show as-is</td></tr>
+<tr><td>Appointments can start only on the hour or the half hour</td><td>create booking, reschedule request</td><td>Pick from <code>availableSlots</code></td></tr>
+<tr><td>An In-Salon booking has no On My Way or Arrived step. Use Start Service when the customer is there</td><td>on my way, arrived</td><td>Hide those buttons for In-Salon; show Start Service</td></tr>
+<tr><td>Only an In-Salon booking starts without an arrival; mark On My Way and Arrived first</td><td>start PIN request</td><td>Use the Home Visit steps</td></tr>
+<tr><td>The service can only be started within 2 hours of the booking start time</td><td>start PIN request</td><td>Show as-is</td></tr>
+<tr><td>Request the Start Service PIN first (tap Start Service)</td><td>start PIN verify (In-Salon)</td><td>Call start PIN request first</td></tr>
+<tr><td>A completion photo can only be added while the service is in progress</td><td>completion photo upload</td><td>Show as-is</td></tr>
+<tr><td>Take a photo of the finished service first, then complete it</td><td>completion PIN request / verify</td><td>Open the camera, upload the photo, then retry</td></tr>
+<tr><td>The image is too large (60 megapixels maximum). Please choose a smaller photo</td><td>any photo upload</td><td>Show as-is</td></tr>
+<tr><td>The video is too long (90 seconds maximum). Please trim it</td><td>portfolio video upload</td><td>Show as-is</td></tr>
 </tbody></table>
 """
 

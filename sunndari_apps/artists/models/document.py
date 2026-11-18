@@ -22,6 +22,7 @@ def artist_document_back_upload_path(instance, filename):
 class ArtistDocument(models.Model):
     DOCUMENT_TYPE_CHOICES = [
         ('id_proof', 'ID Proof'),
+        ('pan', 'PAN Card'),
         ('address_proof', 'Address Proof'),
         ('certification', 'Professional Certification'),
     ]
@@ -134,10 +135,10 @@ class ArtistDocument(models.Model):
         ))
 
     @staticmethod
-    def replace_id_proofs(artist_id: int, keep_document_id: int) -> None:
-        """An artist has exactly one ID proof: submitting a new one supersedes (and deletes,
-        files included) every earlier one."""
-        for old in ArtistDocument.objects.filter(artist_id=artist_id, document_type='id_proof').exclude(
+    def replace_id_proofs(artist_id: int, keep_document_id: int, document_type: str = 'id_proof') -> None:
+        """An artist has exactly one ID proof and exactly one PAN: submitting a new one supersedes
+        (and deletes, files included) every earlier one of the same type."""
+        for old in ArtistDocument.objects.filter(artist_id=artist_id, document_type=document_type).exclude(
             document_id=keep_document_id,
         ):
             ArtistDocument._delete_with_files(old)

@@ -222,8 +222,8 @@
      "totalReviews": 0,
      "commissionRate": "10.00",
      "approvalStatusId": 2,
-     "createdAt": "2026-11-16T06:24:38.580809+00:00",
-     "updatedAt": "2026-11-16T06:24:38.882238+00:00"
+     "createdAt": "2026-11-17T08:57:26.823684+00:00",
+     "updatedAt": "2026-11-17T08:57:27.144151+00:00"
     },
     "packages": [
      {
@@ -238,8 +238,8 @@
       "productDetails": null,
       "photoUrl": null,
       "isActive": true,
-      "createdAt": "2026-11-16T06:24:38.582372+00:00",
-      "updatedAt": "2026-11-16T06:24:38.582432+00:00",
+      "createdAt": "2026-11-17T08:57:26.825187+00:00",
+      "updatedAt": "2026-11-17T08:57:26.825243+00:00",
       "brands": [],
       "category": {
        "categoryId": 1,
@@ -252,14 +252,14 @@
      {
       "portfolioId": 1,
       "artistId": 1,
-      "fileUrl": "portfolios/artist_1/ad89e7d971904af1ab1427a3a594c9a9.webp",
+      "fileUrl": "portfolios/artist_1/c0045cd8aedf4dc08da08a5f6088e9eb.webp",
       "mediaType": "image",
       "subCategoryId": 1,
       "caption": null,
       "approvalStatusId": 1,
       "isActive": true,
-      "createdAt": "2026-11-16T06:24:38.887956+00:00",
-      "updatedAt": "2026-11-16T06:24:38.888572+00:00",
+      "createdAt": "2026-11-17T08:57:27.149959+00:00",
+      "updatedAt": "2026-11-17T08:57:27.150591+00:00",
       "posterUrl": "",
       "durationSeconds": null,
       "processingStatus": "ready"
@@ -267,14 +267,14 @@
      {
       "portfolioId": 2,
       "artistId": 1,
-      "fileUrl": "portfolios/artist_1/4234430f81b94648879b60e7efc6b207.mp4",
+      "fileUrl": "portfolios/artist_1/95f18078a79d43a0b0c90ddc34f5e3af.mp4",
       "mediaType": "video",
       "subCategoryId": 1,
       "caption": null,
       "approvalStatusId": 1,
       "isActive": true,
-      "createdAt": "2026-11-16T06:24:38.890121+00:00",
-      "updatedAt": "2026-11-16T06:24:38.890590+00:00",
+      "createdAt": "2026-11-17T08:57:27.155330+00:00",
+      "updatedAt": "2026-11-17T08:57:27.155786+00:00",
       "posterUrl": "",
       "durationSeconds": null,
       "processingStatus": "ready"
@@ -317,7 +317,7 @@
   "request": null,
   "params": {
    "artist_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "package_id": 1
   },
   "format": null,
@@ -327,8 +327,8 @@
    "message": "Data fetched successfully",
    "data": {
     "artistId": 1,
-    "bookingDate": "2026-11-17",
-    "dayOfWeek": 1,
+    "bookingDate": "2026-11-18",
+    "dayOfWeek": 2,
     "isBlocked": false,
     "workingWindow": {
      "startTime": "00:00:00",
@@ -531,7 +531,7 @@
       "endTime": "23:30:00"
      }
     ],
-    "serverTime": "2026-11-16T06:24:38.905748Z"
+    "serverTime": "2026-11-17T08:57:27.169223Z"
    }
   },
   "type": "application/json",
@@ -543,7 +543,7 @@
   "query": null,
   "request": null,
   "params": {
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "package_id": 1
   },
   "format": null,
@@ -553,8 +553,8 @@
    "message": "Data fetched successfully",
    "data": {
     "artistId": 1,
-    "bookingDate": "2026-11-17",
-    "dayOfWeek": 1,
+    "bookingDate": "2026-11-18",
+    "dayOfWeek": 2,
     "isBlocked": false,
     "workingWindow": {
      "startTime": "00:00:00",
@@ -757,7 +757,7 @@
       "endTime": "23:30:00"
      }
     ],
-    "serverTime": "2026-11-16T06:24:38.909895Z"
+    "serverTime": "2026-11-17T08:57:27.173150Z"
    }
   },
   "type": "application/json",
@@ -771,7 +771,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "10:00:00",
    "salon_address_id": 1
   },
@@ -798,7 +798,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "10:00:00",
    "salon_address_id": 1
   },
@@ -825,7 +825,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "10:15:00",
    "salon_address_id": 1
   },
@@ -850,7 +850,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "10:00:00"
   },
   "params": null,
@@ -874,7 +874,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 2,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "11:00:00",
    "salon_address_id": 1,
    "address_id": 1
@@ -943,7 +943,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "10:00:00",
    "salon_address_id": 1
   },
@@ -968,7 +968,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 2,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "14:00:00",
    "address_id": 2
   },
@@ -1038,7 +1038,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 2,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "15:00:00",
    "address_id": 2
   },
@@ -1108,7 +1108,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 2,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "16:00:00",
    "address_id": 2
   },
@@ -1177,7 +1177,7 @@
   "request": null,
   "params": {
    "artist_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "package_id": 1,
    "location_type_id": 2
   },
@@ -1188,8 +1188,8 @@
    "message": "Data fetched successfully",
    "data": {
     "artistId": 1,
-    "bookingDate": "2026-11-17",
-    "dayOfWeek": 1,
+    "bookingDate": "2026-11-18",
+    "dayOfWeek": 2,
     "isBlocked": false,
     "workingWindow": {
      "startTime": "00:00:00",
@@ -1394,7 +1394,7 @@
       "endTime": "23:30:00"
      }
     ],
-    "serverTime": "2026-11-16T06:24:38.986041Z"
+    "serverTime": "2026-11-17T08:57:27.246155Z"
    }
   },
   "type": "application/json",
@@ -1408,7 +1408,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "14:30:00",
    "salon_address_id": 2
   },
@@ -1433,7 +1433,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "17-11-26",
+   "booking_date": "18-11-26",
    "start_time": "19:00:00",
    "salon_address_id": 2
   },
@@ -1534,7 +1534,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": null,
-    "bookingDate": "2026-11-17",
+    "bookingDate": "2026-11-18",
     "startTime": "19:00:00",
     "endTime": "19:30:00",
     "statusId": 5,
@@ -1543,8 +1543,8 @@
     "cancelledBy": "customer",
     "cancellationReason": "Change of plans",
     "expiresAt": null,
-    "createdAt": "2026-11-16T06:24:38.994480+00:00",
-    "updatedAt": "2026-11-16T06:24:39.006508+00:00",
+    "createdAt": "2026-11-17T08:57:27.255368+00:00",
+    "updatedAt": "2026-11-17T08:57:27.269005+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
@@ -1663,7 +1663,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": null,
-    "bookingDate": "2026-11-17",
+    "bookingDate": "2026-11-18",
     "startTime": "10:00:00",
     "endTime": "10:30:00",
     "statusId": 2,
@@ -1671,9 +1671,9 @@
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
-    "expiresAt": "2026-11-17T12:00:00+05:30",
-    "createdAt": "2026-11-16T06:24:38.915839+00:00",
-    "updatedAt": "2026-11-16T06:24:39.014965+00:00",
+    "expiresAt": "2026-11-18T12:00:00+05:30",
+    "createdAt": "2026-11-17T08:57:27.178740+00:00",
+    "updatedAt": "2026-11-17T08:57:27.278987+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
@@ -1755,7 +1755,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": null,
-    "bookingDate": "2026-11-17",
+    "bookingDate": "2026-11-18",
     "startTime": "10:00:00",
     "endTime": "10:30:00",
     "statusId": 2,
@@ -1763,9 +1763,9 @@
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
-    "expiresAt": "2026-11-17T12:00:00+05:30",
-    "createdAt": "2026-11-16T06:24:38.915839+00:00",
-    "updatedAt": "2026-11-16T06:24:39.014965+00:00",
+    "expiresAt": "2026-11-18T12:00:00+05:30",
+    "createdAt": "2026-11-17T08:57:27.178740+00:00",
+    "updatedAt": "2026-11-17T08:57:27.278987+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
@@ -1825,8 +1825,8 @@
      "totalReviews": 0,
      "commissionRate": "10.00",
      "approvalStatusId": 2,
-     "createdAt": "2026-11-16T06:24:38.580809+00:00",
-     "updatedAt": "2026-11-16T06:24:38.882238+00:00"
+     "createdAt": "2026-11-17T08:57:26.823684+00:00",
+     "updatedAt": "2026-11-17T08:57:27.144151+00:00"
     },
     "packages": [
      {
@@ -1841,8 +1841,8 @@
       "productDetails": null,
       "photoUrl": null,
       "isActive": true,
-      "createdAt": "2026-11-16T06:24:38.582372+00:00",
-      "updatedAt": "2026-11-16T06:24:38.582432+00:00",
+      "createdAt": "2026-11-17T08:57:26.825187+00:00",
+      "updatedAt": "2026-11-17T08:57:26.825243+00:00",
       "brands": [],
       "category": {
        "categoryId": 1,
@@ -1855,14 +1855,14 @@
      {
       "portfolioId": 1,
       "artistId": 1,
-      "fileUrl": "portfolios/artist_1/ad89e7d971904af1ab1427a3a594c9a9.webp",
+      "fileUrl": "portfolios/artist_1/c0045cd8aedf4dc08da08a5f6088e9eb.webp",
       "mediaType": "image",
       "subCategoryId": 1,
       "caption": null,
       "approvalStatusId": 1,
       "isActive": true,
-      "createdAt": "2026-11-16T06:24:38.887956+00:00",
-      "updatedAt": "2026-11-16T06:24:38.888572+00:00",
+      "createdAt": "2026-11-17T08:57:27.149959+00:00",
+      "updatedAt": "2026-11-17T08:57:27.150591+00:00",
       "posterUrl": "",
       "durationSeconds": null,
       "processingStatus": "ready"
@@ -1870,14 +1870,14 @@
      {
       "portfolioId": 2,
       "artistId": 1,
-      "fileUrl": "portfolios/artist_1/4234430f81b94648879b60e7efc6b207.mp4",
+      "fileUrl": "portfolios/artist_1/95f18078a79d43a0b0c90ddc34f5e3af.mp4",
       "mediaType": "video",
       "subCategoryId": 1,
       "caption": null,
       "approvalStatusId": 1,
       "isActive": true,
-      "createdAt": "2026-11-16T06:24:38.890121+00:00",
-      "updatedAt": "2026-11-16T06:24:38.890590+00:00",
+      "createdAt": "2026-11-17T08:57:27.155330+00:00",
+      "updatedAt": "2026-11-17T08:57:27.155786+00:00",
       "posterUrl": "",
       "durationSeconds": null,
       "processingStatus": "ready"
@@ -1975,7 +1975,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 1,
-    "startServicePin": 7790
+    "startServicePin": 3828
    }
   },
   "type": "application/json",
@@ -1987,7 +1987,7 @@
   "query": null,
   "request": {
    "booking_id": 1,
-   "start_service_pin": 7790
+   "start_service_pin": 3828
   },
   "params": null,
   "format": "json",
@@ -2020,20 +2020,20 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": null,
-    "bookingDate": "2026-11-16",
-    "startTime": "13:00:00",
-    "endTime": "13:30:00",
+    "bookingDate": "2026-11-17",
+    "startTime": "15:30:00",
+    "endTime": "16:00:00",
     "statusId": 3,
     "totalAmount": "1500.00",
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
-    "expiresAt": "2026-11-16T15:00:00+05:30",
-    "createdAt": "2026-11-16T06:24:38.915839+00:00",
-    "updatedAt": "2026-11-16T06:24:39.050034+00:00",
+    "expiresAt": "2026-11-17T17:30:00+05:30",
+    "createdAt": "2026-11-17T08:57:27.178740+00:00",
+    "updatedAt": "2026-11-17T08:57:27.316142+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
-    "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
+    "serviceStartedAt": "2026-11-17T08:57:27.316112+00:00",
     "serviceCompletedAt": null,
     "travelFee": "0.00",
     "addOns": [],
@@ -2126,7 +2126,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 1,
-    "completionPin": 5334
+    "completionPin": 7735
    }
   },
   "type": "application/json",
@@ -2138,7 +2138,7 @@
   "query": null,
   "request": {
    "booking_id": 1,
-   "completion_pin": 5334
+   "completion_pin": 7735
   },
   "params": null,
   "format": "json",
@@ -2171,26 +2171,26 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": null,
-    "bookingDate": "2026-11-16",
-    "startTime": "13:00:00",
-    "endTime": "13:30:00",
+    "bookingDate": "2026-11-17",
+    "startTime": "15:30:00",
+    "endTime": "16:00:00",
     "statusId": 4,
     "totalAmount": "1500.00",
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-11-16T06:24:38.915839+00:00",
-    "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+    "createdAt": "2026-11-17T08:57:27.178740+00:00",
+    "updatedAt": "2026-11-17T08:57:27.329138+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
-    "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
-    "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+    "serviceStartedAt": "2026-11-17T08:57:27.316112+00:00",
+    "serviceCompletedAt": "2026-11-17T08:57:27.329108+00:00",
     "travelFee": "0.00",
     "addOns": [],
     "address": null,
     "completionProof": {
-     "uploadedAt": "2026-11-16T06:24:39.057092Z",
+     "uploadedAt": "2026-11-17T08:57:27.323624Z",
      "url": "/customers/bookings/completion_proof/file/?booking_id=1"
     },
     "paymentStatus": "paid",
@@ -2309,7 +2309,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 2,
-    "startServicePin": 9960
+    "startServicePin": 1943
    }
   },
   "type": "application/json",
@@ -2321,7 +2321,7 @@
   "query": null,
   "request": {
    "booking_id": 2,
-   "start_service_pin": 9960
+   "start_service_pin": 1943
   },
   "params": null,
   "format": "json",
@@ -2403,7 +2403,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 2,
-    "completionPin": 4083
+    "completionPin": 2547
    }
   },
   "type": "application/json",
@@ -2415,7 +2415,7 @@
   "query": null,
   "request": {
    "booking_id": 2,
-   "completion_pin": 4083
+   "completion_pin": 2547
   },
   "params": null,
   "format": "json",
@@ -2448,21 +2448,21 @@
     "packageId": 1,
     "locationTypeId": 2,
     "addressId": 2,
-    "bookingDate": "2026-11-16",
-    "startTime": "13:00:00",
-    "endTime": "14:00:00",
+    "bookingDate": "2026-11-17",
+    "startTime": "15:30:00",
+    "endTime": "16:30:00",
     "statusId": 4,
     "totalAmount": "1500.00",
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-11-16T06:24:38.944755+00:00",
-    "updatedAt": "2026-11-16T06:24:39.086662+00:00",
-    "onMyWayAt": "2026-11-16T06:24:39.071483+00:00",
-    "arrivedAt": "2026-11-16T06:24:39.073618+00:00",
-    "serviceStartedAt": "2026-11-16T06:24:39.077138+00:00",
-    "serviceCompletedAt": "2026-11-16T06:24:39.086634+00:00",
+    "createdAt": "2026-11-17T08:57:27.206147+00:00",
+    "updatedAt": "2026-11-17T08:57:27.353886+00:00",
+    "onMyWayAt": "2026-11-17T08:57:27.338796+00:00",
+    "arrivedAt": "2026-11-17T08:57:27.340949+00:00",
+    "serviceStartedAt": "2026-11-17T08:57:27.344526+00:00",
+    "serviceCompletedAt": "2026-11-17T08:57:27.353856+00:00",
     "travelFee": "0.00",
     "addOns": [],
     "address": {
@@ -2473,7 +2473,7 @@
      "pinCode": "122001"
     },
     "completionProof": {
-     "uploadedAt": "2026-11-16T06:24:39.081414Z",
+     "uploadedAt": "2026-11-17T08:57:27.348564Z",
      "url": "/customers/bookings/completion_proof/file/?booking_id=2"
     },
     "paymentStatus": "paid",
@@ -2553,7 +2553,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 3,
-    "startServicePin": 3800
+    "startServicePin": 5531
    }
   },
   "type": "application/json",
@@ -2565,7 +2565,7 @@
   "query": null,
   "request": {
    "booking_id": 3,
-   "start_service_pin": 3800
+   "start_service_pin": 5531
   },
   "params": null,
   "format": "json",
@@ -2647,7 +2647,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 3,
-    "completionPin": 7172
+    "completionPin": 5577
    }
   },
   "type": "application/json",
@@ -2659,7 +2659,7 @@
   "query": null,
   "request": {
    "booking_id": 3,
-   "completion_pin": 7172
+   "completion_pin": 5577
   },
   "params": null,
   "format": "json",
@@ -2692,21 +2692,21 @@
     "packageId": 1,
     "locationTypeId": 2,
     "addressId": 2,
-    "bookingDate": "2026-11-16",
-    "startTime": "13:00:00",
-    "endTime": "14:00:00",
+    "bookingDate": "2026-11-17",
+    "startTime": "15:30:00",
+    "endTime": "16:30:00",
     "statusId": 4,
     "totalAmount": "1500.00",
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-11-16T06:24:38.958820+00:00",
-    "updatedAt": "2026-11-16T06:24:39.109190+00:00",
-    "onMyWayAt": "2026-11-16T06:24:39.094067+00:00",
-    "arrivedAt": "2026-11-16T06:24:39.096253+00:00",
-    "serviceStartedAt": "2026-11-16T06:24:39.099765+00:00",
-    "serviceCompletedAt": "2026-11-16T06:24:39.109161+00:00",
+    "createdAt": "2026-11-17T08:57:27.220060+00:00",
+    "updatedAt": "2026-11-17T08:57:27.376579+00:00",
+    "onMyWayAt": "2026-11-17T08:57:27.361495+00:00",
+    "arrivedAt": "2026-11-17T08:57:27.363712+00:00",
+    "serviceStartedAt": "2026-11-17T08:57:27.367223+00:00",
+    "serviceCompletedAt": "2026-11-17T08:57:27.376550+00:00",
     "travelFee": "0.00",
     "addOns": [],
     "address": {
@@ -2717,7 +2717,7 @@
      "pinCode": "122001"
     },
     "completionProof": {
-     "uploadedAt": "2026-11-16T06:24:39.103798Z",
+     "uploadedAt": "2026-11-17T08:57:27.371203Z",
      "url": "/customers/bookings/completion_proof/file/?booking_id=3"
     },
     "paymentStatus": "paid",
@@ -2797,7 +2797,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 4,
-    "startServicePin": 4920
+    "startServicePin": 2971
    }
   },
   "type": "application/json",
@@ -2809,7 +2809,7 @@
   "query": null,
   "request": {
    "booking_id": 4,
-   "start_service_pin": 4920
+   "start_service_pin": 2971
   },
   "params": null,
   "format": "json",
@@ -2891,7 +2891,7 @@
    "message": "Data fetched successfully",
    "data": {
     "bookingId": 4,
-    "completionPin": 3742
+    "completionPin": 2473
    }
   },
   "type": "application/json",
@@ -2903,7 +2903,7 @@
   "query": null,
   "request": {
    "booking_id": 4,
-   "completion_pin": 3742
+   "completion_pin": 2473
   },
   "params": null,
   "format": "json",
@@ -2936,21 +2936,21 @@
     "packageId": 1,
     "locationTypeId": 2,
     "addressId": 2,
-    "bookingDate": "2026-11-16",
-    "startTime": "13:00:00",
-    "endTime": "14:00:00",
+    "bookingDate": "2026-11-17",
+    "startTime": "15:30:00",
+    "endTime": "16:30:00",
     "statusId": 4,
     "totalAmount": "1500.00",
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-11-16T06:24:38.973121+00:00",
-    "updatedAt": "2026-11-16T06:24:39.131763+00:00",
-    "onMyWayAt": "2026-11-16T06:24:39.116814+00:00",
-    "arrivedAt": "2026-11-16T06:24:39.118943+00:00",
-    "serviceStartedAt": "2026-11-16T06:24:39.122541+00:00",
-    "serviceCompletedAt": "2026-11-16T06:24:39.131734+00:00",
+    "createdAt": "2026-11-17T08:57:27.233814+00:00",
+    "updatedAt": "2026-11-17T08:57:27.400231+00:00",
+    "onMyWayAt": "2026-11-17T08:57:27.384056+00:00",
+    "arrivedAt": "2026-11-17T08:57:27.386171+00:00",
+    "serviceStartedAt": "2026-11-17T08:57:27.389766+00:00",
+    "serviceCompletedAt": "2026-11-17T08:57:27.400199+00:00",
     "travelFee": "0.00",
     "addOns": [],
     "address": {
@@ -2961,7 +2961,7 @@
      "pinCode": "122001"
     },
     "completionProof": {
-     "uploadedAt": "2026-11-16T06:24:39.126510Z",
+     "uploadedAt": "2026-11-17T08:57:27.393998Z",
      "url": "/customers/bookings/completion_proof/file/?booking_id=4"
     },
     "paymentStatus": "paid",
@@ -2993,7 +2993,7 @@
       "packageId": 1,
       "locationTypeId": 1,
       "addressId": null,
-      "bookingDate": "2026-11-17",
+      "bookingDate": "2026-11-18",
       "startTime": "19:00:00",
       "endTime": "19:30:00",
       "statusId": 5,
@@ -3002,8 +3002,8 @@
       "cancelledBy": "customer",
       "cancellationReason": "Change of plans",
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.994480+00:00",
-      "updatedAt": "2026-11-16T06:24:39.006508+00:00",
+      "createdAt": "2026-11-17T08:57:27.255368+00:00",
+      "updatedAt": "2026-11-17T08:57:27.269005+00:00",
       "onMyWayAt": null,
       "arrivedAt": null,
       "serviceStartedAt": null,
@@ -3037,21 +3037,21 @@
       "packageId": 1,
       "locationTypeId": 2,
       "addressId": 2,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "14:00:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:30:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.973121+00:00",
-      "updatedAt": "2026-11-16T06:24:39.131763+00:00",
-      "onMyWayAt": "2026-11-16T06:24:39.116814+00:00",
-      "arrivedAt": "2026-11-16T06:24:39.118943+00:00",
-      "serviceStartedAt": "2026-11-16T06:24:39.122541+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.131734+00:00",
+      "createdAt": "2026-11-17T08:57:27.233814+00:00",
+      "updatedAt": "2026-11-17T08:57:27.400231+00:00",
+      "onMyWayAt": "2026-11-17T08:57:27.384056+00:00",
+      "arrivedAt": "2026-11-17T08:57:27.386171+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.389766+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.400199+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3066,7 +3066,7 @@
        "pinCode": "122001"
       },
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.126510Z",
+       "uploadedAt": "2026-11-17T08:57:27.393998Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=4"
       },
       "paymentStatus": "paid",
@@ -3081,21 +3081,21 @@
       "packageId": 1,
       "locationTypeId": 2,
       "addressId": 2,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "14:00:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:30:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.958820+00:00",
-      "updatedAt": "2026-11-16T06:24:39.109190+00:00",
-      "onMyWayAt": "2026-11-16T06:24:39.094067+00:00",
-      "arrivedAt": "2026-11-16T06:24:39.096253+00:00",
-      "serviceStartedAt": "2026-11-16T06:24:39.099765+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.109161+00:00",
+      "createdAt": "2026-11-17T08:57:27.220060+00:00",
+      "updatedAt": "2026-11-17T08:57:27.376579+00:00",
+      "onMyWayAt": "2026-11-17T08:57:27.361495+00:00",
+      "arrivedAt": "2026-11-17T08:57:27.363712+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.367223+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.376550+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3110,7 +3110,7 @@
        "pinCode": "122001"
       },
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.103798Z",
+       "uploadedAt": "2026-11-17T08:57:27.371203Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=3"
       },
       "paymentStatus": "paid",
@@ -3125,21 +3125,21 @@
       "packageId": 1,
       "locationTypeId": 2,
       "addressId": 2,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "14:00:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:30:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.944755+00:00",
-      "updatedAt": "2026-11-16T06:24:39.086662+00:00",
-      "onMyWayAt": "2026-11-16T06:24:39.071483+00:00",
-      "arrivedAt": "2026-11-16T06:24:39.073618+00:00",
-      "serviceStartedAt": "2026-11-16T06:24:39.077138+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.086634+00:00",
+      "createdAt": "2026-11-17T08:57:27.206147+00:00",
+      "updatedAt": "2026-11-17T08:57:27.353886+00:00",
+      "onMyWayAt": "2026-11-17T08:57:27.338796+00:00",
+      "arrivedAt": "2026-11-17T08:57:27.340949+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.344526+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.353856+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3154,7 +3154,7 @@
        "pinCode": "122001"
       },
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.081414Z",
+       "uploadedAt": "2026-11-17T08:57:27.348564Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=2"
       },
       "paymentStatus": "paid",
@@ -3169,21 +3169,21 @@
       "packageId": 1,
       "locationTypeId": 1,
       "addressId": null,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "13:30:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:00:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.915839+00:00",
-      "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+      "createdAt": "2026-11-17T08:57:27.178740+00:00",
+      "updatedAt": "2026-11-17T08:57:27.329138+00:00",
       "onMyWayAt": null,
       "arrivedAt": null,
-      "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.316112+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.329108+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3192,7 +3192,7 @@
       "addOns": [],
       "address": null,
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.057092Z",
+       "uploadedAt": "2026-11-17T08:57:27.323624Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=1"
       },
       "paymentStatus": "paid",
@@ -3238,7 +3238,7 @@
      "studio",
      "freelance"
     ],
-    "profilePhotoUrl": "http://testserver/media/artist_photos/artist_1/041612b8a312400dac85d69ed9cbc0ad.webp",
+    "profilePhotoUrl": "http://testserver/media/artist_photos/artist_1/1823144b84d24d07bae79ddfb9137e3f.webp",
     "coverPhotoUrl": null,
     "travelTimeBeforeMinutes": 30,
     "returnBufferMinutes": 30,
@@ -3261,8 +3261,8 @@
     "termsAcceptedAt": null,
     "submittedForReviewAt": null,
     "rejectionReason": null,
-    "createdAt": "2026-11-16T06:24:38.580809+00:00",
-    "updatedAt": "2026-11-16T06:24:38.882238+00:00",
+    "createdAt": "2026-11-17T08:57:26.823684+00:00",
+    "updatedAt": "2026-11-17T08:57:27.144151+00:00",
     "specialities": [],
     "registrationEligible": true
    }
@@ -3380,26 +3380,26 @@
       "packageId": 1,
       "locationTypeId": 1,
       "addressId": null,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "13:30:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:00:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.915839+00:00",
-      "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+      "createdAt": "2026-11-17T08:57:27.178740+00:00",
+      "updatedAt": "2026-11-17T08:57:27.329138+00:00",
       "onMyWayAt": null,
       "arrivedAt": null,
-      "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.316112+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.329108+00:00",
       "travelFee": "0.00",
       "addOns": [],
       "address": null,
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.057092Z",
+       "uploadedAt": "2026-11-17T08:57:27.323624Z",
        "url": "/customers/bookings/completion_proof/file/?booking_id=1"
       },
       "paymentStatus": "paid",
@@ -3447,7 +3447,7 @@
       "packageId": 1,
       "locationTypeId": 1,
       "addressId": null,
-      "bookingDate": "2026-11-17",
+      "bookingDate": "2026-11-18",
       "startTime": "19:00:00",
       "endTime": "19:30:00",
       "statusId": 5,
@@ -3456,8 +3456,8 @@
       "cancelledBy": "customer",
       "cancellationReason": "Change of plans",
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.994480+00:00",
-      "updatedAt": "2026-11-16T06:24:39.006508+00:00",
+      "createdAt": "2026-11-17T08:57:27.255368+00:00",
+      "updatedAt": "2026-11-17T08:57:27.269005+00:00",
       "onMyWayAt": null,
       "arrivedAt": null,
       "serviceStartedAt": null,
@@ -3491,21 +3491,21 @@
       "packageId": 1,
       "locationTypeId": 2,
       "addressId": 2,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "14:00:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:30:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.973121+00:00",
-      "updatedAt": "2026-11-16T06:24:39.131763+00:00",
-      "onMyWayAt": "2026-11-16T06:24:39.116814+00:00",
-      "arrivedAt": "2026-11-16T06:24:39.118943+00:00",
-      "serviceStartedAt": "2026-11-16T06:24:39.122541+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.131734+00:00",
+      "createdAt": "2026-11-17T08:57:27.233814+00:00",
+      "updatedAt": "2026-11-17T08:57:27.400231+00:00",
+      "onMyWayAt": "2026-11-17T08:57:27.384056+00:00",
+      "arrivedAt": "2026-11-17T08:57:27.386171+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.389766+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.400199+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3520,7 +3520,7 @@
        "pinCode": "122001"
       },
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.126510Z",
+       "uploadedAt": "2026-11-17T08:57:27.393998Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=4"
       },
       "paymentStatus": "paid",
@@ -3535,21 +3535,21 @@
       "packageId": 1,
       "locationTypeId": 2,
       "addressId": 2,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "14:00:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:30:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.958820+00:00",
-      "updatedAt": "2026-11-16T06:24:39.109190+00:00",
-      "onMyWayAt": "2026-11-16T06:24:39.094067+00:00",
-      "arrivedAt": "2026-11-16T06:24:39.096253+00:00",
-      "serviceStartedAt": "2026-11-16T06:24:39.099765+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.109161+00:00",
+      "createdAt": "2026-11-17T08:57:27.220060+00:00",
+      "updatedAt": "2026-11-17T08:57:27.376579+00:00",
+      "onMyWayAt": "2026-11-17T08:57:27.361495+00:00",
+      "arrivedAt": "2026-11-17T08:57:27.363712+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.367223+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.376550+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3564,7 +3564,7 @@
        "pinCode": "122001"
       },
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.103798Z",
+       "uploadedAt": "2026-11-17T08:57:27.371203Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=3"
       },
       "paymentStatus": "paid",
@@ -3579,21 +3579,21 @@
       "packageId": 1,
       "locationTypeId": 2,
       "addressId": 2,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "14:00:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:30:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.944755+00:00",
-      "updatedAt": "2026-11-16T06:24:39.086662+00:00",
-      "onMyWayAt": "2026-11-16T06:24:39.071483+00:00",
-      "arrivedAt": "2026-11-16T06:24:39.073618+00:00",
-      "serviceStartedAt": "2026-11-16T06:24:39.077138+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.086634+00:00",
+      "createdAt": "2026-11-17T08:57:27.206147+00:00",
+      "updatedAt": "2026-11-17T08:57:27.353886+00:00",
+      "onMyWayAt": "2026-11-17T08:57:27.338796+00:00",
+      "arrivedAt": "2026-11-17T08:57:27.340949+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.344526+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.353856+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3608,7 +3608,7 @@
        "pinCode": "122001"
       },
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.081414Z",
+       "uploadedAt": "2026-11-17T08:57:27.348564Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=2"
       },
       "paymentStatus": "paid",
@@ -3623,21 +3623,21 @@
       "packageId": 1,
       "locationTypeId": 1,
       "addressId": null,
-      "bookingDate": "2026-11-16",
-      "startTime": "13:00:00",
-      "endTime": "13:30:00",
+      "bookingDate": "2026-11-17",
+      "startTime": "15:30:00",
+      "endTime": "16:00:00",
       "statusId": 4,
       "totalAmount": "1500.00",
       "notes": null,
       "cancelledBy": null,
       "cancellationReason": null,
       "expiresAt": null,
-      "createdAt": "2026-11-16T06:24:38.915839+00:00",
-      "updatedAt": "2026-11-16T06:24:39.062443+00:00",
+      "createdAt": "2026-11-17T08:57:27.178740+00:00",
+      "updatedAt": "2026-11-17T08:57:27.329138+00:00",
       "onMyWayAt": null,
       "arrivedAt": null,
-      "serviceStartedAt": "2026-11-16T06:24:39.050005+00:00",
-      "serviceCompletedAt": "2026-11-16T06:24:39.062414+00:00",
+      "serviceStartedAt": "2026-11-17T08:57:27.316112+00:00",
+      "serviceCompletedAt": "2026-11-17T08:57:27.329108+00:00",
       "travelFee": "0.00",
       "platformFee": "150.00",
       "netAmount": "1350.00",
@@ -3646,7 +3646,7 @@
       "addOns": [],
       "address": null,
       "completionProof": {
-       "uploadedAt": "2026-11-16T06:24:39.057092Z",
+       "uploadedAt": "2026-11-17T08:57:27.323624Z",
        "url": "/artists/bookings/completion_proof/file/?booking_id=1"
       },
       "paymentStatus": "paid",
@@ -3678,7 +3678,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "18-11-26",
+   "booking_date": "19-11-26",
    "start_time": "11:00:00",
    "salon_address_id": 2
   },
@@ -3764,7 +3764,7 @@
   "query": null,
   "request": {
    "booking_id": 6,
-   "proposed_date": "19-11-26",
+   "proposed_date": "20-11-26",
    "proposed_start_time": "15:15:00",
    "reason": "Studio closed that morning"
   },
@@ -3787,7 +3787,7 @@
   "query": null,
   "request": {
    "booking_id": 6,
-   "proposed_date": "19-11-26",
+   "proposed_date": "20-11-26",
    "proposed_start_time": "15:00:00",
    "reason": "Studio closed that morning"
   },
@@ -3799,7 +3799,7 @@
    "message": "Reschedule requested; waiting for the customer",
    "data": {
     "reschedule_id": 1,
-    "expires_at": "2026-11-17T06:24:39.178629Z"
+    "expires_at": "2026-11-18T08:57:27.449269Z"
    }
   },
   "type": "application/json",
@@ -3839,7 +3839,7 @@
      {
       "portfolioId": 1,
       "artistId": 1,
-      "fileUrl": "portfolios/artist_1/ad89e7d971904af1ab1427a3a594c9a9.webp",
+      "fileUrl": "portfolios/artist_1/c0045cd8aedf4dc08da08a5f6088e9eb.webp",
       "mediaType": "image",
       "subCategoryId": 1,
       "caption": null,
@@ -3847,8 +3847,8 @@
       "isActive": true,
       "isWorkSample": false,
       "sortOrder": 1,
-      "createdAt": "2026-11-16T06:24:38.887956+00:00",
-      "updatedAt": "2026-11-16T06:24:38.888572+00:00",
+      "createdAt": "2026-11-17T08:57:27.149959+00:00",
+      "updatedAt": "2026-11-17T08:57:27.150591+00:00",
       "processingStatus": "ready",
       "processingError": null,
       "posterUrl": "",
@@ -3857,7 +3857,7 @@
      {
       "portfolioId": 2,
       "artistId": 1,
-      "fileUrl": "portfolios/artist_1/4234430f81b94648879b60e7efc6b207.mp4",
+      "fileUrl": "portfolios/artist_1/95f18078a79d43a0b0c90ddc34f5e3af.mp4",
       "mediaType": "video",
       "subCategoryId": 1,
       "caption": null,
@@ -3865,8 +3865,8 @@
       "isActive": true,
       "isWorkSample": false,
       "sortOrder": 2,
-      "createdAt": "2026-11-16T06:24:38.890121+00:00",
-      "updatedAt": "2026-11-16T06:24:38.890590+00:00",
+      "createdAt": "2026-11-17T08:57:27.155330+00:00",
+      "updatedAt": "2026-11-17T08:57:27.155786+00:00",
       "processingStatus": "ready",
       "processingError": null,
       "posterUrl": "",
@@ -3875,6 +3875,242 @@
     ],
     "presentPage": 1,
     "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/payout_account/set/",
+  "query": null,
+  "request": {
+   "account_holder_name": "Asha Verma",
+   "bank_account_number": "123456789012",
+   "ifsc_code": "HDFC0001234",
+   "upi_id": "asha@okhdfc"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payout account saved successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/notifications/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 3,
+   "sort_by": "created_at",
+   "sort_order": "desc"
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "notificationId": 44,
+      "userId": 2,
+      "bookingId": null,
+      "referenceId": null,
+      "type": "generic",
+      "title": "Welcome to SUNNDARI!",
+      "message": "Your beauty journey just got bigger!\nWe're excited to have you on board. Your talent deserves to shine, and we're here to help you connect with clients and grow your makeup business.\nLet's create something beautiful together!",
+      "isRead": false,
+      "deliveryStatus": "failed",
+      "fcmMessageId": null,
+      "failureReason": "No device token registered",
+      "sentAt": null,
+      "createdAt": "2026-11-17T08:57:27.461334+00:00",
+      "updatedAt": "2026-11-17T08:57:27.461377+00:00"
+     },
+     {
+      "notificationId": 43,
+      "userId": 2,
+      "bookingId": 6,
+      "referenceId": null,
+      "type": "reschedule_accepted",
+      "title": "Reschedule accepted",
+      "message": "The customer accepted the new time (2026-11-20 15:00).",
+      "isRead": false,
+      "deliveryStatus": "failed",
+      "fcmMessageId": null,
+      "failureReason": "No device token registered",
+      "sentAt": null,
+      "createdAt": "2026-11-17T08:57:27.454567+00:00",
+      "updatedAt": "2026-11-17T08:57:27.454613+00:00"
+     },
+     {
+      "notificationId": 39,
+      "userId": 2,
+      "bookingId": 6,
+      "referenceId": null,
+      "type": "new_booking_alert",
+      "title": "New booking request",
+      "message": "You have a new booking request for 2026-11-19.",
+      "isRead": false,
+      "deliveryStatus": "failed",
+      "fcmMessageId": null,
+      "failureReason": "No device token registered",
+      "sentAt": null,
+      "createdAt": "2026-11-17T08:57:27.441645+00:00",
+      "updatedAt": "2026-11-17T08:57:27.441698+00:00"
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 3,
+    "nextPageUrl": "http://testserver/notifications/get_all/?page_num=2&limit=3&sort_by=created_at&sort_order=desc"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/payout_account/set/",
+  "query": null,
+  "request": {
+   "account_holder_name": "Asha Verma",
+   "bank_account_number": "123456789012",
+   "ifsc_code": "HDFC0001234",
+   "upi_id": "asha@okhdfc"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payout account saved successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/payout_account/set/",
+  "query": null,
+  "request": {
+   "account_holder_name": "Asha Verma",
+   "bank_account_number": "999988887777",
+   "ifsc_code": "HDFC0001234",
+   "upi_id": "asha@okhdfc"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payout account saved successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/notifications/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 3,
+   "sort_by": "created_at",
+   "sort_order": "desc"
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "notificationId": 45,
+      "userId": 2,
+      "bookingId": null,
+      "referenceId": null,
+      "type": "payout_account_changed",
+      "title": "Payout account updated",
+      "message": "Your payout bank account was changed. If this was not you, contact support.",
+      "isRead": false,
+      "deliveryStatus": "failed",
+      "fcmMessageId": null,
+      "failureReason": "No device token registered",
+      "sentAt": null,
+      "createdAt": "2026-11-17T08:57:27.466329+00:00",
+      "updatedAt": "2026-11-17T08:57:27.466372+00:00"
+     },
+     {
+      "notificationId": 44,
+      "userId": 2,
+      "bookingId": null,
+      "referenceId": null,
+      "type": "generic",
+      "title": "Welcome to SUNNDARI!",
+      "message": "Your beauty journey just got bigger!\nWe're excited to have you on board. Your talent deserves to shine, and we're here to help you connect with clients and grow your makeup business.\nLet's create something beautiful together!",
+      "isRead": false,
+      "deliveryStatus": "failed",
+      "fcmMessageId": null,
+      "failureReason": "No device token registered",
+      "sentAt": null,
+      "createdAt": "2026-11-17T08:57:27.461334+00:00",
+      "updatedAt": "2026-11-17T08:57:27.461377+00:00"
+     },
+     {
+      "notificationId": 43,
+      "userId": 2,
+      "bookingId": 6,
+      "referenceId": null,
+      "type": "reschedule_accepted",
+      "title": "Reschedule accepted",
+      "message": "The customer accepted the new time (2026-11-20 15:00).",
+      "isRead": false,
+      "deliveryStatus": "failed",
+      "fcmMessageId": null,
+      "failureReason": "No device token registered",
+      "sentAt": null,
+      "createdAt": "2026-11-17T08:57:27.454567+00:00",
+      "updatedAt": "2026-11-17T08:57:27.454613+00:00"
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 4,
+    "nextPageUrl": "http://testserver/notifications/get_all/?page_num=2&limit=3&sort_by=created_at&sort_order=desc"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/payout_account/get/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "payoutAccountId": 1,
+    "artistId": 1,
+    "accountHolderName": "Asha Verma",
+    "ifscCode": "HDFC0001234",
+    "upiId": "asha@okhdfc",
+    "verificationStatusId": 1,
+    "createdAt": "2026-11-17T08:57:27.461193+00:00",
+    "updatedAt": "2026-11-17T08:57:27.466217+00:00",
+    "bankAccountNumberMasked": "XXXXXXXX7777"
    }
   },
   "type": "application/json",
@@ -3902,8 +4138,8 @@
     "phone_number": "+919876500777",
     "role": "artist",
     "fcm_token": "device-token-abc",
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6ImYwOTlkYTZjYzUzMzRkYzU5YjY1YjA2M2FhYTk4MDEzIiwiZXhwIjoxNzk1NDE1MDc5LCJpYXQiOjE3OTQ4MTAyNzl9.V0imQrv1wtLsDmdEFkRXZGSEjhtDmFmvxtmyYC7Fo00",
-    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJhYmQ3MTFhOGZkZGQ0ODVlYmJkYTFjZTdiMzc0MDdkMCIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.X5HJygQPeTaJATC17Qy4oQBHNYm6lP03j6sik_hic_8"
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjlmODRhYmYyNmI1MjRjM2RiZjhmZmZiZmY1MzIzOWMzIiwiZXhwIjoxNzk1NTEwNjQ3LCJpYXQiOjE3OTQ5MDU4NDd9.fuMJ-i33cTZJtgBCoF2Tzgkp2GhRsDq9naApFQNiw_w",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJlOGU1YTcyMDU4ZDY0ZTE3YmU2MDViNGU1NTQ2NjVlZiIsImV4cCI6MTc5NzQ5Nzg0NywiaWF0IjoxNzk0OTA1ODQ3fQ.HPvZTxMWWEqE7C6DXQIKhv1Gbbp1x9uIo7Z3EnC8dzM"
    }
   },
   "type": "application/json",
@@ -3931,8 +4167,8 @@
     "phone_number": "+919876500777",
     "role": "artist",
     "fcm_token": "device-token-abc",
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjQ3NTE2MTA1YjZiMTQ5YzZhNzRmOTI2ZDFkM2NlOWIzIiwiZXhwIjoxNzk1NDE1MDc5LCJpYXQiOjE3OTQ4MTAyNzl9.WXrSewkH-K-8tX5tvR4cgPN2xQtXJ7sQWIlekiiSlTY",
-    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJkMTg3NTY2YjY3ZGY0OGVlYmIxMWYzZmU2YWJkOTY0ZCIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.1Y8ajTzSaWuCNPzsFmbuP3_cd7aDLVMerwt2z8qN9mQ"
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjFjNzBmODNmYTE2MDQ3MzE5ZjdmZGRkMDExODMzMzdlIiwiZXhwIjoxNzk1NTEwNjQ3LCJpYXQiOjE3OTQ5MDU4NDd9.rCxlegr7-nbs144asfXmg8myPuSuc0AU3WUjo5r9tTw",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI2ZjA0MjE3YTQ0ZGQ0ZjFhOTg1MzVkZTliMTZkNjgzYyIsImV4cCI6MTc5NzQ5Nzg0NywiaWF0IjoxNzk0OTA1ODQ3fQ.BNpRpUgU7aFC-_Yce1JyGuCHaQd_EhpFKoJ2Jr8prWA"
    }
   },
   "type": "application/json",
@@ -3943,7 +4179,7 @@
   "path": "/auth/token/refresh/",
   "query": null,
   "request": {
-   "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiIxYWU3YTA2OTBhYjY0YWQzYjAxNzJlYjI5NDUwYTcyYSIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.kKh-j2laaI117AoHU9m9yxLLiey9m27QOot9xVUd5Yg",
+   "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI2N2QxZGE3NDM2MTY0NzlmYjI0ZmExZGEzMGRmNGRkMCIsImV4cCI6MTc5NzQ5Nzg0NywiaWF0IjoxNzk0OTA1ODQ3fQ.9FS2EexFQHxXIBAmHMUI97kh1f_0WRHMf_zOt6c4Wnc",
    "fcm_token": "device-token-abc"
   },
   "params": null,
@@ -3959,8 +4195,8 @@
     "phone_number": "+919876500777",
     "role": "artist",
     "fcm_token": "device-token-abc",
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6ImZmY2RlYmMzZjk1ZDQxNzZhYzFiOWE1OGE2ZDE0MjJhIiwiZXhwIjoxNzk1NDE1MDc5LCJpYXQiOjE3OTQ4MTAyNzl9.NU3xy4F6rEAsEFNEMUif53-msu_Z7M0ylnBCoBVg2-M",
-    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiIzMjNmYTBhMGU1ZGY0Yjc2YThiYjBjMDIxZWNkMzQzMyIsImV4cCI6MTc5NzQwMjI3OSwiaWF0IjoxNzk0ODEwMjc5fQ.yC2G0O1WHlfoCUWBmc9-3DkeQ0vTshopguMpXLr7DxQ"
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjVjM2I4ZDZiODg3NDQzOWZhNjhmZDY3NzQ3OGMyN2FhIiwiZXhwIjoxNzk1NTEwNjQ3LCJpYXQiOjE3OTQ5MDU4NDd9.ZtMlESDVtcE0mgDRZn-p8onm2gSFkBtN20Ep0uCsvDY",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJjNjVlYWMwZjQxYjQ0OGEyYjhlNzZkNmYyMjhmYmZmNCIsImV4cCI6MTc5NzQ5Nzg0NywiaWF0IjoxNzk0OTA1ODQ3fQ.GMc6TwLFbc8nq1LdyaYADXeDWMeZS7IEmKGv-SClyIQ"
    }
   },
   "type": "application/json",

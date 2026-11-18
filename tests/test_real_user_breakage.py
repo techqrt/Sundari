@@ -167,7 +167,9 @@ class EveryTapSentTwiceTest(RealUserBase):
         self.assertEqual(len(self.customer_client.get('/customers/bookings/get_all/').json()['data']['data']), 1)
 
     def test_a_request_that_differs_in_any_way_is_a_different_booking(self):
-        when = self.start_at(30)
+        # Pinned to 11:00 IST: "now + 30h" lands late at night at some hours of the day, and the
+        # "+1 hour" case then runs past the artist's 23:59 end of day and is refused as unavailable.
+        when = self.start_at(30).replace(hour=11, minute=0)
         base = self.book(self.salon_type, when, salon_address_id=self.salon).data['data']['booking_id']
         other_salon = self.add_salon('Second Studio')
         for label, response in (

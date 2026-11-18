@@ -35,3 +35,16 @@ def mask_number(number: str) -> str:
     if not number or len(number) <= 4:
         return 'XXXX'
     return 'X' * (len(number) - 4) + number[-4:]
+
+
+# PAN: 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F). It is a separate document next to the
+# ID proof, not one of the ID types.
+PAN_PATTERN = re.compile(r'^[A-Z]{5}\d{4}[A-Z]$')
+PAN_ERROR = 'PAN must be 5 letters, 4 digits and 1 letter, like ABCDE1234F'
+
+
+def validate_pan(raw: str) -> str:
+    number = normalise_id_number(raw)
+    if not PAN_PATTERN.match(number):
+        raise ValueError(PAN_ERROR)
+    return number

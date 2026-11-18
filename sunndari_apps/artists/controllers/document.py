@@ -22,7 +22,9 @@ class ArtistDocumentController:
         description=(
             'Upload a KYC/verification document (multipart). For document_type=id_proof, id_type '
             '(aadhaar|voter_id|passport|driving_licence) and document_number are required, plus a '
-            'back_file for aadhaar, voter_id and driving_licence. A new ID proof replaces the previous one.'
+            'back_file for aadhaar, voter_id and driving_licence. A new ID proof replaces the previous one. '
+            'For document_type=pan, document_number (ABCDE1234F) and the photo in file are required; a new PAN '
+            'replaces the previous one. The number is returned masked.'
         ),
         request=CreateDocumentSerializer,
         responses=SwaggerPage.response(description='Document uploaded successfully'),

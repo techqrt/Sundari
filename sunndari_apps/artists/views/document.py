@@ -48,9 +48,10 @@ class ArtistDocumentView:
             raise ValueError(Constants.file_required)
         validate_image_or_pdf(file)
         is_id_proof = params.document_type == 'id_proof'
+        is_pan = params.document_type == 'pan'
         if back_file:
             if not is_id_proof:
-                raise ValueError(Constants.kyc_id_type_not_allowed)
+                raise ValueError(Constants.kyc_back_not_allowed)
             validate_image_or_pdf(back_file)
         if is_id_proof and params.id_type in BACK_IMAGE_REQUIRED and not back_file:
             raise ValueError(Constants.kyc_back_required)
@@ -63,6 +64,10 @@ class ArtistDocumentView:
             display_number = mask_number(params.document_number)
             if params.id_type != 'aadhaar':
                 encrypted_number = encrypt_text(params.document_number)
+        elif is_pan:
+            # Same handling as an ID number: masked for display, full value encrypted for admin review.
+            display_number = mask_number(params.document_number)
+            encrypted_number = encrypt_text(params.document_number)
         obj = ArtistDocument()
         try:
             with transaction.atomic():
@@ -76,8 +81,10 @@ class ArtistDocumentView:
                     back_file=back_file,
                     document_number_encrypted=encrypted_number,
                 )
-                if is_id_proof:
-                    ArtistDocument.replace_id_proofs(artist_id=profile.artist_id, keep_document_id=document_id)
+                if is_id_proof or is_pan:
+                    ArtistDocument.replace_id_proofs(
+                        artist_id=profile.artist_id, keep_document_id=document_id, document_type=params.document_type,
+                    )
         except Exception:
             # The files are written when the row is saved; the rollback removes the row but not
             # the stored identity documents, so remove them here rather than leave orphans.

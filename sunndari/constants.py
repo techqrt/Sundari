@@ -118,6 +118,8 @@ class Constants:
     kyc_id_type_not_allowed = 'id_type is only valid for an ID proof'
     kyc_number_required = 'document_number is required for an ID proof'
     kyc_back_required = 'A back image is required for this ID type'
+    kyc_pan_number_required = 'document_number is required for a PAN card'
+    kyc_back_not_allowed = 'A back image is only valid for an ID proof'
     kyc_not_verified = 'The artist has no verified ID proof; verify the identity document first'
     document_already_decided = 'This document has already been decided'
     work_sample_limit_exceeded = 'Maximum 5 work samples allowed'

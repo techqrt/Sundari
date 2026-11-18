@@ -427,6 +427,31 @@ def changed_endpoints():
             + (req_sample(done) + resp_sample(done_view, title='Response · a completed, paid In-Salon booking', open_=True,
                                               note='Only the changed fields (and <code>salonAddress</code>, unchanged from the salon release) are shown; the rest of the booking is as before.')
                + resp_sample(canc_view, title='Response · a cancelled, refunded booking', note='<code>completionProof</code> is <code>null</code> because no photo was ever taken.') if first else '')))
+    # ---- payout account notifications
+    pay_calls = calls('PUT', '/artists/payout_account/set/', 200)
+    pay_first, pay_same, pay_change = pay_calls[0], pay_calls[1], pay_calls[2]
+    notes = calls('GET', '/notifications/get_all/', 200)
+
+    def first_notification(call):
+        item = trim(call['body']['data']['data'][0], ['notificationId', 'type', 'title', 'message', 'isRead', 'createdAt'])
+        return {**call, 'body': {**call['body'], 'data': {'data': [item]}}}
+    out.append(card(
+        'PUT', '/artists/payout_account/set/',
+        'The request and response are unchanged. What changed is which notification the artist receives, so the app no longer shows a security alert when nothing was changed.',
+        'Artist', 'changed',
+        before_now([('First save (end of onboarding)', '&ldquo;Payout account updated&rdquo; security notice', 'The <b>welcome</b> notification (&ldquo;Welcome to SUNNDARI!&rdquo;), once. No security notice'),
+                    ('Same details saved again', 'Security notice, and verification reset to pending', 'Nothing is sent and nothing is written, so an admin\'s verification stays'),
+                    ('A real change (number, IFSC, holder name or UPI)', 'Security notice', 'Security notice, once. Verification goes back to pending'),
+                    ('Blank vs missing <code>upi_id</code>', '—', 'Treated as the same (no notice)')])
+        + h4('Request body <small>application/json (unchanged)</small>')
+        + fields([('account_holder_name', 'string', 'required', 'Name on the account.'), ('bank_account_number', 'string', 'required', '6–30 digits.'),
+                  ('ifsc_code', 'string', 'required', 'IFSC code.'), ('upi_id', 'string', 'optional', 'Blank is the same as not sent.')])
+        + req_sample(pay_first) + resp_sample(pay_first, open_=True, note='The response is the same for a first save, the same details again and a real change; the difference is the notification below.')
+        + resp_sample(first_notification(notes[0]), title='GET /notifications/get_all/ right after the first save: the welcome (type <code>generic</code>)',
+                      note='Shortened to the fields that matter. Show it as an ordinary notification; there is no email copy of the welcome.')
+        + req_sample(pay_change, title='Request · a real change (new account number)')
+        + resp_sample(first_notification(notes[1]), title='GET /notifications/get_all/ after the change: the security notice (type <code>payout_account_changed</code>)')
+        + callout('Saving the same details again (second request above) creates no notification at all. Do not show a &ldquo;payout updated&rdquo; confirmation from the notification; rely on the 200 response.')))
     return out
 
 
@@ -434,7 +459,7 @@ def changed_endpoints():
 OVERVIEW = f"""
 <section id="overview">
   <h2>What this guide covers</h2>
-  <p class="section-dek">The backend work done since the salon-addresses release (last commit <code>49c2547</code>): 5 new endpoints and every existing endpoint that behaves or returns something different. Everything not listed here is exactly as in the main API guide. Every request and response below was recorded from the real server code running its test suite.</p>
+  <p class="section-dek">The backend work done since the salon-addresses release (commit <code>49c2547</code>), up to the payout-account notification fix: 5 new endpoints and every existing endpoint that behaves or returns something different. Everything not listed here is exactly as in the main API guide. Every request and response below was recorded from the real server code running its test suite.</p>
   <div class="tw"><table class="flow-table">
     <tr><th>New</th><th>Changed</th></tr>
     <tr><td>
@@ -446,7 +471,8 @@ OVERVIEW = f"""
       <span class="badge badge-chg">changed</span> Experience ranges and Freelance + In-Studio on the profile<br>
       <span class="badge badge-chg">changed</span> Photo uploads shrunk by the server; videos processed in the background<br>
       <span class="badge badge-chg">changed</span> 30-minute slot grid, Home Visit chains, safe double taps<br>
-      <span class="badge badge-chg">changed</span> In-Salon booking day, completion photo gate, status text on every booking
+      <span class="badge badge-chg">changed</span> In-Salon booking day, completion photo gate, status text on every booking<br>
+      <span class="badge badge-chg">changed</span> Payout account: welcome on the first save, security notice only on a real change
     </td></tr>
   </table></div>
   <div class="legend">
@@ -476,6 +502,7 @@ CHECKLIST = """
     <li><b>Profile:</b> experience as five ranges, work type as a multi-select of Freelance / In-Studio. Photos: stop compressing, send the original (up to 25 MB).</li>
     <li><b>Portfolio video:</b> allow up to 300 MB and 90 seconds, show a “processing” state while <code>processingStatus</code> is <code>pending</code> or <code>processing</code>, and show <code>processingError</code> when it is <code>failed</code>.</li>
     <li><b>Slots:</b> use <code>GET /artists/availability/slots/</code> for the day view; reschedule proposals must start on :00 or :30.</li>
+    <li><b>Payout account:</b> the security notice now appears only after a real change; the first save brings a welcome notification (type <code>generic</code>) instead. Do not treat a missing notice as a failure.</li>
   </ol>
   <h3>Backend team (server)</h3>
   <ol class="check">

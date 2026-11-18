@@ -91,6 +91,14 @@ class CollectRoundExamples(EverythingTest):
         asked = self.artist_client.post('/artists/bookings/reschedule/request/', {'booking_id': booking_id, 'proposed_date': new_day, 'proposed_start_time': '15:00:00', 'reason': 'Studio closed that morning'}, format='json')
         self.customer_client.put('/customers/bookings/reschedule/respond/', {'reschedule_id': asked.data['data']['reschedule_id'], 'decision': 'accepted'}, format='json')
         self.artist_client.get('/artists/portfolio/get_all/')
+        # Payout account: first save (welcome), the same details again (silent), a real change (security notice).
+        account = {'account_holder_name': 'Asha Verma', 'bank_account_number': '123456789012', 'ifsc_code': 'HDFC0001234', 'upi_id': 'asha@okhdfc'}
+        self.artist_client.put('/artists/payout_account/set/', account, format='json')
+        self.artist_client.get('/notifications/get_all/', {'page_num': 1, 'limit': 3, 'sort_by': 'created_at', 'sort_order': 'desc'})
+        self.artist_client.put('/artists/payout_account/set/', account, format='json')
+        self.artist_client.put('/artists/payout_account/set/', {**account, 'bank_account_number': '999988887777'}, format='json')
+        self.artist_client.get('/notifications/get_all/', {'page_num': 1, 'limit': 3, 'sort_by': 'created_at', 'sort_order': 'desc'})
+        self.artist_client.get('/artists/payout_account/get/')
         # Sign-in calls that now take the device's push token.
         anon = APIClient()
         user = make_user(email='fcm@example.com', phone_number='+919876500777', role='artist')

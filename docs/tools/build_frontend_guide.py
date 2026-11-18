@@ -392,11 +392,13 @@ def build():
           <span class="badge badge-new">new</span> Reschedule requests (artist proposes, customer answers)<br>
           <span class="badge badge-new">new</span> Reviews with replies, customer ratings, My Clients with notes, insights, share link and public page<br>
           <span class="badge badge-new">new</span> Support tickets with attachments, forgot/reset password, OTP-verified email/phone change, Terms/Privacy/Contact info
+          <span class="badge badge-new">new</span> Server-made 30-minute time slots, In-Salon Start Service flow, completion photo, experience ranges, Freelance + In-Studio, photo and video optimisation (<a href="#latest">latest round</a>)
         </td><td>
           <span class="badge badge-brk">breaking</span> profile of other users, email/phone editing, KYC documents<br>
           <span class="badge badge-chg">changed</span> booking totals are server-computed (add-ons, travel), buffers block neighbouring time<br>
           <span class="badge badge-chg">changed</span> payments are idempotent and can never overpay; cancelling a paid booking requests a real refund<br>
           <span class="badge badge-chg">changed</span> stricter approval, stricter passwords, inactive accounts get a 403
+          <span class="badge badge-chg">changed</span> statusLabel / paymentStatus on every booking, Home Visit chains, safe double taps, push token at every sign-in
         </td></tr>
       </table></div>
       <div class="callout new"><b class="h">Why this matters for the UI</b><p>Several screens need work before this release can ship: sign-in recovery, the KYC form, the artist registration checklist, the booking time picker, payment retry handling and every place that read another user's profile. The <a href="#start">checklist</a> lists them in priority order.</p></div>
