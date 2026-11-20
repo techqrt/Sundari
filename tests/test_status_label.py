@@ -10,6 +10,7 @@ from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.booking_extras import BookingExtras
 from sunndari_apps.customers.models import Booking
 from sunndari_apps.payments.models import Payment
+from tests.booking_time import running_start
 from tests.booking_proof import upload_proof
 from tests.test_customers import make_booking
 from tests.test_e2e_salon_lifecycle import SalonLifecycleBase
@@ -107,7 +108,7 @@ class StatusLabelApiTest(SalonLifecycleBase):
         self.assertEqual((data['statusLabel'], data['paymentStatus']), ('Pending', 'paid'))
         self.artist_client.put('/artists/bookings/update_status/', {'booking_id': booking_id, 'status': 'confirmed'}, format='json')
         self.assertEqual(self.artist_view(booking_id)['statusLabel'], 'Confirmed')
-        near = self.start_at(1)
+        near = running_start(self.start_at(1), 60)
         Booking.objects.filter(booking_id=booking_id).update(booking_date=near.date(), start_time=near.time())
         self.artist_client.put('/artists/bookings/start_pin/request/', {'booking_id': booking_id}, format='json')
         pin = Booking.objects.get(booking_id=booking_id).start_service_pin

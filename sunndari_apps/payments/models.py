@@ -123,6 +123,9 @@ class PaymentOrder(models.Model):
 
 class Payment(models.Model):
     PAYMENT_TYPE_CHOICES = [('full', 'Full'), ('advance', 'Advance'), ('balance', 'Balance')]
+    # gateway value of a balance the artist says they were handed in cash at the end of an advance-payment booking:
+    # there is no gateway payment behind it, so it can never be refunded through the gateway (see refund_payment).
+    ARTIST_DECLARED_GATEWAY = 'artist_declared'
 
     payment_id = models.AutoField(primary_key=True)
     booking = models.ForeignKey(
@@ -289,6 +292,39 @@ class Payment(models.Model):
         return cash_paid + redeemed_value
 
     @staticmethod
+    def record_declared_balance(
+        booking_id: int, customer_id: int, artist_id: int, amount, commission_amount, artist_payout_amount, status_id: int,
+    ) -> 'Payment':
+        """The rest of an advance booking, which the artist says they were handed. Recorded as a paid 'balance' payment so
+        the booking's settled total (and everything that reads it) is right, but marked as the artist's declaration: it has
+        no gateway order or payment id, and the refund paths leave it alone (see ARTIST_DECLARED_GATEWAY)."""
+        payment = Payment(
+            booking_id=booking_id, customer_id=customer_id, artist_id=artist_id, payment_type='balance', amount=amount,
+            commission_amount=commission_amount, artist_payout_amount=artist_payout_amount, status_id=status_id,
+            gateway=Payment.ARTIST_DECLARED_GATEWAY, gateway_order_id=None, paid_at=timezone.now(),
+        )
+        payment.save()
+        return payment
+
+    @staticmethod
+    def settled_totals(booking_ids) -> dict:
+        """total_settled_for_booking() for many bookings in two queries: {booking_id: settled}, bookings with nothing
+        settled left out. Same meaning: cash paid plus the rupee value of coins redeemed on a payment that succeeded."""
+        from decimal import Decimal
+        from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
+
+        totals = {}
+        for booking_id, amount in Payment.objects.filter(
+            booking_id__in=booking_ids, status__name='paid',
+        ).values('booking_id').annotate(total=models.Sum('amount')).values_list('booking_id', 'total'):
+            totals[booking_id] = amount or Decimal('0')
+        for booking_id, value in CoinTransaction.objects.filter(
+            transaction_type='REDEMPTION', payment__booking_id__in=booking_ids, payment__status__name='paid',
+        ).values('payment__booking_id').annotate(total=models.Sum('rupee_equivalent')).values_list('payment__booking_id', 'total'):
+            totals[booking_id] = totals.get(booking_id, Decimal('0')) + (value or Decimal('0'))
+        return totals
+
+    @staticmethod
     def set_gateway_order(payment_id: int, gateway: str, gateway_order_id: str) -> None:
         """Replaces the placeholder order id set at create() time with the real
         gateway-issued order id, once the gateway call actually succeeds."""
@@ -401,8 +437,12 @@ class Payment(models.Model):
         """One refund attempt for one payment, with the bookkeeping the retry job relies on. A payment
         only becomes 'refunded' once the gateway has accepted the refund; if the call fails it keeps its
         status with the reason and attempt count recorded (the customer is told once), so the system never
-        claims money was returned when it was not."""
+        claims money was returned when it was not. A balance the artist declared as received in cash has no gateway
+        payment behind it, so there is nothing to return through the gateway: it is left exactly as it is (and
+        never reported as refunded) rather than being marked returned."""
         from sunndari_apps.notifications.utils import NotificationService
+        if payment.gateway == Payment.ARTIST_DECLARED_GATEWAY:
+            return False
         now = timezone.now()
         problem = Payment._refund_at_gateway(payment)
         if problem:
@@ -436,7 +476,9 @@ class Payment(models.Model):
         """Refunds every paid payment of a booking (see refund_payment). Failures are picked up again by
         the retry_owed_refunds job."""
         outcome = {'refunded': 0, 'pending': 0}
-        for payment in Payment.objects.select_related('status').filter(booking_id=booking_id, status__name='paid'):
+        for payment in Payment.objects.select_related('status').filter(
+            booking_id=booking_id, status__name='paid',
+        ).exclude(gateway=Payment.ARTIST_DECLARED_GATEWAY):
             outcome['refunded' if Payment.refund_payment(payment, status_id) else 'pending'] += 1
         return outcome
 
@@ -455,7 +497,9 @@ class Payment(models.Model):
 
         refunded_status = PaymentStatus.objects.get(name='refunded')
         now = timezone.now()
-        owed = Payment.objects.select_related('status').filter(gateway_refund_id__isnull=True).filter(
+        owed = Payment.objects.select_related('status').filter(gateway_refund_id__isnull=True).exclude(
+            gateway=Payment.ARTIST_DECLARED_GATEWAY,
+        ).filter(
             Q(status__name='paid', booking__status__name__in=['cancelled', 'no_show'])
             | Q(status__name='failed', refund_requested_at__isnull=False, gateway_payment_id__isnull=False)
         )

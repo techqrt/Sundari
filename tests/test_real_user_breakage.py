@@ -34,6 +34,7 @@ from sunndari_apps.customers.models import Booking, BookingCompletionProof, Book
 from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.payments.models import Payment
 from sunndari_apps.wallet.models import CoinTransaction, CustomerWallet
+from tests.booking_time import running_start
 from tests.booking_address import address_for
 from tests.booking_proof import add_proof, proof_image_bytes, upload_proof
 from tests.test_customers import make_artist, make_booking, make_customer
@@ -265,7 +266,7 @@ class EveryTapSentTwiceTest(RealUserBase):
         booking_id = self.book(self.salon_type, self.start_at(30), salon_address_id=self.salon).data['data']['booking_id']
         self.pay(booking_id)
         self.artist_client.put('/artists/bookings/update_status/', {'booking_id': booking_id, 'status': 'confirmed'}, format='json')
-        near = self.start_at(1)
+        near = running_start(self.start_at(1), 30)
         Booking.objects.filter(booking_id=booking_id).update(booking_date=near.date(), start_time=near.time(), end_time=(near + timedelta(minutes=30)).time())
         put = lambda url, **body: self.artist_client.put(url, {'booking_id': booking_id, **body}, format='json')
         # Start Service twice: the second is refused for a minute and the PIN does not change
@@ -643,7 +644,7 @@ class AppOlderThanServerTest(RealUserBase):
         booking_id = self.book(self.salon_type, self.start_at(30), salon_address_id=self.salon).data['data']['booking_id']
         self.pay(booking_id)
         self.artist_client.put('/artists/bookings/update_status/', {'booking_id': booking_id, 'status': 'confirmed'}, format='json')
-        near = self.start_at(1)
+        near = running_start(self.start_at(1), 30)
         Booking.objects.filter(booking_id=booking_id).update(booking_date=near.date(), start_time=near.time(), end_time=(near + timedelta(minutes=30)).time())
         response = self.artist_client.put('/artists/bookings/on_my_way/', {'booking_id': booking_id}, format='json')
         self.assertEqual(response.status_code, 400)
@@ -658,7 +659,7 @@ class AppOlderThanServerTest(RealUserBase):
         Booking.objects.filter(booking_id=legacy.booking_id).update(travel_minutes_before=None, return_buffer_minutes=None)
         from tests.booking_paid import pay_booking
         pay_booking(legacy.booking_id)
-        near = self.start_at(1)
+        near = running_start(self.start_at(1), 67)
         Booking.objects.filter(booking_id=legacy.booking_id).update(booking_date=near.date(), start_time=near.time().replace(minute=7), end_time=(near + timedelta(minutes=67)).time().replace(minute=7))
         put = lambda url, **body: self.artist_client.put(url, {'booking_id': legacy.booking_id, **body}, format='json')
         self.assertEqual(put('/artists/bookings/on_my_way/').status_code, 200)

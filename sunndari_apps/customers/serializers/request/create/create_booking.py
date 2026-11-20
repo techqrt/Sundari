@@ -14,6 +14,9 @@ class CreateBookingSerializer(serializers.Serializer):
     salon_address_id = serializers.IntegerField(required=False, allow_null=True, default=None)
     notes = serializers.CharField(max_length=500, required=False, allow_blank=True, default='')
     addon_ids = serializers.ListField(child=serializers.IntegerField(), required=False, default=list, max_length=10)
+    # 'advance' = pay 20% online now and the rest to the artist at the end of the service (the amount is worked out on the
+    # server); 'full' (the default, and what an app that does not send this gets) = pay everything online.
+    payment_option = serializers.ChoiceField(choices=['full', 'advance'], required=False, default='full')
 
     def create(self, validated_data) -> CreateBookingRequest:
         return CreateBookingRequest(**validated_data)

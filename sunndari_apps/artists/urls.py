@@ -89,6 +89,7 @@ urlpatterns = [
     path('bookings/arrived/', ArtistBookingController.arrived, name='artist_arrived'),
     path('bookings/completion_proof/upload/', ArtistBookingController.upload_completion_proof, name='artist_upload_completion_proof'),
     path('bookings/completion_proof/file/', ArtistBookingController.get_completion_proof, name='artist_get_completion_proof'),
+    path('bookings/balance/confirm/', ArtistBookingController.confirm_balance, name='artist_confirm_balance'),
     path('bookings/start_pin/request/', ArtistBookingController.request_start_pin, name='artist_request_start_pin'),
     path('bookings/start_pin/verify/', ArtistBookingController.verify_start_pin, name='artist_verify_start_pin'),
     path('bookings/completion_pin/request/', ArtistBookingController.request_completion_pin, name='artist_request_completion_pin'),

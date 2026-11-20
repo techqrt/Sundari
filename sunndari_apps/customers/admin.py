@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 from sunndari_apps.common.admin_columns import related_column, preview_column
-from sunndari_apps.customers.models import Booking, Review, BookingAddOn, BookingReschedule, CustomerReview, BookingCompletionProof
+from sunndari_apps.customers.models import Booking, Review, BookingAddOn, BookingReschedule, CustomerReview, BookingCompletionProof, BookingBalanceDeclaration
 
 CUSTOMER_SEARCH = ('customer__name', 'customer__phone_number')
 ARTIST_SEARCH = ('artist__user__name', 'artist__user__phone_number', 'artist__display_name')
@@ -12,14 +12,24 @@ class BookingAdmin(ModelAdmin):
     # The booking OTP and the start / completion PINs are deliberately not columns.
     list_display = (
         'booking_id', 'customer_name', 'artist_name', 'booking_date', 'start_time', 'status', 'location_type',
-        'total_amount', 'cancelled_by', 'created_at',
+        'total_amount', 'payment_option', 'balance_status', 'cancelled_by', 'created_at',
     )
-    list_filter = ('status', 'booking_date', 'location_type', 'cancelled_by')
+    list_filter = ('status', 'booking_date', 'location_type', 'cancelled_by', 'payment_option', 'balance_status')
     search_fields = CUSTOMER_SEARCH + ARTIST_SEARCH
     list_select_related = ('customer', 'artist__user', 'status', 'location_type')
     date_hierarchy = 'booking_date'
     customer_name = related_column('Customer', 'customer__name', 'customer__phone_number')
     artist_name = related_column('Artist', 'artist__user__name', 'artist__user__phone_number')
+
+
+@admin.register(BookingBalanceDeclaration)
+class BookingBalanceDeclarationAdmin(ModelAdmin):
+    # A history of what artists declared about the rest of an advance booking; nothing here is meant to be edited.
+    list_display = ('declaration_id', 'booking', 'received', 'amount', 'declared_by', 'created_at')
+    list_filter = ('received',)
+    search_fields = ('booking__customer__name', 'booking__artist__user__name')
+    list_select_related = ('booking', 'declared_by')
+    readonly_fields = ('booking', 'declared_by', 'received', 'amount', 'created_at')
 
 
 @admin.register(BookingAddOn)

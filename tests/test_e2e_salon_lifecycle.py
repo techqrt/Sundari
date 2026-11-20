@@ -32,6 +32,7 @@ from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.wallet.models import CoinConfig, CoinTransaction, CustomerWallet
 from tests.booking_proof import upload_proof
 from tests.booking_address import address_for
+from tests.booking_time import far_start, running_start
 from tests.test_customers import (
     IST, make_artist, make_customer, make_location_type, make_package, make_sub_category, seed_booking_statuses,
     seed_payment_statuses,
@@ -109,7 +110,11 @@ class SalonLifecycleBase(TestCase):
 
     def start_at(self, hours_ahead=3, extra_days=0):
         """An appointment start on the 30-minute grid (the next :00 or :30), at least hours_ahead from now."""
-        moment = (timezone.now() + timedelta(hours=hours_ahead, days=extra_days)).astimezone(IST).replace(second=0, microsecond=0)
+        # A booking a day or more ahead is placed by far_start(): "now + N hours" can land late at night, where a service that runs
+        # past midnight cannot be booked, and the test would pass at some hours of the day and fail at others.
+        if hours_ahead >= 12 or extra_days:
+            return far_start(timezone.now().astimezone(IST), hours_ahead, extra_days)
+        moment = (timezone.now() + timedelta(hours=hours_ahead)).astimezone(IST).replace(second=0, microsecond=0)
         return moment + timedelta(minutes=(30 - moment.minute % 30) % 30)
 
     def book(self, location_type, when, client=None, **extra):
@@ -205,7 +210,7 @@ class SalonFullLifecycleTest(SalonLifecycleBase):
 
         # ── The service itself, step by step; the salon is the same at every stage ────────────────────────
         booking = Booking.objects.get(booking_id=booking_id)
-        near = self.start_at(1)
+        near = running_start(self.start_at(1), 30)
         booking.booking_date, booking.start_time = near.date(), near.time()
         booking.save()
         # In-Salon has no On My Way or Arrived: the artist taps Start Service and the customer reads out the PIN.
@@ -277,9 +282,11 @@ class SalonFullLifecycleTest(SalonLifecycleBase):
     def test_one_customer_books_all_three_types_and_each_response_is_right(self):
         salon = self.add_salon('Studio')
         chosen = self.page_salons()[0]
-        in_salon = self.book(self.salon_type, self.start_at(30), salon_address_id=salon).data['data']['booking_id']
-        home = self.book(self.home_type, self.start_at(34), **address_for(self.customer_client)).data['data']['booking_id']
-        event = self.book(self.event_type, self.start_at(38), **address_for(self.customer_client)).data['data']['booking_id']
+        # Pinned to working hours: "now + 30/34/38 hours" lands late at night at some hours of the day, and a Home Visit that
+        # late runs past the artist's end of day (23:59) with its travel buffers and is refused as unavailable.
+        in_salon = self.book(self.salon_type, self.start_at(30).replace(hour=10, minute=0), salon_address_id=salon).data['data']['booking_id']
+        home = self.book(self.home_type, self.start_at(34).replace(hour=14, minute=0), **address_for(self.customer_client)).data['data']['booking_id']
+        event = self.book(self.event_type, self.start_at(38).replace(hour=18, minute=0), **address_for(self.customer_client)).data['data']['booking_id']
         self.assertEqual(self.customer_view(in_salon)['salonAddress'], chosen)
         for booking_id in (home, event):
             data = self.customer_view(booking_id)

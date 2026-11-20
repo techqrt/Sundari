@@ -21,6 +21,7 @@ from sunndari_apps.customers.models import Booking
 from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.payments.models import Payment
 from sunndari_apps.wallet.models import CoinTransaction, CustomerWallet
+from tests.booking_time import running_start
 from tests.booking_address import address_for
 from tests.booking_proof import proof_image_bytes, upload_proof
 from tests.test_artists import make_image_bytes
@@ -55,7 +56,7 @@ class EverythingTest(SalonLifecycleBase):
         self.assertEqual(self.put('/artists/bookings/update_status/', booking_id, status='confirmed').status_code, 200)
 
     def bring_to_now(self, booking_id, minutes_long):
-        near = self.start_at(1)
+        near = running_start(self.start_at(1), minutes_long)
         Booking.objects.filter(booking_id=booking_id).update(
             booking_date=near.date(), start_time=near.time(), end_time=(near + timedelta(minutes=minutes_long)).time())
 

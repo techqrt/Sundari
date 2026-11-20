@@ -18,6 +18,8 @@ from sunndari_apps.artists.dataclasses.request.update.arrived import ArrivedRequ
 from sunndari_apps.artists.dataclasses.request.update.verify_start_pin import VerifyStartPinRequest
 from sunndari_apps.artists.dataclasses.request.update.verify_completion_pin import VerifyCompletionPinRequest
 from sunndari_apps.artists.dataclasses.request.update.request_completion_pin import RequestCompletionPinRequest
+from sunndari_apps.artists.dataclasses.request.update.confirm_balance import ConfirmBalanceRequest
+from sunndari_apps.artists.serializers.response.get.confirm_balance import ConfirmBalanceResponseSerializer
 from sunndari_apps.artists.dataclasses.request.update.request_start_pin import RequestStartPinRequest
 from sunndari_apps.artists.dataclasses.request.update.upload_completion_proof import UploadCompletionProofRequest
 from sunndari_apps.common.uploads import process_uploaded_image
@@ -30,6 +32,8 @@ from sunndari_apps.payments.models import Payment
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
 from sunndari_apps.customers.utils import CustomersUtils
 from sunndari_apps.customers.booking_extras import BookingExtras
+from sunndari_apps.customers.advance_payment import amount_needed_to_confirm
+from sunndari_apps.customers import balance_confirmation
 from sunndari_apps.customers.firebase_utils import BookingFirebaseUtils
 from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.notifications.utils import NotificationService
@@ -151,7 +155,9 @@ class ArtistBookingView:
         # confirmation of a booking the customer genuinely paid in full (cash + coins).
         if params.status == 'confirmed':
             total_settled = Payment.total_settled_for_booking(booking_id=params.booking_id)
-            if total_settled < booking['total_amount']:
+            # An advance-payment booking may be accepted once its advance is settled; the rest is handed to the artist
+            # at the end of the service. Every other booking still needs its whole total.
+            if total_settled < amount_needed_to_confirm(params.booking_id, booking['total_amount']):
                 raise ValueError(Constants.payment_required_to_confirm)
 
         allowed = Booking.ARTIST_TRANSITIONS.get(current_status, [])
@@ -449,6 +455,23 @@ class ArtistBookingView:
             data=Utils.success_response_data(message='Completion photo uploaded')
         )
 
+    @Common(response_handler=ConfirmBalanceResponseSerializer).exception_handler
+    def confirm_balance_extract(self, params: ConfirmBalanceRequest):
+        """The artist's answer about the rest of an advance booking: Yes (received) or No (not received). See
+        customers/balance_confirmation.py for the rules. The reply is the booking's money picture after the answer."""
+        artist_id = self._get_artist_id(user_id=params.user_id)
+        balance_confirmation.confirm(
+            booking_id=params.booking_id, artist_id=artist_id, user_id=params.user_id, received=params.received,
+        )
+        raw = Booking.get(booking_id=params.booking_id)
+        row = BookingExtras.attach(
+            [raw], [{}], for_artist=True, only=[BookingExtras.PAYMENT_COLUMN, BookingExtras.SUMMARY_COLUMN],
+        )[0]
+        return Response(
+            status=status.HTTP_200_OK,
+            data=Utils.success_response_data(message='Remaining payment recorded', data=row),
+        )
+
     @Common().exception_handler
     def request_completion_pin_extract(self, params: RequestCompletionPinRequest):
         artist_id = self._get_artist_id(user_id=params.user_id)
@@ -463,6 +486,9 @@ class ArtistBookingView:
             raise ValueError(Constants.completion_pin_request_not_allowed)
         if Configurations.completion_proof_required and not BookingCompletionProof.exists_for(params.booking_id):
             raise ValueError(Constants.completion_proof_required)
+        # An advance booking cannot be completed until the artist has said whether the rest was received (either answer will do).
+        if balance_confirmation.answer_still_needed(params.booking_id) is not None:
+            raise ValueError(Constants.balance_answer_required)
 
         # Asking again re-sends the notification (the PIN itself is kept), but not more than once
         # a minute. The last send time is read from the notifications already stored.
@@ -502,6 +528,8 @@ class ArtistBookingView:
             raise ValueError(Constants.completion_pin_verify_not_allowed)
         if Configurations.completion_proof_required and not BookingCompletionProof.exists_for(params.booking_id):
             raise ValueError(Constants.completion_proof_required)
+        if balance_confirmation.answer_still_needed(params.booking_id) is not None:
+            raise ValueError(Constants.balance_answer_required)
 
         if booking['completion_pin'] is None:
             raise ValueError(Constants.completion_pin_not_requested)
@@ -554,9 +582,11 @@ class ArtistBookingView:
                     raise ValueError(Constants.completion_pin_invalid)
 
                 Booking.complete_service(booking_id=params.booking_id, completed_status_id=completed_status.status_id)
-                CustomerWallet.award_cashback(
-                    customer_id=booking['customer_id'], booking_id=params.booking_id, service_amount=total_amount,
-                )
+                # An advance booking earns its cashback once the balance is received (see balance_confirmation).
+                if balance_confirmation.cashback_allowed(params.booking_id):
+                    CustomerWallet.award_cashback(
+                        customer_id=booking['customer_id'], booking_id=params.booking_id, service_amount=total_amount,
+                    )
         except OperationalError:
             # A genuinely concurrent request is holding the same lock (SQLite's
             # "database is locked" under contention, or a Postgres lock-timeout/

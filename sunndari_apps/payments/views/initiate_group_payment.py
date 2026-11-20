@@ -41,6 +41,9 @@ class InitiateGroupPaymentView:
             ).values_list('name', flat=True).first()
             if status_name not in Booking.ACTIVE_STATUSES:
                 raise ValueError(f"Payment cannot be initiated — booking #{booking_id} is '{status_name}'.")
+            # A group checkout settles every booking in full, which is not what an advance-payment customer agreed to.
+            if Booking.objects.filter(booking_id=booking_id, payment_option='advance').exists():
+                raise ValueError(f"Booking #{booking_id}: {Constants.advance_not_in_group}")
             if status_name == 'pending' and Booking.slot_taken_by_other(booking_id):
                 raise ValueError(f"Booking #{booking_id}: {Constants.payment_slot_taken_before_pay}")
             if status_name == 'pending' and ArtistProfile.accept_block_reason(booking['artist_id']):

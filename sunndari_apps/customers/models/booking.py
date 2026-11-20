@@ -18,6 +18,12 @@ IST = ZoneInfo('Asia/Kolkata')
 
 class Booking(models.Model):
     CANCELLED_BY_CHOICES = [('customer', 'Customer'), ('artist', 'Artist')]
+    # How the customer chose to pay: all at once, or a 20% advance online (Configurations.advance_payment_percent)
+    # with the rest handed to the artist at the end of the service.
+    PAYMENT_OPTION_CHOICES = [('full', 'Full payment'), ('advance', 'Advance payment')]
+    # The artist's answer about the rest of an advance booking: received, or not received. Null until they answer
+    # (and always null on a full-payment booking).
+    BALANCE_STATUS_CHOICES = [('received', 'Received'), ('not_received', 'Not received')]
 
     ACTIVE_STATUSES = ['pending', 'confirmed', 'in_progress']
 
@@ -112,6 +118,19 @@ class Booking(models.Model):
     cancellation_reason = models.CharField(max_length=300, null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
 
+    # Advance payment. payment_option 'full' (the default, and what every booking made before this existed has)
+    # behaves exactly as before. For 'advance', advance_amount is the online part, fixed when the booking is made so a
+    # later change to the percentage never alters what was quoted. What is still owed is never stored: it is
+    # total_amount minus what has been settled. balance_status is the artist's answer about that rest, and who gave it
+    # and when is kept with it.
+    payment_option = models.CharField(max_length=10, choices=PAYMENT_OPTION_CHOICES, default='full')
+    advance_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    balance_status = models.CharField(max_length=12, choices=BALANCE_STATUS_CHOICES, null=True, blank=True)
+    balance_confirmed_at = models.DateTimeField(null=True, blank=True)
+    balance_confirmed_by = models.ForeignKey(
+        'authentication.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+
     # Booking OTP — generated right after booking creation, delivered to the artist.
     # Verified by the artist as part of the "I've Arrived" action (proves the artist
     # holds the correct booking-issued credential before arrival is accepted).
@@ -205,6 +224,8 @@ class Booking(models.Model):
         net_amount=None,
         travel_minutes_before: int = None,
         return_buffer_minutes: int = None,
+        payment_option: str = 'full',
+        advance_amount=None,
     ) -> int:
         self.customer_id = customer_id
         self.artist_id = artist_id
@@ -227,6 +248,8 @@ class Booking(models.Model):
         self.net_amount = net_amount
         self.travel_minutes_before = travel_minutes_before
         self.return_buffer_minutes = return_buffer_minutes
+        self.payment_option = payment_option
+        self.advance_amount = advance_amount
         self.expires_at = timezone.now() + timedelta(minutes=lock_minutes)
         self.save()
         return self.booking_id

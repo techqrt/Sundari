@@ -1,0 +1,1241 @@
+[
+ {
+  "method": "POST",
+  "path": "/artists/locations/add/",
+  "query": null,
+  "request": {
+   "location_type_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Location preference added successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/locations/add/",
+  "query": null,
+  "request": {
+   "location_type_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Location preference added successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/locations/add/",
+  "query": null,
+  "request": {
+   "location_type_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Location preference added successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/artists/salon_addresses/create/",
+  "query": null,
+  "request": {
+   "name": "Studio",
+   "address_line_1": "Studio Road",
+   "city": "Lucknow",
+   "pin_code": "226010",
+   "latitude": "26.846694",
+   "longitude": "80.946166"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Salon address added successfully",
+   "data": {
+    "salon_address_id": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "23-11-26",
+   "start_time": "09:00:00",
+   "salon_address_id": 1,
+   "payment_option": "full"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 1,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "24-11-26",
+   "start_time": "11:00:00",
+   "salon_address_id": 1,
+   "payment_option": "advance"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 2,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00",
+    "paymentOption": "advance",
+    "advanceAmount": "300.00",
+    "balanceAmount": "1200.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 2,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-24",
+    "startTime": "11:00:00",
+    "endTime": "11:30:00",
+    "statusId": 1,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-11-20T06:38:10.200704+00:00",
+    "createdAt": "2026-11-20T06:23:10.200696+00:00",
+    "updatedAt": "2026-11-20T06:23:10.201132+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentSummary": {
+     "totalAmount": "1500.00",
+     "paymentOption": "advance",
+     "advanceAmount": "300.00",
+     "paidAmount": "0.00",
+     "balanceDue": "1500.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "unpaid",
+    "statusLabel": "Pending",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Studio",
+     "addressLine1": "Studio Road",
+     "addressLine2": null,
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "amount": "1500.00"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This is an advance-payment booking: the amount to pay now is set by the server",
+   "error": [
+    "This is an advance-payment booking: the amount to pay now is set by the server"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 1,
+    "gateway_order_id": "order_payment_1",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 30000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_1",
+   "razorpay_payment_id": "pay_order_payment_1",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 2,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-24",
+    "startTime": "11:00:00",
+    "endTime": "11:30:00",
+    "statusId": 1,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-11-20T06:38:10.200704+00:00",
+    "createdAt": "2026-11-20T06:23:10.200696+00:00",
+    "updatedAt": "2026-11-20T06:23:10.201132+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentSummary": {
+     "totalAmount": "1500.00",
+     "paymentOption": "advance",
+     "advanceAmount": "300.00",
+     "paidAmount": "300.00",
+     "balanceDue": "1200.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "partially_paid",
+    "statusLabel": "Pending",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Studio",
+     "addressLine1": "Studio Road",
+     "addressLine2": null,
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error The advance for this booking is already paid; the rest is handed to the artist after the service (to pay it online, ask for a balance payment)",
+   "error": [
+    "The advance for this booking is already paid; the rest is handed to the artist after the service (to pay it online, ask for a balance payment)"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "payment_type": "balance"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 2,
+    "gateway_order_id": "order_payment_2",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 120000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate_group/",
+  "query": null,
+  "request": {
+   "booking_ids": [
+    1,
+    2
+   ]
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Booking #2: An advance-payment booking has to be paid on its own, not in a multi-booking checkout",
+   "error": [
+    "Booking #2: An advance-payment booking has to be paid on its own, not in a multi-booking checkout"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "25-11-26",
+   "start_time": "12:00:00",
+   "salon_address_id": 1,
+   "payment_option": "advance"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 3,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00",
+    "paymentOption": "advance",
+    "advanceAmount": "300.00",
+    "balanceAmount": "1200.00"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 3,
+    "gateway_order_id": "order_payment_3",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 30000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_3",
+   "razorpay_payment_id": "pay_order_payment_3",
+   "razorpay_signature": "ok"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "status": "confirmed"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Start Service PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/start_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 3
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 3,
+    "startServicePin": 1152
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/start_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "start_service_pin": 1152
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service started"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "26-11-26",
+   "start_time": "13:00:00",
+   "salon_address_id": 1,
+   "payment_option": "full"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 4,
+    "total_amount": "1500.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/balance/confirm/",
+  "query": null,
+  "request": {
+   "booking_id": 4,
+   "received": true
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This booking has no remaining payment to confirm",
+   "error": [
+    "This booking has no remaining payment to confirm"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 3
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 3,
+    "customerId": 1,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": null,
+    "bookingDate": "2026-11-20",
+    "startTime": "13:00:00",
+    "endTime": "13:30:00",
+    "statusId": 3,
+    "totalAmount": "1500.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-11-20T15:00:00+05:30",
+    "createdAt": "2026-11-20T06:23:10.239562+00:00",
+    "updatedAt": "2026-11-20T06:23:10.260819+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": "2026-11-20T06:23:10.260788+00:00",
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "platformFee": "150.00",
+    "netAmount": "1350.00",
+    "travelMinutesBefore": 0,
+    "returnBufferMinutes": 0,
+    "addOns": [],
+    "address": null,
+    "completionProof": null,
+    "paymentSummary": {
+     "totalAmount": "1500.00",
+     "paymentOption": "advance",
+     "advanceAmount": "300.00",
+     "paidAmount": "300.00",
+     "balanceDue": "1200.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "partially_paid",
+    "statusLabel": "In Progress",
+    "salonAddress": {
+     "salonAddressId": 1,
+     "name": "Studio",
+     "addressLine1": "Studio Road",
+     "addressLine2": null,
+     "city": "Lucknow",
+     "pinCode": "226010",
+     "latitude": 26.846694,
+     "longitude": 80.946166
+    }
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_proof/upload/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "photo": "<file proof.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion photo uploaded"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Confirm whether the remaining payment was received before completing the service",
+   "error": [
+    "Confirm whether the remaining payment was received before completing the service"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/balance/confirm/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "received": false
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Remaining payment recorded",
+   "data": {
+    "paymentSummary": {
+     "totalAmount": "1500.00",
+     "paymentOption": "advance",
+     "advanceAmount": "300.00",
+     "paidAmount": "300.00",
+     "balanceDue": "1200.00",
+     "balanceStatus": "not_received"
+    },
+    "paymentStatus": "partially_paid"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/balance/confirm/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "received": false
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Remaining payment recorded",
+   "data": {
+    "paymentSummary": {
+     "totalAmount": "1500.00",
+     "paymentOption": "advance",
+     "advanceAmount": "300.00",
+     "paidAmount": "300.00",
+     "balanceDue": "1200.00",
+     "balanceStatus": "not_received"
+    },
+    "paymentStatus": "partially_paid"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/bookings/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 5
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "bookingId": 3,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-20",
+      "startTime": "13:00:00",
+      "endTime": "13:30:00",
+      "statusId": 3,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": "2026-11-20T15:00:00+05:30",
+      "createdAt": "2026-11-20T06:23:10.239562+00:00",
+      "updatedAt": "2026-11-20T06:23:10.343793+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": "2026-11-20T06:23:10.260788+00:00",
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 0,
+      "returnBufferMinutes": 0,
+      "addOns": [],
+      "address": null,
+      "completionProof": {
+       "uploadedAt": "2026-11-20T06:23:10.302256Z",
+       "url": "/artists/bookings/completion_proof/file/?booking_id=3"
+      },
+      "paymentSummary": {
+       "totalAmount": "1500.00",
+       "paymentOption": "advance",
+       "advanceAmount": "300.00",
+       "paidAmount": "300.00",
+       "balanceDue": "1200.00",
+       "balanceStatus": "not_received"
+      },
+      "paymentStatus": "partially_paid",
+      "statusLabel": "In Progress",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Studio",
+       "addressLine1": "Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     },
+     {
+      "bookingId": 2,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-24",
+      "startTime": "11:00:00",
+      "endTime": "11:30:00",
+      "statusId": 1,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": "2026-11-20T06:38:10.200704+00:00",
+      "createdAt": "2026-11-20T06:23:10.200696+00:00",
+      "updatedAt": "2026-11-20T06:23:10.201132+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": null,
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "platformFee": "150.00",
+      "netAmount": "1350.00",
+      "travelMinutesBefore": 0,
+      "returnBufferMinutes": 0,
+      "addOns": [],
+      "address": null,
+      "completionProof": null,
+      "paymentSummary": {
+       "totalAmount": "1500.00",
+       "paymentOption": "advance",
+       "advanceAmount": "300.00",
+       "paidAmount": "300.00",
+       "balanceDue": "1200.00",
+       "balanceStatus": null
+      },
+      "paymentStatus": "partially_paid",
+      "statusLabel": "Pending",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Studio",
+       "addressLine1": "Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/balance/confirm/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "received": true
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Remaining payment recorded",
+   "data": {
+    "paymentSummary": {
+     "totalAmount": "1500.00",
+     "paymentOption": "advance",
+     "advanceAmount": "300.00",
+     "paidAmount": "1500.00",
+     "balanceDue": "0.00",
+     "balanceStatus": "received"
+    },
+    "paymentStatus": "paid"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/balance/confirm/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "received": false
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error The remaining payment was already confirmed as received and cannot be changed",
+   "error": [
+    "The remaining payment was already confirmed as received and cannot be changed"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_proof/upload/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "photo": "<file proof.jpg>"
+  },
+  "params": null,
+  "format": "multipart",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion photo uploaded"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/request/",
+  "query": null,
+  "request": {
+   "booking_id": 3
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Completion PIN sent to the customer"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/completion_pin/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 3
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 3,
+    "completionPin": 4683
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/completion_pin/verify/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "completion_pin": 4683
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Service completed"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "page_num": 1,
+   "limit": 5
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "bookingId": 4,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-26",
+      "startTime": "13:00:00",
+      "endTime": "13:30:00",
+      "statusId": 1,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": "2026-11-20T06:38:10.265477+00:00",
+      "createdAt": "2026-11-20T06:23:10.265469+00:00",
+      "updatedAt": "2026-11-20T06:23:10.265923+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": null,
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "addOns": [],
+      "address": null,
+      "completionProof": null,
+      "paymentSummary": {
+       "totalAmount": "1500.00",
+       "paymentOption": "full",
+       "advanceAmount": null,
+       "paidAmount": "0.00",
+       "balanceDue": "1500.00",
+       "balanceStatus": null
+      },
+      "paymentStatus": "unpaid",
+      "statusLabel": "Pending",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Studio",
+       "addressLine1": "Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     },
+     {
+      "bookingId": 3,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-20",
+      "startTime": "13:00:00",
+      "endTime": "13:30:00",
+      "statusId": 4,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": null,
+      "createdAt": "2026-11-20T06:23:10.239562+00:00",
+      "updatedAt": "2026-11-20T06:23:10.366613+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": "2026-11-20T06:23:10.260788+00:00",
+      "serviceCompletedAt": "2026-11-20T06:23:10.366573+00:00",
+      "travelFee": "0.00",
+      "addOns": [],
+      "address": null,
+      "completionProof": {
+       "uploadedAt": "2026-11-20T06:23:10.360639Z",
+       "url": "/customers/bookings/completion_proof/file/?booking_id=3"
+      },
+      "paymentSummary": {
+       "totalAmount": "1500.00",
+       "paymentOption": "advance",
+       "advanceAmount": "300.00",
+       "paidAmount": "1500.00",
+       "balanceDue": "0.00",
+       "balanceStatus": "received"
+      },
+      "paymentStatus": "paid",
+      "statusLabel": "Completed and Payment Received",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Studio",
+       "addressLine1": "Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     },
+     {
+      "bookingId": 2,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-24",
+      "startTime": "11:00:00",
+      "endTime": "11:30:00",
+      "statusId": 1,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": "2026-11-20T06:38:10.200704+00:00",
+      "createdAt": "2026-11-20T06:23:10.200696+00:00",
+      "updatedAt": "2026-11-20T06:23:10.201132+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": null,
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "addOns": [],
+      "address": null,
+      "completionProof": null,
+      "paymentSummary": {
+       "totalAmount": "1500.00",
+       "paymentOption": "advance",
+       "advanceAmount": "300.00",
+       "paidAmount": "300.00",
+       "balanceDue": "1200.00",
+       "balanceStatus": null
+      },
+      "paymentStatus": "partially_paid",
+      "statusLabel": "Pending",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Studio",
+       "addressLine1": "Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     },
+     {
+      "bookingId": 1,
+      "customerId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "packageId": 1,
+      "locationTypeId": 1,
+      "addressId": null,
+      "bookingDate": "2026-11-23",
+      "startTime": "09:00:00",
+      "endTime": "09:30:00",
+      "statusId": 1,
+      "totalAmount": "1500.00",
+      "notes": null,
+      "cancelledBy": null,
+      "cancellationReason": null,
+      "expiresAt": "2026-11-20T06:38:10.195662+00:00",
+      "createdAt": "2026-11-20T06:23:10.195651+00:00",
+      "updatedAt": "2026-11-20T06:23:10.196257+00:00",
+      "onMyWayAt": null,
+      "arrivedAt": null,
+      "serviceStartedAt": null,
+      "serviceCompletedAt": null,
+      "travelFee": "0.00",
+      "addOns": [],
+      "address": null,
+      "completionProof": null,
+      "paymentSummary": {
+       "totalAmount": "1500.00",
+       "paymentOption": "full",
+       "advanceAmount": null,
+       "paidAmount": "0.00",
+       "balanceDue": "1500.00",
+       "balanceStatus": null
+      },
+      "paymentStatus": "unpaid",
+      "statusLabel": "Pending",
+      "salonAddress": {
+       "salonAddressId": 1,
+       "name": "Studio",
+       "addressLine1": "Studio Road",
+       "addressLine2": null,
+       "city": "Lucknow",
+       "pinCode": "226010",
+       "latitude": 26.846694,
+       "longitude": 80.946166
+      }
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ }
+]

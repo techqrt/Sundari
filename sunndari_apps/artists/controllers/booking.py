@@ -14,6 +14,8 @@ from sunndari_apps.artists.serializers.request.update.arrived import ArrivedSeri
 from sunndari_apps.artists.serializers.request.update.verify_start_pin import VerifyStartPinSerializer
 from sunndari_apps.artists.serializers.request.update.verify_completion_pin import VerifyCompletionPinSerializer
 from sunndari_apps.artists.serializers.request.update.request_completion_pin import RequestCompletionPinSerializer
+from sunndari_apps.artists.serializers.request.update.confirm_balance import ConfirmBalanceSerializer
+from sunndari_apps.artists.serializers.response.get.confirm_balance import ConfirmBalanceResponseSerializer
 from sunndari_apps.artists.serializers.request.update.request_start_pin import RequestStartPinSerializer
 from sunndari_apps.artists.serializers.request.update.upload_completion_proof import UploadCompletionProofSerializer
 from sunndari_apps.customers.serializers.request.get.get_completion_proof import GetCompletionProofSerializer
@@ -158,6 +160,26 @@ class ArtistBookingController:
     @SerializerValidations(serializer=VerifyStartPinSerializer).validate
     def verify_start_pin(request: Request) -> Response:
         return ArtistBookingView().verify_start_pin_extract(params=request.params)
+
+    @extend_schema(
+        description=(
+            "Advance-payment bookings only: at the end of the service, before completing it, the artist says whether the "
+            "customer handed over the remaining amount. received=true (Yes) records it as a balance payment the artist "
+            "declared (not verified by the payment gateway) and the customer's cashback follows; received=false (No) leaves "
+            "it owed. Either answer lets the service be completed, and the Completion PIN cannot be requested or accepted "
+            "before one is given. A No can later be changed to a Yes; a Yes is final. Asking again for the answer already "
+            "given changes nothing. There is no amount to send: it is worked out on the server. The response is the "
+            "booking's paymentStatus and paymentSummary after the answer."
+        ),
+        request=ConfirmBalanceSerializer,
+        responses=SwaggerPage.response(response=ConfirmBalanceResponseSerializer),
+        tags=['Artists - Bookings'],
+    )
+    @api_view(['PUT'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=ConfirmBalanceSerializer).validate
+    def confirm_balance(request: Request) -> Response:
+        return ArtistBookingView().confirm_balance_extract(params=request.params)
 
     @extend_schema(
         description=(

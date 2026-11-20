@@ -43,6 +43,8 @@ class Configurations:
     # default. Apps update later than the server: set COMPLETION_PROOF_REQUIRED=False in the server's .env until the artist
     # app that uploads the photo is out, so artists still on the old app can finish bookings, and turn it on afterwards.
     completion_proof_required = config('COMPLETION_PROOF_REQUIRED', default=True, cast=bool)
+    # The online part of an advance-payment booking, as a percentage of the booking total.
+    advance_payment_percent = config('ADVANCE_PAYMENT_PERCENT', default=20, cast=int)
     video_max_mb = 300
     video_max_seconds = 90
     video_short_side_px = 1080

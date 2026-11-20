@@ -32,6 +32,15 @@ class BookingCompletionProofSerializer(serializers.Serializer):
     url = serializers.CharField()
 
 
+class BookingPaymentSummarySerializer(serializers.Serializer):
+    totalAmount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    paymentOption = serializers.ChoiceField(choices=['full', 'advance'])
+    advanceAmount = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)   # the online part; null on a full-payment booking
+    paidAmount = serializers.DecimalField(max_digits=10, decimal_places=2)                        # cash plus redeemed coins settled so far
+    balanceDue = serializers.DecimalField(max_digits=10, decimal_places=2)                        # total minus paidAmount, never below 0
+    balanceStatus = serializers.ChoiceField(choices=['received', 'not_received'], allow_null=True)  # the artist's answer about the rest
+
+
 class BookingSerializer(serializers.Serializer):
     bookingId = serializers.IntegerField()
     customerId = serializers.IntegerField()
@@ -43,8 +52,10 @@ class BookingSerializer(serializers.Serializer):
     address = BookingAddressSerializer(allow_null=True, required=False)      # full address of the booking
     # The artist's photo of the finished service; null until uploaded. url is an authenticated route (send the Bearer header)
     completionProof = BookingCompletionProofSerializer(allow_null=True, required=False)
-    # Worked out from the booking's payments: paid (money held), refunded (paid then fully refunded) or unpaid
-    paymentStatus = serializers.ChoiceField(choices=['paid', 'unpaid', 'refunded'], required=False)
+    # Worked out from the booking's payments: paid (money held), partially_paid (an advance booking with only its advance paid),
+    # refunded (paid then fully refunded) or unpaid
+    paymentStatus = serializers.ChoiceField(choices=['paid', 'partially_paid', 'unpaid', 'refunded'], required=False)
+    paymentSummary = BookingPaymentSummarySerializer(required=False)
     # The text to show for the status; 'Completed and Payment Received' only when completed AND paid
     statusLabel = serializers.CharField(required=False)
     # In-Salon only: the artist's salon as saved when the booking was made (null for Home Visit / On-Site Event)

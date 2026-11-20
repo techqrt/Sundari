@@ -26,6 +26,7 @@ from sunndari_apps.customers.firebase_utils import BookingFirebaseUtils
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari_apps.authentication.utils import send_otp_sms, send_otp_email
 from sunndari_apps.core.models.service_sub_category import ServiceSubCategory
+from sunndari_apps.customers.advance_payment import advance_amount_for, payment_fields
 from sunndari.constants import Constants
 
 
@@ -45,6 +46,7 @@ class CreateBookingView:
             location_type_id=params.location_type_id, booking_date=params.booking_date, start_time=params.start_time,
             address_id=address_id, salon_address_id=salon_address.salon_address_id if salon_address else None,
             status__name='pending', expires_at__gt=timezone.now(), notes=params.notes or None,
+            payment_option=params.payment_option,
         ).order_by('booking_id')
         for booking in candidates:
             if Payment.objects.filter(booking_id=booking.booking_id, status__name__in=['paid', 'partially_refunded', 'refunded']).exists():
@@ -143,6 +145,12 @@ class CreateBookingView:
             total_amount = package.price + sum((addon.price for addon in addons), Decimal('0')) + travel_fee
             commission_rate = artist.commission_rate
             platform_fee = round(total_amount * commission_rate / 100, 2)
+            # The online part of an advance booking is fixed here, from the total just computed, and kept on the booking.
+            advance_amount = None
+            if params.payment_option == 'advance':
+                advance_amount = advance_amount_for(total_amount)
+                if advance_amount is None:
+                    raise ValueError(Constants.advance_not_available)
 
             total_duration = package.duration_minutes + sum(addon.duration_minutes for addon in addons)
             end_time = slot_end_time(params.booking_date, params.start_time, total_duration)
@@ -161,7 +169,8 @@ class CreateBookingView:
                     status=status.HTTP_201_CREATED,
                     data=Utils.success_response_data(
                         message=Constants.slot_locked,
-                        data={'booking_id': repeat.booking_id, 'total_amount': str(repeat.total_amount), 'travel_fee': str(repeat.travel_fee)},
+                        data={'booking_id': repeat.booking_id, 'total_amount': str(repeat.total_amount), 'travel_fee': str(repeat.travel_fee),
+                              **payment_fields(repeat)},
                     )
                 )
 
@@ -187,6 +196,8 @@ class CreateBookingView:
                 net_amount=total_amount - platform_fee,
                 travel_minutes_before=travel_before,
                 return_buffer_minutes=return_buffer,
+                payment_option=params.payment_option,
+                advance_amount=advance_amount,
             )
             BookingAddOn.objects.bulk_create([
                 BookingAddOn(
@@ -204,6 +215,7 @@ class CreateBookingView:
             status=status.HTTP_201_CREATED,
             data=Utils.success_response_data(
                 message=Constants.slot_locked,
-                data={'booking_id': booking_id, 'total_amount': str(total_amount), 'travel_fee': str(travel_fee)},
+                data={'booking_id': booking_id, 'total_amount': str(total_amount), 'travel_fee': str(travel_fee),
+                      **payment_fields(Booking.objects.get(booking_id=booking_id))},
             )
         )

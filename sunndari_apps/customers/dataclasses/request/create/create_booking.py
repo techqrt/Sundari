@@ -13,3 +13,4 @@ class CreateBookingRequest:
     salon_address_id: int = None
     notes: str = None
     addon_ids: list = None
+    payment_option: str = 'full'

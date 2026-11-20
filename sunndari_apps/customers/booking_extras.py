@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.customers.models.booking_addon import BookingAddOn
 from sunndari_apps.core.models.booking_status import BookingStatus
@@ -27,11 +29,12 @@ class BookingExtras:
     PAYMENT_COLUMN = 'paymentStatus'    # paid / unpaid / refunded, worked out from the booking's payments
     LABEL_COLUMN = 'statusLabel'        # the text to show for the booking's status (see status_label)
     COMPLETED_AND_PAID = 'Completed and Payment Received'
+    SUMMARY_COLUMN = 'paymentSummary'    # the total, what is paid, what is still owed and the artist's answer about it
     PROOF_COLUMN = 'completionProof'    # the artist's photo of the finished service: {uploadedAt, url}, or null until it exists
 
     @classmethod
     def extra_names(cls, for_artist: bool) -> set:
-        return set((cls.ARTIST_COLUMNS if for_artist else cls.CUSTOMER_COLUMNS)) | {cls.ADDONS_COLUMN, cls.ADDRESS_COLUMN, cls.SALON_COLUMN, cls.PAYMENT_COLUMN, cls.LABEL_COLUMN, cls.PROOF_COLUMN}
+        return set((cls.ARTIST_COLUMNS if for_artist else cls.CUSTOMER_COLUMNS)) | {cls.ADDONS_COLUMN, cls.ADDRESS_COLUMN, cls.SALON_COLUMN, cls.PAYMENT_COLUMN, cls.LABEL_COLUMN, cls.PROOF_COLUMN, cls.SUMMARY_COLUMN}
 
     @classmethod
     def split_columns(cls, columns: list, for_artist: bool):
@@ -56,6 +59,27 @@ class BookingExtras:
         if names & {'paid', 'partially_refunded'}:
             return 'paid'
         return 'refunded' if 'refunded' in names else 'unpaid'
+
+    @classmethod
+    def payment_summary(cls, row: dict, paid_so_far) -> dict:
+        """What the app shows about the money: the total, the plan, what has been paid, what is still owed (never stored:
+        total minus what is settled) and the artist's answer about the rest."""
+        total = row['total_amount']
+        advance = row.get('advance_amount') if row.get('payment_option') == 'advance' else None
+        due = max(total - paid_so_far, Decimal('0'))
+        balance_status = row.get('balance_status')
+        if advance is not None and due == 0:
+            # Nothing is owed any more (the artist declared it received, or the customer paid it online after a No): the
+            # balance reads as received. The artist's own answers are kept in the booking's declaration log.
+            balance_status = 'received'
+        return {
+            'totalAmount': cls._money(total),
+            'paymentOption': row.get('payment_option') or 'full',
+            'advanceAmount': cls._money(advance),
+            'paidAmount': cls._money(paid_so_far),
+            'balanceDue': cls._money(due),
+            'balanceStatus': balance_status,
+        }
 
     @classmethod
     def status_label(cls, status_name: str, payment_status: str) -> str:
@@ -89,13 +113,15 @@ class BookingExtras:
         stored = {
             row['booking_id']: row
             for row in Booking.objects.filter(booking_id__in=booking_ids).values(
-                'booking_id', 'salon_address_snapshot', *columns.values(),
+                'booking_id', 'salon_address_snapshot', 'total_amount', 'payment_option', 'advance_amount', 'balance_status',
+                *columns.values(),
             )
         }
         addons = BookingAddOn.get_for_bookings(booking_ids)
         status_names = dict(BookingStatus.objects.values_list('status_id', 'name'))
         proofs = dict(BookingCompletionProof.objects.filter(booking_id__in=booking_ids).values_list('booking_id', 'updated_at'))
         proof_route = '/artists/bookings/completion_proof/file/' if for_artist else '/customers/bookings/completion_proof/file/'
+        settled = Payment.settled_totals(booking_ids)
         payment_names = {}
         for booking_id, name in Payment.objects.filter(booking_id__in=booking_ids).values_list('booking_id', 'status__name'):
             payment_names.setdefault(booking_id, set()).add(name)
@@ -130,6 +156,13 @@ class BookingExtras:
                     {'uploadedAt': uploaded_at, 'url': f"{proof_route}?booking_id={raw['booking_id']}"} if uploaded_at else None
                 )
             payment_status = cls.payment_status(payment_names.get(raw['booking_id'], ()))
+            paid_so_far = settled.get(raw['booking_id'], Decimal('0'))
+            # An advance booking with only its advance paid is 'partially_paid', never 'paid': the label and the app must not
+            # claim money that has not been received. A full-payment booking keeps the old meaning exactly.
+            if row.get('payment_option') == 'advance' and payment_status == 'paid' and paid_so_far < row['total_amount']:
+                payment_status = 'partially_paid'
+            if wanted is None or cls.SUMMARY_COLUMN in wanted:
+                data[cls.SUMMARY_COLUMN] = cls.payment_summary(row, paid_so_far)
             if wanted is None or cls.PAYMENT_COLUMN in wanted:
                 data[cls.PAYMENT_COLUMN] = payment_status
             if wanted is None or cls.LABEL_COLUMN in wanted:

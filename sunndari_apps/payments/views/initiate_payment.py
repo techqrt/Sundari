@@ -14,6 +14,7 @@ from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.customers.booking_alerts import notify_artist_booking_paid
+from sunndari_apps.customers.advance_payment import initiate_terms
 from sunndari_apps.payments.models import Payment
 from sunndari_apps.payments.gateway import RazorpayGateway
 from sunndari_apps.payments.dataclasses.request.create.initiate_payment import InitiatePaymentRequest
@@ -79,7 +80,13 @@ class InitiatePaymentView:
         if remaining_due <= 0:
             raise ValueError(Constants.payment_already_completed)
 
-        amount = params.amount if params.amount is not None else remaining_due
+        # An advance booking is asked for what the server says (the app may not name another figure); every other
+        # booking keeps exactly the behaviour it always had.
+        requested_amount, payment_type = initiate_terms(
+            booking_id=params.booking_id, already_settled=already_settled,
+            requested_amount=params.amount, requested_type=params.payment_type,
+        )
+        amount = requested_amount if requested_amount is not None else remaining_due
         if amount <= 0 or amount > remaining_due:
             raise ValueError(Constants.invalid_payment_amount)
 
@@ -149,7 +156,7 @@ class InitiatePaymentView:
             commission_amount=commission_amount,
             artist_payout_amount=artist_payout_amount,
             status_id=pending_status.status_id,
-            payment_type=params.payment_type,
+            payment_type=payment_type,
         )
 
         if charge_amount == 0:

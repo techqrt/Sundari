@@ -13,6 +13,7 @@ from unittest.mock import patch, MagicMock
 from django.test import TestCase
 from django.utils import timezone
 
+from tests.booking_time import running_start
 from sunndari_apps.customers.models import Booking
 from tests.booking_proof import upload_proof
 from tests.booking_address import address_for
@@ -126,9 +127,12 @@ class FullBookingLifecycleTest(TestCase):
         # ── On My Way (within the 2h window) ───────────────────────────────
         # Advance the booking's own scheduled time to bring it within the on-my-way
         # window, simulating that the appointment is now imminent.
-        near_start = (timezone.now() + timedelta(hours=1)).astimezone(IST)
+        near_start = running_start((timezone.now() + timedelta(hours=1)).astimezone(IST), 90)
         booking.booking_date = near_start.date()
         booking.start_time = near_start.time()
+        # The end moves with the start: leaving it where the booking was made puts it before the start, and the PINs (which expire
+        # a little after the end) are then already expired at some hours of the day.
+        booking.end_time = (near_start + timedelta(minutes=60)).time()
         booking.save()
 
         on_my_way_resp = artist_client.put('/artists/bookings/on_my_way/', {'booking_id': booking_id}, format='json')
