@@ -1,7 +1,7 @@
 import logging
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.response import Response
@@ -45,6 +45,18 @@ def _find_phone_user(phone_number: str):
         # the exact string too, so accounts stored in some odd legacy format are still found
         phone_number__in=[phone_number, national, '+91' + national, '91' + national]
     ).order_by('user_id').first()
+
+
+def _role_conflict(user: User, role: str):
+    """The message to refuse with when a number that already belongs to an Artist is used to register a Customer (or the
+    other way round), else None. A request without a role is a plain login and never conflicts."""
+    if not role or not user.role or user.role == role:
+        return None
+    return {'artist': Constants.phone_registered_as_artist, 'customer': Constants.phone_registered_as_customer}.get(user.role)
+
+
+def _role_conflict_response(message: str) -> Response:
+    return Response(Utils.error_response_data(message, [message]), status=status.HTTP_400_BAD_REQUEST)
 
 
 def _create_role_instance(user: User) -> None:
@@ -101,6 +113,8 @@ class PhoneOTPView:
         role = serializer.validated_data.get('role')
 
         user = _find_phone_user(phone_number)
+        if user is not None and _role_conflict(user, role):
+            return _role_conflict_response(_role_conflict(user, role))
         if user is None:
             if not role:
                 return Response(
@@ -115,9 +129,17 @@ class PhoneOTPView:
                     Utils.error_response_data(Constants.validation_error, [{'phone_number': [Constants.phone_invalid]}]),
                     status=status.HTTP_400_BAD_REQUEST
                 )
-            with transaction.atomic():
-                user = User.objects.create(phone_number=phone_number, role=role)
-                _create_role_instance(user)
+            try:
+                with transaction.atomic():
+                    user = User.objects.create(phone_number=phone_number, role=role)
+                    _create_role_instance(user)
+            except IntegrityError:
+                # A simultaneous request created this number first: judge against the account that won.
+                user = _find_phone_user(phone_number)
+                if user is None:
+                    raise
+                if _role_conflict(user, role):
+                    return _role_conflict_response(_role_conflict(user, role))
 
         if not user.is_active:
             # Same response, no SMS: a deactivated account can never use the code (verify refuses
@@ -313,11 +335,11 @@ class PasswordAuthView:
                 Utils.error_response_data(Constants.email_not_unique, [Constants.email_not_unique]),
                 status=status.HTTP_400_BAD_REQUEST
             )
-        if phone_number and User.objects.filter(phone_number=phone_number).exists():
-            return Response(
-                Utils.error_response_data(Constants.mobile_number_not_unique, [Constants.mobile_number_not_unique]),
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        if phone_number:
+            existing = _find_phone_user(phone_number)
+            if existing is not None:
+                message = _role_conflict(existing, data['role']) or Constants.mobile_number_not_unique
+                return _role_conflict_response(message)
 
         with transaction.atomic():
             user = User.objects.create(
