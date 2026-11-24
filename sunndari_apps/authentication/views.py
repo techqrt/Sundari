@@ -59,6 +59,12 @@ def _role_conflict_response(message: str) -> Response:
     return Response(Utils.error_response_data(message, [message]), status=status.HTTP_400_BAD_REQUEST)
 
 
+def _self_deactivated_artist(user: User) -> bool:
+    """An artist who deleted their own account (the marker is set only by that). An account an admin switched off has no
+    marker, so it can never come back through here."""
+    return not user.is_active and user.self_deactivated_at is not None and user.role == 'artist'
+
+
 def _create_role_instance(user: User) -> None:
     if user.role == 'artist':
         from sunndari_apps.artists.models.artist_profile import ArtistProfile
@@ -141,7 +147,7 @@ class PhoneOTPView:
                 if _role_conflict(user, role):
                     return _role_conflict_response(_role_conflict(user, role))
 
-        if not user.is_active:
+        if not user.is_active and not (role == 'artist' and _self_deactivated_artist(user)):
             # Same response, no SMS: a deactivated account can never use the code (verify refuses
             # it), so sending one only costs money. Nothing new is revealed — verify already says 403.
             return Response(
@@ -212,12 +218,18 @@ class PhoneOTPView:
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        user.otp = None
-        user.otp_expiry = None
-        user.otp_attempts = 0
-        user.save()
-
-        return _issue_token(user, serializer.validated_data.get('fcm_token'))
+        # A right code from the owner of a deleted artist account brings the same account back: nothing but the switch
+        # changes (profile, approval, fee and bookings stay as they were; bookings stay OFF until the artist turns them on).
+        # Done in one step with the sign-in, so a failure leaves the account deleted.
+        with transaction.atomic():
+            user.otp = None
+            user.otp_expiry = None
+            user.otp_attempts = 0
+            if _self_deactivated_artist(user):
+                user.is_active = True
+                user.self_deactivated_at = None
+            user.save()
+            return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
 
 class EmailOTPView:

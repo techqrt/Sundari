@@ -1,0 +1,617 @@
+[
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "address_id": 1,
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "25-11-26",
+   "start_time": "10:00:00"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 1,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000001",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number is already registered as an Artist. Please use another mobile number",
+   "error": [
+    "This mobile number is already registered as an Artist. Please use another mobile number"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/register/",
+  "query": null,
+  "request": {
+   "name": "Neha",
+   "phone_number": "+919200000001",
+   "password": "Str0ng!Pass#9",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number is already registered as an Artist. Please use another mobile number",
+   "error": [
+    "This mobile number is already registered as an Artist. Please use another mobile number"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "profile": {
+     "artistId": 1,
+     "userId": 1,
+     "displayName": null,
+     "instagramUrl": null,
+     "profileType": null,
+     "profileTypes": [],
+     "isAcceptingBookings": true,
+     "bio": null,
+     "yearsExperience": 0,
+     "experienceRange": null,
+     "city": null,
+     "serviceRadiusKm": 50,
+     "avgRating": "0.00",
+     "totalReviews": 0,
+     "commissionRate": "10.00",
+     "approvalStatusId": 2,
+     "createdAt": "2026-11-24T06:31:41.572776+00:00",
+     "updatedAt": "2026-11-24T06:31:41.573970+00:00"
+    },
+    "packages": [
+     {
+      "packageId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "name": "Basic Package",
+      "price": "2000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": null,
+      "productDetails": null,
+      "photoUrl": null,
+      "isActive": true,
+      "createdAt": "2026-11-24T06:31:41.574906+00:00",
+      "updatedAt": "2026-11-24T06:31:41.574960+00:00",
+      "brands": [],
+      "category": {
+       "categoryId": 1,
+       "name": "Bridal Makeup"
+      },
+      "inclusions": []
+     }
+    ],
+    "portfolio": [],
+    "services": [],
+    "addOns": [],
+    "serviceAreas": [],
+    "salonAddresses": []
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/artists/account/delete/",
+  "query": "user_id=2",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error You can only delete your own account",
+   "error": [
+    "You can only delete your own account"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 1,
+    "gateway_order_id": "order_payment_1",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 200000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_1",
+   "razorpay_payment_id": "pay_ok",
+   "razorpay_signature": "sig"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/artists/account/delete/",
+  "query": "user_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error You have bookings that are not finished yet. Complete or cancel them before deleting your account",
+   "error": [
+    "You have bookings that are not finished yet. Complete or cancel them before deleting your account"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "status": "cancelled",
+   "cancellation_reason": "Not available"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "25-11-26",
+   "start_time": "12:00:00",
+   "address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 2,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 2,
+    "gateway_order_id": "order_payment_2",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 200000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/artists/account/delete/",
+  "query": "user_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Account deleted successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/artists/account/delete/",
+  "query": "user_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 401,
+  "body": {
+   "detail": "Invalid access token"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_2",
+   "razorpay_payment_id": "pay_ok",
+   "razorpay_signature": "sig"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This artist can no longer accept this booking, so it cannot be paid. You can cancel it.",
+   "error": [
+    "This artist can no longer accept this booking, so it cannot be paid. You can cancel it."
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Artist not found",
+   "error": [
+    "Artist not found"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/search/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "25-11-26",
+   "start_time": "14:00:00",
+   "address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Artist not found",
+   "error": [
+    "Artist not found"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 2,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": 1,
+    "bookingDate": "2026-11-25",
+    "startTime": "10:00:00",
+    "endTime": "11:00:00",
+    "statusId": 5,
+    "totalAmount": "2000.00",
+    "notes": null,
+    "cancelledBy": "artist",
+    "cancellationReason": null,
+    "expiresAt": null,
+    "createdAt": "2026-11-24T06:31:41.583036+00:00",
+    "updatedAt": "2026-11-24T06:31:41.615707+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 1,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": null,
+    "paymentSummary": {
+     "totalAmount": "2000.00",
+     "paymentOption": "full",
+     "advanceAmount": null,
+     "paidAmount": "0.00",
+     "balanceDue": "2000.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "refunded",
+    "statusLabel": "Cancelled",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000001"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000001",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number is already registered as an Artist. Please use another mobile number",
+   "error": [
+    "This mobile number is already registered as an Artist. Please use another mobile number"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000001",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000001",
+   "otp": 111111
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Invalid or expired OTP",
+   "error": [
+    "Invalid or expired OTP"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000001",
+   "otp": 189168
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 1,
+    "name": "Test Artist",
+    "email": null,
+    "phone_number": "+919200000001",
+    "role": "artist",
+    "fcm_token": null,
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6ImNmNTJmYjBkNDc0ZTQ1ZjE5YjA4MmZhZGFmNzU3ZGRmIiwiZXhwIjoxNzk2MTA2NzAxLCJpYXQiOjE3OTU1MDE5MDF9.vBGMcynR90vJwFZUqjIOA66ORANd8efka1NPiXiRruY",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI3ZGM4ZDM4MDA3YWI0YWZhYjRiNDA4ZmZiMmFhNTc0YSIsImV4cCI6MTc5ODA5MzkwMSwiaWF0IjoxNzk1NTAxOTAxfQ.sFuIm7MagwZH-QIq01meoVuX5nsxFiD7JfYZ1GGo5KE"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000077",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000077",
+   "otp": 654321
+  },
+  "params": null,
+  "format": "json",
+  "status": 403,
+  "body": {
+   "status": false,
+   "message": "This account is deactivated",
+   "error": [
+    "This account is deactivated"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ }
+]

@@ -201,6 +201,7 @@ class VerifyPaymentView:
                 PaymentSettlementService.message_for(
                     PaymentSettlementService.SLOT_TAKEN if PaymentSettlementService.SLOT_TAKEN in outcomes.values()
                     else PaymentSettlementService.OVERPAID if PaymentSettlementService.OVERPAID in outcomes.values()
+                    else PaymentSettlementService.ARTIST_GONE if PaymentSettlementService.ARTIST_GONE in outcomes.values()
                     else PaymentSettlementService.BOOKING_CLOSED
                 )
             )

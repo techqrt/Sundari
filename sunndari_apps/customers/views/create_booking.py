@@ -68,7 +68,7 @@ class CreateBookingView:
                 raise ValueError(Constants.booking_too_soon)
 
             artist = ArtistProfile.objects.filter(
-                artist_id=params.artist_id, approval_status__name='approved',
+                artist_id=params.artist_id, approval_status__name='approved', user__is_active=True,
             ).first()
             if not artist:
                 raise ValueError(Constants.artist_not_found)

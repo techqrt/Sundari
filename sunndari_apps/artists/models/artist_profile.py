@@ -112,14 +112,15 @@ class ArtistProfile(models.Model):
     @staticmethod
     def public_filter(prefix: str = '') -> Q:
         """What a customer may see and book: approved by an admin, registration payment settled (or exempt),
-        bookings switched ON, and not switched off by an admin. These are separate facts that are only combined
+        bookings switched ON, not switched off by an admin, and an account that is still active (a deleted artist is
+        deactivated, never erased). These are separate facts that are only combined
         here, at read time, so a refund or an admin switching bookings off takes effect at once everywhere this
         filter is used. The admin lock is checked on its own rather than left to "locked implies OFF": if the two
         ever disagree (a race between the artist's switch and an admin's, or a stray edit) the admin's decision
         still wins. `prefix` is the path to the artist, e.g. 'artist__' when querying PricingPackage."""
         return (
             Q(**{f'{prefix}approval_status__name': 'approved', f'{prefix}is_accepting_bookings': True,
-                 f'{prefix}accepting_locked_by_admin': False})
+                 f'{prefix}accepting_locked_by_admin': False, f'{prefix}user__is_active': True})
             & ArtistProfile.eligible_filter(prefix)
         )
 

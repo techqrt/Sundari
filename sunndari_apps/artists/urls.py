@@ -17,6 +17,7 @@ from sunndari_apps.artists.controllers.insights import ArtistInsightsController
 from sunndari_apps.artists.controllers.brand_request import ArtistBrandRequestController
 from sunndari_apps.artists.controllers.service_area import ServiceAreaController
 from sunndari_apps.artists.controllers.salon_address import SalonAddressController
+from sunndari_apps.artists.controllers.account import ArtistAccountController
 
 urlpatterns = [
     # Profile
@@ -67,6 +68,7 @@ urlpatterns = [
     path('service_areas/update/', ServiceAreaController.update_service_area, name='artist_update_service_area'),
     path('service_areas/remove/', ServiceAreaController.remove_service_area, name='artist_remove_service_area'),
     path('service_areas/get_all/', ServiceAreaController.get_all_service_areas, name='artist_get_all_service_areas'),
+    path('account/delete/', ArtistAccountController.delete_account, name='artist_delete_account'),
     path('salon_addresses/create/', SalonAddressController.create_salon_address, name='artist_create_salon_address'),
     path('salon_addresses/get_all/', SalonAddressController.get_all_salon_addresses, name='artist_get_all_salon_addresses'),
     path('salon_addresses/update/', SalonAddressController.update_salon_address, name='artist_update_salon_address'),

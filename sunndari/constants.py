@@ -181,6 +181,8 @@ class Constants:
     self_booking_not_allowed = 'You cannot book your own services'
     booking_not_cancellable = 'This booking can no longer be cancelled by the customer once the artist has arrived or the service has started'
     account_inactive = 'This account is deactivated'
+    account_delete_not_yours = 'You can only delete your own account'
+    artist_has_open_bookings = 'You have bookings that are not finished yet. Complete or cancel them before deleting your account'
     request_body_not_object = 'The request body must be a JSON object'
     password_too_common = 'This password is too common or too simple'
     payment_in_progress = 'A payment for this booking is already in progress; complete or wait for it before starting another'

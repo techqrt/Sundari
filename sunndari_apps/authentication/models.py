@@ -36,6 +36,9 @@ class User(AbstractBaseUser):
     otp_attempts = models.IntegerField(default=0)
     lockout_until = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    # Set only when the user deleted their own account (the account is switched off, never erased). It tells that apart
+    # from an account an admin switched off, which must never come back by itself. Null for everyone else.
+    self_deactivated_at = models.DateTimeField(null=True, blank=True)
     fcm_token = models.TextField(null=True, blank=True)
     # Pending email/phone change (see users.ContactChangeView): the new contact only replaces the
     # old one after the code sent to it is entered. Kept apart from the login OTP fields above.

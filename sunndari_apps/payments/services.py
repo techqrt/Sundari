@@ -2,6 +2,7 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
+from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.customers.booking_alerts import notify_artist_booking_paid
@@ -28,14 +29,21 @@ class PaymentSettlementService:
     OVERPAID = 'overpaid'
     BOOKING_CLOSED = 'booking_closed'
     SLOT_TAKEN = 'slot_taken'
+    ARTIST_GONE = 'artist_gone'      # the artist deleted their account while this payment was on its way
     UNAPPLIED = 'unapplied'          # already recorded as unapplied (a replay): nothing more to do
 
-    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN)
+    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE)
 
     @staticmethod
     def _decide(payment: Payment, booking: Booking) -> str:
         if booking.status.name not in Booking.ACTIVE_STATUSES:
             return PaymentSettlementService.BOOKING_CLOSED
+        # A request nobody can accept any more (the artist's account is switched off) must not keep the customer's money:
+        # it is refunded now, not left to wait for a booking time that will pass unanswered.
+        if booking.status.name == 'pending' and not ArtistProfile.objects.filter(
+            artist_id=booking.artist_id, user__is_active=True,
+        ).exists():
+            return PaymentSettlementService.ARTIST_GONE
         if Payment.total_settled_for_booking(payment.booking_id) + payment.amount > booking.total_amount:
             return PaymentSettlementService.OVERPAID
         # An unpaid booking does not hold its slot, so someone else may have paid for it first. The
@@ -54,12 +62,15 @@ class PaymentSettlementService:
         return {
             PaymentSettlementService.OVERPAID: Constants.payment_overpaid,
             PaymentSettlementService.SLOT_TAKEN: Constants.payment_slot_taken,
+            PaymentSettlementService.ARTIST_GONE: Constants.payment_artist_cannot_accept,
         }.get(outcome, Constants.payment_booking_closed)
 
     @staticmethod
     def _reason(outcome: str, booking_status: str) -> str:
         if outcome == PaymentSettlementService.OVERPAID:
             return 'Overpayment: captured by the gateway but exceeds the booking total; refund owed'
+        if outcome == PaymentSettlementService.ARTIST_GONE:
+            return 'The artist account was deleted before this payment was captured; refund owed'
         if outcome == PaymentSettlementService.SLOT_TAKEN:
             return 'Time slot was taken by another booking before this payment completed; refund owed'
         return f"Booking was '{booking_status}' when the payment was captured; refund owed"
