@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
+from sunndari_apps.authentication.models import User
 from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.customers.booking_alerts import notify_artist_booking_paid
@@ -29,10 +30,11 @@ class PaymentSettlementService:
     OVERPAID = 'overpaid'
     BOOKING_CLOSED = 'booking_closed'
     SLOT_TAKEN = 'slot_taken'
+    CUSTOMER_GONE = 'customer_gone'  # the customer deleted their account while this payment was on its way
     ARTIST_GONE = 'artist_gone'      # the artist deleted their account while this payment was on its way
     UNAPPLIED = 'unapplied'          # already recorded as unapplied (a replay): nothing more to do
 
-    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE)
+    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE, CUSTOMER_GONE)
 
     @staticmethod
     def _decide(payment: Payment, booking: Booking) -> str:
@@ -44,6 +46,9 @@ class PaymentSettlementService:
             artist_id=booking.artist_id, user__is_active=True,
         ).exists():
             return PaymentSettlementService.ARTIST_GONE
+        # The same for a customer who left: nobody is there to use the booking, so the money goes straight back.
+        if booking.status.name == 'pending' and not User.objects.filter(user_id=booking.customer_id, is_active=True).exists():
+            return PaymentSettlementService.CUSTOMER_GONE
         if Payment.total_settled_for_booking(payment.booking_id) + payment.amount > booking.total_amount:
             return PaymentSettlementService.OVERPAID
         # An unpaid booking does not hold its slot, so someone else may have paid for it first. The
@@ -69,6 +74,8 @@ class PaymentSettlementService:
     def _reason(outcome: str, booking_status: str) -> str:
         if outcome == PaymentSettlementService.OVERPAID:
             return 'Overpayment: captured by the gateway but exceeds the booking total; refund owed'
+        if outcome == PaymentSettlementService.CUSTOMER_GONE:
+            return 'The customer account was deleted before this payment was captured; refund owed'
         if outcome == PaymentSettlementService.ARTIST_GONE:
             return 'The artist account was deleted before this payment was captured; refund owed'
         if outcome == PaymentSettlementService.SLOT_TAKEN:

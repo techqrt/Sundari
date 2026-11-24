@@ -104,8 +104,8 @@
      "totalReviews": 0,
      "commissionRate": "10.00",
      "approvalStatusId": 2,
-     "createdAt": "2026-11-24T06:31:41.572776+00:00",
-     "updatedAt": "2026-11-24T06:31:41.573970+00:00"
+     "createdAt": "2026-11-24T07:05:07.503952+00:00",
+     "updatedAt": "2026-11-24T07:05:07.504619+00:00"
     },
     "packages": [
      {
@@ -120,8 +120,8 @@
       "productDetails": null,
       "photoUrl": null,
       "isActive": true,
-      "createdAt": "2026-11-24T06:31:41.574906+00:00",
-      "updatedAt": "2026-11-24T06:31:41.574960+00:00",
+      "createdAt": "2026-11-24T07:05:07.505848+00:00",
+      "updatedAt": "2026-11-24T07:05:07.505907+00:00",
       "brands": [],
       "category": {
        "categoryId": 1,
@@ -438,8 +438,8 @@
     "cancelledBy": "artist",
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-11-24T06:31:41.583036+00:00",
-    "updatedAt": "2026-11-24T06:31:41.615707+00:00",
+    "createdAt": "2026-11-24T07:05:07.514003+00:00",
+    "updatedAt": "2026-11-24T07:05:07.547347+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
@@ -553,7 +553,7 @@
   "query": null,
   "request": {
    "phone_number": "+919200000001",
-   "otp": 189168
+   "otp": 136030
   },
   "params": null,
   "format": "json",
@@ -568,8 +568,8 @@
     "phone_number": "+919200000001",
     "role": "artist",
     "fcm_token": null,
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6ImNmNTJmYjBkNDc0ZTQ1ZjE5YjA4MmZhZGFmNzU3ZGRmIiwiZXhwIjoxNzk2MTA2NzAxLCJpYXQiOjE3OTU1MDE5MDF9.vBGMcynR90vJwFZUqjIOA66ORANd8efka1NPiXiRruY",
-    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI3ZGM4ZDM4MDA3YWI0YWZhYjRiNDA4ZmZiMmFhNTc0YSIsImV4cCI6MTc5ODA5MzkwMSwiaWF0IjoxNzk1NTAxOTAxfQ.sFuIm7MagwZH-QIq01meoVuX5nsxFiD7JfYZ1GGo5KE"
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjU1ODY4MWZkYzUyZjRhZjU5MzRkMWU3ODRhNzNmNzJhIiwiZXhwIjoxNzk2MTA4NzA3LCJpYXQiOjE3OTU1MDM5MDd9.2J_8_4J-njsMe31RcipJ6q5pcYnG9BtV1TVkStpyPIE",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI2MjhiMTQzY2E4YTU0MWRmYWRkZWRhMjRkYmQwNDU0MiIsImV4cCI6MTc5ODA5NTkwNywiaWF0IjoxNzk1NTAzOTA3fQ.RiNs0m4prmGqQQaPiXT9hkvD5iyVSfNOWI2eS38WczE"
    }
   },
   "type": "application/json",
@@ -610,6 +610,247 @@
    "error": [
     "This account is deactivated"
    ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "address_id": 1,
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "25-11-26",
+   "start_time": "10:00:00"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 1,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/customers/account/delete/",
+  "query": "user_id=1",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error You can only delete your own account",
+   "error": [
+    "You can only delete your own account"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 1,
+    "gateway_order_id": "order_payment_1",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 200000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_1",
+   "razorpay_payment_id": "pay_ok",
+   "razorpay_signature": "sig"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/customers/account/delete/",
+  "query": "user_id=2",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error You have bookings that are not finished yet. Complete or cancel them before deleting your account",
+   "error": [
+    "You have bookings that are not finished yet. Complete or cancel them before deleting your account"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/artists/bookings/update_status/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "status": "cancelled",
+   "cancellation_reason": "Not available"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking status updated successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/customers/account/delete/",
+  "query": "user_id=2",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Account deleted successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/customers/account/delete/",
+  "query": "user_id=2",
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 401,
+  "body": {
+   "detail": "Invalid access token"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000002"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000002",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number is already registered as a Customer. Please use another mobile number",
+   "error": [
+    "This mobile number is already registered as a Customer. Please use another mobile number"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000002",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000002",
+   "otp": 894813
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 2,
+    "name": "Test Customer",
+    "email": null,
+    "phone_number": "+919200000002",
+    "role": "customer",
+    "fcm_token": null,
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoiYWNjZXNzIiwianRpIjoiZGI2OTcyOGRmMjhhNDhlMmFkYjZjYTA5Y2YwMDA2ODIiLCJleHAiOjE3OTYxMDg3MDcsImlhdCI6MTc5NTUwMzkwN30.POh7_jiE9xLdZUCnbeJe74KViwrAmBaehgh_n4Wy7Rc",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6IjFiZTg0MTk2YzU1YjRkNjQ4MGQyMDg0M2JmOGJmZjdmIiwiZXhwIjoxNzk4MDk1OTA3LCJpYXQiOjE3OTU1MDM5MDd9.wuNKmw-hseV3UMMV5JLYKbodjz3scCQyNS5MFpy0C8w"
+   }
   },
   "type": "application/json",
   "cache": ""

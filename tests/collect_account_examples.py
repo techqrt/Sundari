@@ -20,6 +20,7 @@ from tests.test_failure_modes import GatewayFixture
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'tools', 'account_examples.json')
 PHONE = '+919200000001'
+CUSTOMER_PHONE = '+919200000002'
 
 
 class CollectAccountExamples(GatewayFixture, TestCase):
@@ -35,17 +36,37 @@ class CollectAccountExamples(GatewayFixture, TestCase):
     def tearDownClass(cls):
         for method, original in recorder._ORIGINALS.items():
             setattr(APIClient, method, original)
-        super().tearDownClass()
-
-    def test_collect(self):
-        with patch('sunndari_apps.authentication.views.send_otp_sms') as sms:
-            self.record(sms)
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         with open(OUT, 'w', encoding='utf-8') as handle:
             json.dump(recorder.CALLS, handle, indent=1, ensure_ascii=False, default=str)
         print(f'RECORDED {len(recorder.CALLS)} calls -> {OUT}')
         for c in recorder.CALLS:
             print(c['method'], c['path'], c['query'] or '', c['status'])
+        super().tearDownClass()
+
+    def test_collect(self):
+        with patch('sunndari_apps.authentication.views.send_otp_sms') as sms:
+            self.record(sms)
+
+    def test_collect_customer(self):
+        with patch('sunndari_apps.authentication.views.send_otp_sms'):
+            self.record_customer()
+
+    def record_customer(self):
+        anon = APIClient()
+        uid, artist_uid = self.customer.user_id, self.profile.user_id
+        delete = f'/customers/account/delete/?user_id={uid}'
+        self.client.delete(f'/customers/account/delete/?user_id={artist_uid}')              # refused: not the customer's own id
+        self._pay()
+        self.client.delete(delete)                                                          # refused: a paid booking is open
+        self.artist_client.put('/artists/bookings/update_status/', {
+            'booking_id': self.booking_id, 'status': 'cancelled', 'cancellation_reason': 'Not available'}, format='json')
+        self.client.delete(delete)                                                          # deleted
+        self.client.delete(delete)                                                          # the old token no longer works
+        anon.post('/auth/phone-otp/request/', {'phone_number': CUSTOMER_PHONE}, format='json')                    # no role: no code
+        anon.post('/auth/phone-otp/request/', {'phone_number': CUSTOMER_PHONE, 'role': 'artist'}, format='json')  # the other role: refused
+        anon.post('/auth/phone-otp/request/', {'phone_number': CUSTOMER_PHONE, 'role': 'customer'}, format='json')
+        anon.post('/auth/phone-otp/verify/', {'phone_number': CUSTOMER_PHONE, 'otp': User.objects.get(user_id=uid).otp}, format='json')
 
     def record(self, sms):
         anon = APIClient()
