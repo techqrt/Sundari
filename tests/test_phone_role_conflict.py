@@ -1,6 +1,6 @@
-"""Phone sign-up and the roles. On the OTP path one number may now hold an Artist and a Customer account (the other role
-simply gets its own account, in every format the number can be written). The password sign-up still refuses a number that
-already belongs to the other role; that is changed in a later task. Logging in to the account you have is untouched."""
+"""Phone sign-up and the roles. One number may hold an Artist and a Customer account, on both the OTP and the password
+sign-up: the other role simply gets its own account, in every format the number can be written. Within one role the number
+is still taken once. Logging in to the account you have is untouched."""
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -117,12 +117,21 @@ class PhoneRoleConflictTest(TestCase):
     def register(self, phone, role):
         return self.client.post(REGISTER, {'name': 'New', 'phone_number': phone, 'password': 'securepass123', 'role': role})
 
-    def test_password_signup_refuses_the_other_role_in_any_format(self):
+    def test_password_signup_gives_the_other_role_its_own_account(self):
+        artist = make_user(phone_number='+919876543210', role='artist')
+        resp = self.register('9876543210', 'customer')
+        self.assertEqual(resp.status_code, 200, resp.content)
+        customer = User.objects.get(phone_number='9876543210', role='customer')
+        self.assertNotEqual(customer.user_id, artist.user_id)
+        self.assertEqual(User.objects.get(user_id=artist.user_id).role, 'artist')
+        self.assertEqual(User.objects.count(), 2)
+
+    def test_password_signup_in_the_same_role_is_refused_in_any_format(self):
         make_user(phone_number='+919876543210', role='artist')
         for written in ('+919876543210', '9876543210', '919876543210'):
-            resp = self.register(written, 'customer')
+            resp = self.register(written, 'artist')
             self.assertEqual(resp.status_code, 400, written)
-            self.assertEqual(self.message(resp), Constants.phone_registered_as_artist)
+            self.assertEqual(self.message(resp), Constants.mobile_number_not_unique)
         self.assertEqual(User.objects.count(), 1)
 
     def test_password_signup_with_the_same_role_says_the_number_exists(self):

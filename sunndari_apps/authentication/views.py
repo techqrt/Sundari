@@ -65,14 +65,6 @@ def _resolve_phone_account(phone_number: str, role: str = None):
     return (accounts[0] if accounts else None), False
 
 
-def _role_conflict(user: User, role: str):
-    """The message to refuse with when a number that already belongs to an Artist is used to register a Customer (or the
-    other way round), else None. A request without a role is a plain login and never conflicts."""
-    if not role or not user.role or user.role == role:
-        return None
-    return {'artist': Constants.phone_registered_as_artist, 'customer': Constants.phone_registered_as_customer}.get(user.role)
-
-
 def _role_conflict_response(message: str) -> Response:
     return Response(Utils.error_response_data(message, [message]), status=status.HTTP_400_BAD_REQUEST)
 
@@ -365,23 +357,29 @@ class PasswordAuthView:
                 Utils.error_response_data(Constants.email_not_unique, [Constants.email_not_unique]),
                 status=status.HTTP_400_BAD_REQUEST
             )
-        if phone_number:
-            existing = _find_phone_user(phone_number)
-            if existing is not None:
-                message = _role_conflict(existing, data['role']) or Constants.mobile_number_not_unique
-                return _role_conflict_response(message)
+        # One account per number within a role: the same number may still sign up in the other role.
+        if phone_number and _find_phone_user(phone_number, data['role']) is not None:
+            return _role_conflict_response(Constants.mobile_number_not_unique)
 
-        with transaction.atomic():
-            user = User.objects.create(
-                name=data['name'],
-                email=email,
-                phone_number=phone_number,
-                role=data['role'],
-                fcm_token=data.get('fcm_token'),
-            )
-            user.set_password(data['password'])
-            user.save()
-            _create_role_instance(user)
+        try:
+            with transaction.atomic():
+                user = User.objects.create(
+                    name=data['name'],
+                    email=email,
+                    phone_number=phone_number,
+                    role=data['role'],
+                    fcm_token=data.get('fcm_token'),
+                )
+                user.set_password(data['password'])
+                user.save()
+                _create_role_instance(user)
+        except IntegrityError:
+            # A simultaneous request took this number (in this role) or this email first.
+            if phone_number and _find_phone_user(phone_number, data['role']) is not None:
+                return _role_conflict_response(Constants.mobile_number_not_unique)
+            if email and User.objects.filter(email=email).exists():
+                return _role_conflict_response(Constants.email_not_unique)
+            raise
 
         return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
@@ -396,13 +394,10 @@ class PasswordAuthView:
         username = serializer.validated_data['username']
         password = serializer.validated_data['password']
 
-        try:
-            user = (
-                User.objects.get(email=username)
-                if '@' in username
-                else User.objects.get(phone_number=username)
-            )
-        except User.DoesNotExist:
+        user, ambiguous = self._find_user(username, serializer.validated_data.get('role'))
+        if ambiguous:
+            return _role_conflict_response(Constants.phone_role_required)
+        if user is None:
             return Response(
                 Utils.error_response_data(Constants.auth_error, [Constants.auth_error]),
                 status=status.HTTP_401_UNAUTHORIZED
@@ -417,12 +412,19 @@ class PasswordAuthView:
         return _issue_token(user, serializer.validated_data.get('fcm_token'))
 
     @staticmethod
-    def _find_user(username: str):
-        return (
-            User.objects.filter(email=username).first()
-            if '@' in username
-            else User.objects.filter(phone_number=username).first()
-        )
+    def _find_user(username: str, role: str = None):
+        """(account, ambiguous) for an email or phone number. An email belongs to one account; a phone number can belong to an
+        Artist and a Customer account, so a request that names a role gets that role's account, and one that does not is
+        ambiguous when the number has accounts in both roles. A role that does not match the account found means no account."""
+        if '@' in username:
+            user = User.objects.filter(email=username).first()
+            return (user if user is not None and (not role or user.role == role) else None), False
+        accounts = list(User.objects.filter(phone_number=username).order_by('user_id'))
+        if role:
+            accounts = [a for a in accounts if a.role == role]
+        elif len({a.role for a in accounts}) > 1:
+            return None, True
+        return (accounts[0] if accounts else None), False
 
     def forgot_password(self, params: dict) -> Response:
         serializer = ForgotPasswordSerializer(data=params)
@@ -433,7 +435,9 @@ class PasswordAuthView:
             )
 
         username = serializer.validated_data['username']
-        user = self._find_user(username)
+        user, ambiguous = self._find_user(username, serializer.validated_data.get('role'))
+        if ambiguous:
+            return _role_conflict_response(Constants.phone_role_required)
 
         # Same response whether or not the account exists (or is locked) — this endpoint
         # must not reveal which emails/phone numbers are registered.
@@ -489,7 +493,9 @@ class PasswordAuthView:
             )
 
         data = serializer.validated_data
-        user = self._find_user(data['username'])
+        user, ambiguous = self._find_user(data['username'], data.get('role'))
+        if ambiguous:
+            return _role_conflict_response(Constants.phone_role_required)
         if not user or not user.is_active:
             return Response(
                 Utils.error_response_data(Constants.otp_invalid, [Constants.otp_invalid]),

@@ -133,6 +133,9 @@ class LoginWithPasswordSerializer(serializers.Serializer):
     username = serializers.CharField(help_text='Email or phone number')
     password = serializers.CharField(write_only=True)
     fcm_token = serializers.CharField(required=False, allow_blank=True)
+    # Which account this is for when one phone number holds both an Artist and a Customer account. Optional: an email, or a
+    # number with a single account, needs none.
+    role = serializers.ChoiceField(choices=PUBLIC_ROLE_CHOICES, required=False)
 
 
 class SetPasswordSerializer(serializers.Serializer):
@@ -150,10 +153,16 @@ class SetPasswordSerializer(serializers.Serializer):
 
 class ForgotPasswordSerializer(serializers.Serializer):
     username = serializers.CharField(help_text='Email or phone number')
+    # Which account this is for when one phone number holds both an Artist and a Customer account. Optional: an email, or a
+    # number with a single account, needs none.
+    role = serializers.ChoiceField(choices=PUBLIC_ROLE_CHOICES, required=False)
 
 
 class ResetPasswordSerializer(serializers.Serializer):
     username = serializers.CharField(help_text='Email or phone number')
+    # Which account this is for when one phone number holds both an Artist and a Customer account. Optional: an email, or a
+    # number with a single account, needs none.
+    role = serializers.ChoiceField(choices=PUBLIC_ROLE_CHOICES, required=False)
     otp = serializers.CharField(max_length=6)
     new_password = serializers.CharField(min_length=8, write_only=True)
 
