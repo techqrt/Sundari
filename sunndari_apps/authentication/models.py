@@ -24,7 +24,8 @@ class User(AbstractBaseUser):
     ]
 
     user_id = models.AutoField(primary_key=True)
-    phone_number = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    # Not unique on its own: one number may hold one Artist account and one Customer account (see Meta.constraints).
+    phone_number = models.CharField(max_length=20, null=True, blank=True)
     name = models.CharField(max_length=100, default='')
     email = models.EmailField(unique=True, null=True, blank=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, null=True, blank=True)
@@ -57,6 +58,10 @@ class User(AbstractBaseUser):
 
     class Meta:
         db_table = 'users'
+        constraints = [
+            # One account per number within a role. Rows without a number (email/Google sign-ups) are not compared.
+            models.UniqueConstraint(fields=['phone_number', 'role'], name='users_phone_number_role_uniq'),
+        ]
 
     def has_password(self) -> bool:
         # OTP/Google accounts are created with User.objects.create(), which stores password=''.

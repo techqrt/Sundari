@@ -78,6 +78,8 @@ class PhoneRoleConflictTest(TestCase):
         self.assertIsNone(user.otp)
 
     def test_a_race_that_lost_is_judged_against_the_winner(self):
+        # Since the (number, role) constraint, an insert for the OTHER role no longer collides, so it just creates the
+        # second account and leaves the winner alone. (The view-level refusal itself is rewritten in a later task.)
         winner = make_user(phone_number='+919876543210', role='artist')
         real = auth_views._find_phone_user
         calls = []
@@ -88,9 +90,9 @@ class PhoneRoleConflictTest(TestCase):
 
         with patch.object(auth_views, '_find_phone_user', side_effect=first_miss_then_real):
             resp = self.otp('+919876543210', 'customer')
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(self.message(resp), Constants.phone_registered_as_artist)
-        self.assertEqual(User.objects.get(phone_number='+919876543210').user_id, winner.user_id)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(User.objects.get(phone_number='+919876543210', role='artist').user_id, winner.user_id)
+        self.assertEqual(User.objects.filter(phone_number='+919876543210', role='customer').count(), 1)
 
     def test_a_race_between_the_same_role_just_logs_in(self):
         make_user(phone_number='+919876543210', role='customer')
