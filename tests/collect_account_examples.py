@@ -1,4 +1,4 @@
-"""Records the real request and response of the artist delete / return calls, the phone-number rule and the payment refund
+"""Records the real request and response of the artist and customer delete / return calls and the payment refund
 into docs/tools/account_examples.json, which build_account_guide.py turns into the frontend guide for this round.
 
 Not a test (the file name does not start with test): run it with
@@ -64,17 +64,13 @@ class CollectAccountExamples(GatewayFixture, TestCase):
         self.client.delete(delete)                                                          # deleted
         self.client.delete(delete)                                                          # the old token no longer works
         anon.post('/auth/phone-otp/request/', {'phone_number': CUSTOMER_PHONE}, format='json')                    # no role: no code
-        anon.post('/auth/phone-otp/request/', {'phone_number': CUSTOMER_PHONE, 'role': 'artist'}, format='json')  # the other role: refused
         anon.post('/auth/phone-otp/request/', {'phone_number': CUSTOMER_PHONE, 'role': 'customer'}, format='json')
-        anon.post('/auth/phone-otp/verify/', {'phone_number': CUSTOMER_PHONE, 'otp': User.objects.get(user_id=uid).otp}, format='json')
+        anon.post('/auth/phone-otp/verify/', {'phone_number': CUSTOMER_PHONE, 'otp': User.objects.get(user_id=uid).otp, 'role': 'customer'}, format='json')
 
     def record(self, sms):
         anon = APIClient()
         uid, artist_id = self.profile.user_id, self.profile.artist_id
         delete = f'/artists/account/delete/?user_id={uid}'
-        # 1. The phone number belongs to the artist: another role is refused, in every way of signing up.
-        anon.post('/auth/phone-otp/request/', {'phone_number': PHONE, 'role': 'customer'}, format='json')
-        anon.post('/auth/register/', {'name': 'Neha', 'phone_number': PHONE, 'password': 'Str0ng!Pass#9', 'role': 'customer'}, format='json')
         # 2. The customer sees the artist; the artist asks to delete: not someone else's, not with a paid booking open.
         self.client.get('/customers/artists/get/', {'artist_id': artist_id})
         self.artist_client.delete(f'/artists/account/delete/?user_id={self.customer.user_id}')
@@ -99,16 +95,15 @@ class CollectAccountExamples(GatewayFixture, TestCase):
         self.client.get('/customers/artists/search/')
         self.client.post('/customers/bookings/create/', {**body, 'start_time': '14:00:00'}, format='json')
         self.client.get('/customers/bookings/get/', {'booking_id': self.booking_id})
-        # 5. Coming back: a login without the artist role gets nothing; the artist role gets a code; the code brings the account back.
+        # 5. Coming back: a request without a role gets no code; the artist role gets one; the code brings the account back.
         anon.post('/auth/phone-otp/request/', {'phone_number': PHONE}, format='json')
-        anon.post('/auth/phone-otp/request/', {'phone_number': PHONE, 'role': 'customer'}, format='json')
         anon.post('/auth/phone-otp/request/', {'phone_number': PHONE, 'role': 'artist'}, format='json')
         wrong = 111111 if User.objects.get(user_id=uid).otp != 111111 else 222222
-        anon.post('/auth/phone-otp/verify/', {'phone_number': PHONE, 'otp': wrong}, format='json')
-        anon.post('/auth/phone-otp/verify/', {'phone_number': PHONE, 'otp': User.objects.get(user_id=uid).otp}, format='json')
+        anon.post('/auth/phone-otp/verify/', {'phone_number': PHONE, 'otp': wrong, 'role': 'artist'}, format='json')
+        anon.post('/auth/phone-otp/verify/', {'phone_number': PHONE, 'otp': User.objects.get(user_id=uid).otp, 'role': 'artist'}, format='json')
         # 6. An account an admin switched off never returns this way.
         _, banned, _ = make_artist(phone_number='+919200000077')
         User.objects.filter(user_id=banned.user_id).update(is_active=False)
         anon.post('/auth/phone-otp/request/', {'phone_number': '+919200000077', 'role': 'artist'}, format='json')
         User.objects.filter(user_id=banned.user_id).update(otp=654321, otp_expiry=__import__('django').utils.timezone.now() + __import__('datetime').timedelta(minutes=5))
-        anon.post('/auth/phone-otp/verify/', {'phone_number': '+919200000077', 'otp': 654321}, format='json')
+        anon.post('/auth/phone-otp/verify/', {'phone_number': '+919200000077', 'otp': 654321, 'role': 'artist'}, format='json')

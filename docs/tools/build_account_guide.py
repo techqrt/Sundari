@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guide for ONE round of changes: an artist deleting their own account and coming back, one phone number for one role, and
+"""Guide for ONE round of changes: an artist or customer deleting their own account and coming back, and
 no money kept for an artist who has left. Same look as the other guides, old behaviour next to new.
 
     venv/bin/python manage.py test tests.collect_account_examples      # records the real calls (once)
@@ -77,18 +77,14 @@ def customer_delete_card():
 
 
 def otp_request_card():
-    cross = nth('POST', '/auth/phone-otp/request/', 400)
-    cross_customer = nth('POST', '/auth/phone-otp/request/', 400, 0, where=body_has(phone_number='+919200000002', role='artist'))
     plain = nth('POST', '/auth/phone-otp/request/', 200, 0)
     artist = nth('POST', '/auth/phone-otp/request/', 200, 1, where=body_has(role='artist'))
     customer = nth('POST', '/auth/phone-otp/request/', 200, 0, where=body_has(phone_number='+919200000002', role='customer'))
     return G.card(
         'POST', '/auth/phone-otp/request/',
-        'Same request. Two new behaviours: a number belongs to one role only, and a deleted artist or customer can ask for a code to come back.',
+        'Same request. One new behaviour: a deleted artist or customer can ask for a code to come back.',
         'Artist + Customer', 'changed',
         G.before_now([
-            ('A number already registered as an Artist, asked for as a Customer (or the other way round)', 'Role ignored: the code was sent and the person was signed in to the existing account', '<b>400</b> <em>This mobile number is already registered as an Artist. Please use another mobile number</em> (or <em>…as a Customer…</em>). No code is sent'),
-            ('The same number written differently (<code>9876543210</code>, <code>+91 98765 43210</code>, <code>919876543210</code>, <code>0…</code>)', 'Treated as different spellings', 'The same number: the rule applies whichever way it is typed'),
             ('Deleted artist or customer asks with their own role (<code>artist</code> / <code>customer</code>)', '200 but <b>no code was sent</b>, so they could never get back in', '200 and a code is sent. Verifying it brings the same account back'),
             ('Deleted account asks without a role (a plain login)', '200, no code', 'The same: 200, no code. Send the app&#39;s own role from its sign-up / sign-in'),
             ('An account an admin switched off', '200, no code', 'The same: 200, no code, and it can never come back through this flow'),
@@ -97,11 +93,9 @@ def otp_request_card():
         + G.fields([('phone_number', 'string', 'required', 'Indian mobile number.'), ('role', 'string', 'optional', '<code>artist</code> or <code>customer</code>. Send the app&#39;s own role every time.')])
         + G.req_sample(artist, title='Request · a deleted artist') + G.resp_sample(artist, title='Response · 200', open_=True)
         + G.req_sample(customer, title='Request · a deleted customer') + G.resp_sample(customer, title='Response · 200 (the same shape)')
-        + G.resp_sample(cross, title='Response · 400, the number belongs to an Artist and was asked for as a Customer')
-        + G.resp_sample(cross_customer, title='Response · 400, the number belongs to a Customer and was asked for as an Artist')
         + G.resp_sample(plain, title='Response · 200, but no code is sent for a deleted artist who sent no role',
                         note='The reply is the same on purpose, so nobody can tell from the answer whether a number is registered.')
-        + G.callout('Both apps must show the <code>message</code> of the 400, and the sign-up screen should offer the other app&#39;s name. Each app must send its own role here (<code>artist</code> / <code>customer</code>), otherwise a deleted account gets no code.'))
+        + G.callout('Each app must send its own role here (<code>artist</code> / <code>customer</code>), otherwise a deleted account gets no code. A number can hold an Artist and a Customer account at once; the role says which one (see the shared-number guide).'))
 
 
 def otp_verify_card():
@@ -128,19 +122,6 @@ def otp_verify_card():
                         note='Shown as for any sign-in: <code>access_token</code> and <code>refresh_token</code> are masked here.')
         + G.resp_sample(wrong, title='Response · 400, wrong code') + G.resp_sample(banned, title='Response · 403, account switched off by an admin')
         + G.callout('Treat this like any sign-in: save the tokens and open the app. After a return, check <code>GET /artists/profile/get/</code> and show the &ldquo;bookings are off&rdquo; switch, since the artist has to turn it on.'))
-
-
-def register_card():
-    cross = nth('POST', '/auth/register/', 400)
-    return G.card(
-        'POST', '/auth/register/',
-        'Same request. The password sign-up now follows the same one-number-one-role rule as the OTP sign-up.',
-        'Artist + Customer', 'changed',
-        G.before_now([
-            ('A number already registered as the other role', 'The generic <em>mobile number already exists</em>, and only when typed exactly the same way', '<b>400</b> <em>This mobile number is already registered as an Artist/Customer…</em>, however the number is written'),
-            ('A number registered in the same role', '400 <em>mobile number already exists</em>', 'The same'),
-            ('A deleted artist&#39;s or customer&#39;s number', '400 <em>mobile number already exists</em>', 'The same. Coming back needs the phone-code flow (the code proves the number); this endpoint cannot do it')])
-        + G.req_sample(cross, title='Request') + G.resp_sample(cross, title='Response · 400', open_=True))
 
 
 def customer_reads_card():
@@ -179,7 +160,7 @@ def verify_payment_card():
 
 
 def build():
-    delete, cdelete, otp_request, otp_verify, register = delete_card(), customer_delete_card(), otp_request_card(), otp_verify_card(), register_card()
+    delete, cdelete, otp_request, otp_verify = delete_card(), customer_delete_card(), otp_request_card(), otp_verify_card()
     reads, pay = customer_reads_card(), verify_payment_card()
     body = f"""
 <div class="shell">
@@ -191,17 +172,17 @@ def build():
     <div class="masthead">
       <span class="eyebrow">Frontend integration guide · account delete and return</span>
       <h1>Delete account and come back</h1>
-      <p class="sub">An artist or a customer can delete their account and later return with the same phone number, as the same person. One phone number now belongs to one role only. This guide lists only the endpoints this round changes, with the old behaviour next to the new one.</p>
+      <p class="sub">An artist or a customer can delete their account and later return with the same phone number, as the same person. This guide lists only the endpoints this round changes, with the old behaviour next to the new one.</p>
       <div class="meta-row">
         <div class="meta-chip"><span class="k">Base URL</span><span class="v">&#123;BASE_URL&#125;</span></div>
         <div class="meta-chip"><span class="k">Auth</span><span class="v">Bearer JWT</span></div>
-        <div class="meta-chip"><span class="k">This round</span><span class="v">2 new · 5 changed</span></div>
-        <div class="meta-chip"><span class="k">Breaking</span><span class="v">Only a wrong role on a registered number (now 400)</span></div>
+        <div class="meta-chip"><span class="k">This round</span><span class="v">2 new · 4 changed</span></div>
+        <div class="meta-chip"><span class="k">Breaking</span><span class="v">None</span></div>
       </div>
     </div>
     <section id="overview">
       <h2>What changed</h2>
-      <p class="section-dek">Before, an artist could not leave: there was no delete, a number could be used for either role, and a deactivated account could never get back in. Now the artist can delete from the app, customers stop seeing them, and the same account returns after a phone-code check.</p>
+      <p class="section-dek">Before, an artist could not leave: there was no delete, and a deactivated account could never get back in. Now the artist can delete from the app, customers stop seeing them, and the same account returns after a phone-code check.</p>
       <div class="tw"><table class="flow-table"><tr><th></th><th>Before</th><th>Now</th></tr>
         <tr><td>Artist deletes the account</td><td>Not available</td><td>Artist app calls <code>DELETE /artists/account/delete/</code>. The account is switched off, not erased</td></tr>
         <tr><td>Customer deletes the account</td><td>Not available</td><td>Customer app calls <code>DELETE /customers/account/delete/</code>. Same: switched off, nothing erased, coins kept</td></tr>
@@ -209,7 +190,7 @@ def build():
         <tr><td>Customers see a deleted artist</td><td>—</td><td>Never: search, profile, availability, share link and booking creation all treat them as not found</td></tr>
         <tr><td>A payment on its way when the artist or the customer deletes</td><td>—</td><td>Refunded, not kept</td></tr>
         <tr><td>Coming back</td><td>Impossible</td><td>Phone code with the app&#39;s own role, then the same account is back (same ids, profile or history, bookings, approval, coins)</td></tr>
-        <tr><td>One number, two roles</td><td>The role was ignored on login</td><td>400 naming the role the number already has, on both the phone-code and the password sign-up</td></tr></table></div>
+        </table></div>
       <div class="callout new"><b class="h">What is kept</b><p>Delete never removes data. The same <code>user_id</code> and artist id, the profile, documents, portfolio, packages, reviews, bookings, payments and the approval status all stay. Bookings are switched OFF on delete and stay OFF after the return, so the artist chooses when to be bookable again. An artist an admin switched off cannot use this to come back.</p></div>
     </section>
     <section id="flow">
@@ -231,21 +212,19 @@ def build():
         <li><b>Artist app, sign-in and sign-up.</b> Always send <code>role: "artist"</code> to the phone-code request. Without it a deleted artist gets no code.</li>
         <li><b>Artist app, after a return.</b> Treat it as a normal sign-in (profile, onboarding state and approval come from the existing profile calls) and prompt the artist to switch bookings on.</li>
         <li><b>Customer app, settings.</b> Add <em>Delete account</em> with a clear confirmation. Call <code>DELETE /customers/account/delete/</code> with the customer&#39;s own <code>user_id</code>. On 200 sign out locally; on 400 show the <code>message</code>.</li>
-        <li><b>Customer app, sign-up and sign-in.</b> Always send <code>role: "customer"</code>; a deleted customer gets no code without it. On the 400 for a number that belongs to an Artist, show the message and suggest another number or the Artist app.</li>
+        <li><b>Customer app, sign-up and sign-in.</b> Always send <code>role: "customer"</code>; a deleted customer gets no code without it.</li>
         <li><b>Customer app, artist screens.</b> Handle a 400 <em>Artist not found</em> on an artist that was just listed: show the message and go back.</li>
         <li><b>Customer app, payment.</b> On the 400 <em>This artist can no longer accept this booking…</em> tell the customer the amount is being refunded and offer to cancel the booking.</li>
         <li><b>Both apps.</b> Show the <code>message</code> of every 400 as for every other call.</li>
       </ol>
     </section>
-    <section id="api" class="apisec"><h2>The API <span class="count">7</span></h2>{delete}{cdelete}{otp_request}{otp_verify}{register}{reads}{pay}</section>
+    <section id="api" class="apisec"><h2>The API <span class="count">6</span></h2>{delete}{cdelete}{otp_request}{otp_verify}{reads}{pay}</section>
     <section id="values">
       <h2>Values and messages</h2>
       <div class="tw"><table class="kv">
-        <tr><td>Roles on a number</td><td>One number, one role: <code>artist</code> or <code>customer</code>. Written any way (<code>9876543210</code>, <code>+91 98765 43210</code>, <code>919876543210</code>) it is the same number</td></tr>
+        <tr><td>Roles on a number</td><td>A number can hold one Artist and one Customer account. Send the app&#39;s own <code>role</code> (<code>artist</code> / <code>customer</code>) with the phone code, so the right account is found (see the shared-number guide)</td></tr>
         <tr><td>Delete</td><td><code>DELETE /artists/account/delete/?user_id=&lt;own id&gt;</code> (artist) · <code>DELETE /customers/account/delete/?user_id=&lt;own id&gt;</code> (customer); error messages reach the app as <code>Value Error &lt;message&gt;</code>, like the other 400s</td></tr>
         <tr><td>Refused (400)</td><td>
-          <em>This mobile number is already registered as an Artist. Please use another mobile number</em><br>
-          <em>This mobile number is already registered as a Customer. Please use another mobile number</em><br>
           <em>You can only delete your own account</em><br>
           <em>You have bookings that are not finished yet. Complete or cancel them before deleting your account</em><br>
           <em>Artist not found</em> (a customer calling the artist delete, or a customer reaching a deleted artist)<br>

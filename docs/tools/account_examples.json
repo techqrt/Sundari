@@ -8,7 +8,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "25-11-26",
+   "booking_date": "02-12-26",
    "start_time": "10:00:00"
   },
   "params": null,
@@ -25,50 +25,6 @@
     "advanceAmount": null,
     "balanceAmount": null
    }
-  },
-  "type": "application/json",
-  "cache": ""
- },
- {
-  "method": "POST",
-  "path": "/auth/phone-otp/request/",
-  "query": null,
-  "request": {
-   "phone_number": "+919200000001",
-   "role": "customer"
-  },
-  "params": null,
-  "format": "json",
-  "status": 400,
-  "body": {
-   "status": false,
-   "message": "This mobile number is already registered as an Artist. Please use another mobile number",
-   "error": [
-    "This mobile number is already registered as an Artist. Please use another mobile number"
-   ]
-  },
-  "type": "application/json",
-  "cache": ""
- },
- {
-  "method": "POST",
-  "path": "/auth/register/",
-  "query": null,
-  "request": {
-   "name": "Neha",
-   "phone_number": "+919200000001",
-   "password": "Str0ng!Pass#9",
-   "role": "customer"
-  },
-  "params": null,
-  "format": "json",
-  "status": 400,
-  "body": {
-   "status": false,
-   "message": "This mobile number is already registered as an Artist. Please use another mobile number",
-   "error": [
-    "This mobile number is already registered as an Artist. Please use another mobile number"
-   ]
   },
   "type": "application/json",
   "cache": ""
@@ -104,8 +60,8 @@
      "totalReviews": 0,
      "commissionRate": "10.00",
      "approvalStatusId": 2,
-     "createdAt": "2026-11-24T07:05:07.503952+00:00",
-     "updatedAt": "2026-11-24T07:05:07.504619+00:00"
+     "createdAt": "2026-11-28T10:37:18.617090+00:00",
+     "updatedAt": "2026-11-28T10:37:18.617832+00:00"
     },
     "packages": [
      {
@@ -120,8 +76,8 @@
       "productDetails": null,
       "photoUrl": null,
       "isActive": true,
-      "createdAt": "2026-11-24T07:05:07.505848+00:00",
-      "updatedAt": "2026-11-24T07:05:07.505907+00:00",
+      "createdAt": "2026-11-28T10:37:18.618901+00:00",
+      "updatedAt": "2026-11-28T10:37:18.619024+00:00",
       "brands": [],
       "category": {
        "categoryId": 1,
@@ -246,7 +202,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "25-11-26",
+   "booking_date": "02-12-26",
    "start_time": "12:00:00",
    "address_id": 1
   },
@@ -391,7 +347,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "25-11-26",
+   "booking_date": "02-12-26",
    "start_time": "14:00:00",
    "address_id": 1
   },
@@ -429,7 +385,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": 1,
-    "bookingDate": "2026-11-25",
+    "bookingDate": "2026-12-02",
     "startTime": "10:00:00",
     "endTime": "11:00:00",
     "statusId": 5,
@@ -438,8 +394,8 @@
     "cancelledBy": "artist",
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-11-24T07:05:07.514003+00:00",
-    "updatedAt": "2026-11-24T07:05:07.547347+00:00",
+    "createdAt": "2026-11-28T10:37:18.628830+00:00",
+    "updatedAt": "2026-11-28T10:37:18.663938+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
@@ -493,27 +449,6 @@
   "query": null,
   "request": {
    "phone_number": "+919200000001",
-   "role": "customer"
-  },
-  "params": null,
-  "format": "json",
-  "status": 400,
-  "body": {
-   "status": false,
-   "message": "This mobile number is already registered as an Artist. Please use another mobile number",
-   "error": [
-    "This mobile number is already registered as an Artist. Please use another mobile number"
-   ]
-  },
-  "type": "application/json",
-  "cache": ""
- },
- {
-  "method": "POST",
-  "path": "/auth/phone-otp/request/",
-  "query": null,
-  "request": {
-   "phone_number": "+919200000001",
    "role": "artist"
   },
   "params": null,
@@ -532,7 +467,8 @@
   "query": null,
   "request": {
    "phone_number": "+919200000001",
-   "otp": 111111
+   "otp": 111111,
+   "role": "artist"
   },
   "params": null,
   "format": "json",
@@ -553,7 +489,8 @@
   "query": null,
   "request": {
    "phone_number": "+919200000001",
-   "otp": 136030
+   "otp": 827556,
+   "role": "artist"
   },
   "params": null,
   "format": "json",
@@ -568,8 +505,8 @@
     "phone_number": "+919200000001",
     "role": "artist",
     "fcm_token": null,
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjU1ODY4MWZkYzUyZjRhZjU5MzRkMWU3ODRhNzNmNzJhIiwiZXhwIjoxNzk2MTA4NzA3LCJpYXQiOjE3OTU1MDM5MDd9.2J_8_4J-njsMe31RcipJ6q5pcYnG9BtV1TVkStpyPIE",
-    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI2MjhiMTQzY2E4YTU0MWRmYWRkZWRhMjRkYmQwNDU0MiIsImV4cCI6MTc5ODA5NTkwNywiaWF0IjoxNzk1NTAzOTA3fQ.RiNs0m4prmGqQQaPiXT9hkvD5iyVSfNOWI2eS38WczE"
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjM2NDJiMDk4NmRiZTQwNjg4ZjdhM2MxMzYzODk3ZTEzIiwiZXhwIjoxNzk2NDY3MDM4LCJpYXQiOjE3OTU4NjIyMzh9.JyOkkx8TVKW7PF3B7pO6Gq_x9bY7ZTjEfiqU6iTS2j4",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJkOGUzZWVmMmVhZGY0NDU0YjY3YTY1Y2JlMjg4MzZkNyIsImV4cCI6MTc5ODQ1NDIzOCwiaWF0IjoxNzk1ODYyMjM4fQ.ONnBb3ZcHpoThpYlnK4ae7JSfYQdDmoPYESaVj4-Vyc"
    }
   },
   "type": "application/json",
@@ -599,7 +536,8 @@
   "query": null,
   "request": {
    "phone_number": "+919200000077",
-   "otp": 654321
+   "otp": 654321,
+   "role": "artist"
   },
   "params": null,
   "format": "json",
@@ -623,7 +561,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "25-11-26",
+   "booking_date": "02-12-26",
    "start_time": "10:00:00"
   },
   "params": null,
@@ -794,27 +732,6 @@
   "query": null,
   "request": {
    "phone_number": "+919200000002",
-   "role": "artist"
-  },
-  "params": null,
-  "format": "json",
-  "status": 400,
-  "body": {
-   "status": false,
-   "message": "This mobile number is already registered as a Customer. Please use another mobile number",
-   "error": [
-    "This mobile number is already registered as a Customer. Please use another mobile number"
-   ]
-  },
-  "type": "application/json",
-  "cache": ""
- },
- {
-  "method": "POST",
-  "path": "/auth/phone-otp/request/",
-  "query": null,
-  "request": {
-   "phone_number": "+919200000002",
    "role": "customer"
   },
   "params": null,
@@ -833,7 +750,8 @@
   "query": null,
   "request": {
    "phone_number": "+919200000002",
-   "otp": 894813
+   "otp": 478742,
+   "role": "customer"
   },
   "params": null,
   "format": "json",
@@ -848,8 +766,8 @@
     "phone_number": "+919200000002",
     "role": "customer",
     "fcm_token": null,
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoiYWNjZXNzIiwianRpIjoiZGI2OTcyOGRmMjhhNDhlMmFkYjZjYTA5Y2YwMDA2ODIiLCJleHAiOjE3OTYxMDg3MDcsImlhdCI6MTc5NTUwMzkwN30.POh7_jiE9xLdZUCnbeJe74KViwrAmBaehgh_n4Wy7Rc",
-    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6IjFiZTg0MTk2YzU1YjRkNjQ4MGQyMDg0M2JmOGJmZjdmIiwiZXhwIjoxNzk4MDk1OTA3LCJpYXQiOjE3OTU1MDM5MDd9.wuNKmw-hseV3UMMV5JLYKbodjz3scCQyNS5MFpy0C8w"
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoiYWNjZXNzIiwianRpIjoiYzA0MzEzNWNjN2RhNGI2OWE1ZGM1NjA1MzdkM2FhNTgiLCJleHAiOjE3OTY0NjcwMzgsImlhdCI6MTc5NTg2MjIzOH0.EwWcquFSrDe3JDeDIQKDpHHrR24gew-I2WI2ehy9DJY",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6IjA1NDQ4NTExZjkxMzQ4NmFiMzQ1YjZhMmMxMDNjOWRjIiwiZXhwIjoxNzk4NDU0MjM4LCJpYXQiOjE3OTU4NjIyMzh9.E1UObGw39g93Fa7ETx9zQrl3pa_fvqiHhbVsWY-3ZVY"
    }
   },
   "type": "application/json",

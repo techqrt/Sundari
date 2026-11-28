@@ -1,0 +1,442 @@
+[
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010",
+   "otp": "111111",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Invalid or expired OTP",
+   "error": [
+    "Invalid or expired OTP"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010",
+   "otp": "915994",
+   "role": "artist",
+   "fcm_token": "artist-app-device-token"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 1,
+    "name": "",
+    "email": null,
+    "phone_number": "+919200000010",
+    "role": "artist",
+    "fcm_token": "artist-app-device-token",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjgyNmMyMzM3MGU3NDQxMGRiNTk5M2E1ZmYwZmU3NmVkIiwiZXhwIjoxNzk2NDY2OTQ2LCJpYXQiOjE3OTU4NjIxNDZ9.23EnKBH4dMdICg0sSEaIm4sJ0CKyAcijpLXaTdjS3YU",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiIyNzE5MjFhNDA4OTc0Yjc1OWM2OGYwOTNkNTk3NzJjOSIsImV4cCI6MTc5ODQ1NDE0NiwiaWF0IjoxNzk1ODYyMTQ2fQ.E3dqr8vrokKBz6DTwBh-uCZUIvfw8LQqqosbMPhg7hg"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010",
+   "otp": "414520",
+   "role": "customer",
+   "fcm_token": "customer-app-device-token"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 2,
+    "name": "",
+    "email": null,
+    "phone_number": "+919200000010",
+    "role": "customer",
+    "fcm_token": "customer-app-device-token",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoiYWNjZXNzIiwianRpIjoiNjJmNTcwM2E5NDEzNDlhOWIyZjIzY2VlZTIwYTdlM2EiLCJleHAiOjE3OTY0NjY5NDYsImlhdCI6MTc5NTg2MjE0Nn0.1tKRMV3ckhbOYDcYESrF4ZDuzrXhnZxlnDQSL2hPKeg",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6IjRkNTI0MzE2NjhlYzQ5MDBiMWFlZTlmYWI3YzdhYTk1IiwiZXhwIjoxNzk4NDU0MTQ2LCJpYXQiOjE3OTU4NjIxNDZ9.Am46A3Y0KOFZsT3_GmBrIP1_IK04uTR3e2BFFMMqE4g"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number has both an Artist and a Customer account. Please say which one (role)",
+   "error": [
+    "This mobile number has both an Artist and a Customer account. Please say which one (role)"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/phone-otp/verify/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000010",
+   "otp": "123456"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number has both an Artist and a Customer account. Please say which one (role)",
+   "error": [
+    "This mobile number has both an Artist and a Customer account. Please say which one (role)"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/users/contact/change/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000021"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error The mobile number already exists, please provide another mobile number",
+   "error": [
+    "The mobile number already exists, please provide another mobile number"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/users/contact/change/request/",
+  "query": null,
+  "request": {
+   "phone_number": "+919200000020"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "OTP sent successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/register/",
+  "query": null,
+  "request": {
+   "name": "Artist Name",
+   "phone_number": "+919200000011",
+   "password": "MyArtist#Pass42",
+   "role": "artist",
+   "fcm_token": "artist-app-device-token"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 5,
+    "name": "Artist Name",
+    "email": null,
+    "phone_number": "+919200000011",
+    "role": "artist",
+    "fcm_token": "artist-app-device-token",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjM3YjgwNTA5MjcxMDRhNDE4ZDdhNTM4NTBlZmQ5ODRhIiwiZXhwIjoxNzk2NDY2OTQ2LCJpYXQiOjE3OTU4NjIxNDZ9.pr6KbsKQEvE_gg7Gie1oFbrVaHqKSx1dHxC2LC3nRpY",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiJkMTQ3MTBiOGY0YWQ0ZmUxOTQ4ZTNjYzNiODQ2NGZmZCIsImV4cCI6MTc5ODQ1NDE0NiwiaWF0IjoxNzk1ODYyMTQ2fQ.xxV98G0tZatZZ2udlWlKKKxZl-swyW3_1bq3o8xns5I"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/register/",
+  "query": null,
+  "request": {
+   "name": "Customer Name",
+   "phone_number": "+919200000011",
+   "password": "MyCustomer#Pass42",
+   "role": "customer",
+   "fcm_token": "customer-app-device-token"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 6,
+    "name": "Customer Name",
+    "email": null,
+    "phone_number": "+919200000011",
+    "role": "customer",
+    "fcm_token": "customer-app-device-token",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoiYWNjZXNzIiwianRpIjoiODg4OTViMTAwNzA4NDFiN2FmMTAxNjc0MmU1MzNmODYiLCJleHAiOjE3OTY0NjY5NDYsImlhdCI6MTc5NTg2MjE0Nn0.FpoHPygfkWM27pbYtRUWigBSZ5W2-7U7wn2RALPOFVg",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6ImQ1NGNiYzRjMWVhODRjMjNiZjI3ZGNkNWMyODgwY2U3IiwiZXhwIjoxNzk4NDU0MTQ2LCJpYXQiOjE3OTU4NjIxNDZ9.EBzNqaHe20HQJkmuPHMQD72RLbSGmyxIDZqOirvZeWU"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/register/",
+  "query": null,
+  "request": {
+   "name": "Artist Name",
+   "phone_number": "+919200000011",
+   "password": "MyArtist#Pass42",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "The mobile number already exists, please provide another mobile number",
+   "error": [
+    "The mobile number already exists, please provide another mobile number"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/login/",
+  "query": null,
+  "request": {
+   "username": "+919200000011",
+   "password": "MyArtist#Pass42",
+   "role": "artist"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 5,
+    "name": "Artist Name",
+    "email": null,
+    "phone_number": "+919200000011",
+    "role": "artist",
+    "fcm_token": "artist-app-device-token",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6ImFjY2VzcyIsImp0aSI6IjY2MDQ3MzE3YjYxNTQ0MzlhY2I3NmMxMTYzNmNjMzczIiwiZXhwIjoxNzk2NDY2OTQ3LCJpYXQiOjE3OTU4NjIxNDd9.UiUfthoEgxQo9HLEH4qz_4iOacp4hGdMdm7WrTP8_k0",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJyb2xlIjoiYXJ0aXN0IiwidHlwZSI6InJlZnJlc2giLCJqdGkiOiI2MTQ2YjQwODVjMWU0NGMzYjAwNDYyZWVkOTY0MDA1MyIsImV4cCI6MTc5ODQ1NDE0NywiaWF0IjoxNzk1ODYyMTQ3fQ.HjTItBD0C7g9Virh4IbKBjItbRk5_G7XoeqAqDB1bCk"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/login/",
+  "query": null,
+  "request": {
+   "username": "+919200000011",
+   "password": "MyCustomer#Pass42",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Authentication successful",
+   "data": {
+    "user_id": 6,
+    "name": "Customer Name",
+    "email": null,
+    "phone_number": "+919200000011",
+    "role": "customer",
+    "fcm_token": "customer-app-device-token",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoiYWNjZXNzIiwianRpIjoiNzc0MjhlOTY1NDcyNGM2MjkxYjU2YjE2M2Y1NDI0MWEiLCJleHAiOjE3OTY0NjY5NDcsImlhdCI6MTc5NTg2MjE0N30.VehrzoliYdqAjRh1wVXQAp4db8EWhvXoe9QTtHzL3iQ",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJyb2xlIjoiY3VzdG9tZXIiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6ImQxNWQ4MmI5MTRlYjQ3Zjc5ZDU2ZDU4Zjk4ZWVkMzIzIiwiZXhwIjoxNzk4NDU0MTQ3LCJpYXQiOjE3OTU4NjIxNDd9.Dn3AMKjTu6Qz-LJrZRikbqXJVB9ob9Erlz3BESZRSTY"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/login/",
+  "query": null,
+  "request": {
+   "username": "+919200000011",
+   "password": "MyCustomer#Pass42"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number has both an Artist and a Customer account. Please say which one (role)",
+   "error": [
+    "This mobile number has both an Artist and a Customer account. Please say which one (role)"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/forgot-password/",
+  "query": null,
+  "request": {
+   "username": "+919200000011"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number has both an Artist and a Customer account. Please say which one (role)",
+   "error": [
+    "This mobile number has both an Artist and a Customer account. Please say which one (role)"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/forgot-password/",
+  "query": null,
+  "request": {
+   "username": "+919200000011",
+   "role": "customer"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "If the account exists, a verification code has been sent"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/reset-password/",
+  "query": null,
+  "request": {
+   "username": "+919200000011",
+   "otp": "615248",
+   "new_password": "MyNewPass#Word42"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "This mobile number has both an Artist and a Customer account. Please say which one (role)",
+   "error": [
+    "This mobile number has both an Artist and a Customer account. Please say which one (role)"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/auth/reset-password/",
+  "query": null,
+  "request": {
+   "username": "+919200000011",
+   "role": "customer",
+   "otp": "615248",
+   "new_password": "MyNewPass#Word42"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Password reset successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ }
+]

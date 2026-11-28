@@ -26,8 +26,6 @@ class Constants:
 
     # User
     mobile_number_not_unique = 'The mobile number already exists, please provide another mobile number'
-    phone_registered_as_artist = 'This mobile number is already registered as an Artist. Please use another mobile number'
-    phone_registered_as_customer = 'This mobile number is already registered as a Customer. Please use another mobile number'
     phone_role_required = 'This mobile number has both an Artist and a Customer account. Please say which one (role)'
     email_not_unique = 'The email already exists, please provide another email'
     user_not_found = 'User not found'
