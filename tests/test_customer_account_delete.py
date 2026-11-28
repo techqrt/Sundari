@@ -206,12 +206,15 @@ class CustomerComesBackTest(_Base):
         self.assertEqual(self.sms.call_count, sent)
         self.assertFalse(self.user().is_active)
 
-    def test_the_artist_role_is_refused_on_a_deleted_customer_number(self):
+    def test_the_artist_role_on_a_deleted_customer_number_is_a_separate_new_account(self):
         self.delete_account()
         resp = self.request_code(role='artist')
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(resp.json()['message'], Constants.phone_registered_as_customer)
-        self.assertFalse(self.user().is_active)
+        self.assertEqual(resp.status_code, 200)
+        artist = User.objects.get(phone_number=self.user().phone_number, role='artist')
+        self.assertNotEqual(artist.user_id, self.uid)
+        self.assertTrue(artist.is_active)
+        self.assertFalse(self.user().is_active)                              # the deleted customer is untouched
+        self.assertIsNotNone(self.user().self_deactivated_at)
 
     def test_a_customer_an_admin_switched_off_stays_off(self):
         User.objects.filter(user_id=self.uid).update(is_active=False)

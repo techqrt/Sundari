@@ -67,6 +67,9 @@ class PhoneOTPVerifySerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=20)
     # The device's current push token, sent at every sign-in (see views._issue_token).
     fcm_token = serializers.CharField(required=False, allow_blank=True)
+    # Which account the code is for when one number holds both an Artist and a Customer account. Optional: a number
+    # with a single account needs none.
+    role = serializers.ChoiceField(choices=PUBLIC_ROLE_CHOICES, required=False)
 
     def validate_phone_number(self, value):
         return clean_phone_number(value)

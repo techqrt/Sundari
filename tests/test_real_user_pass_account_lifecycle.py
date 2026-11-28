@@ -47,7 +47,7 @@ class _Base(GatewayFixture, TestCase):
     def come_back(self, phone=PHONE):
         self.assertEqual(self.anon.post(OTP, {'phone_number': phone, 'role': 'artist'}).status_code, 200)
         User.objects.filter(user_id=self.user_id).update()      # (the code is read straight from the account)
-        return self.anon.post(VERIFY, {'phone_number': phone, 'otp': self.user().otp})
+        return self.anon.post(VERIFY, {'phone_number': phone, 'otp': self.user().otp, 'role': 'artist'})
 
 
 class RealUserBreaksIt(_Base):
@@ -116,16 +116,17 @@ class RealUserBreaksIt(_Base):
         written = ['9200000001', '09200000001', '919200000001', '+919200000001', '+91 92000 00001', '+91-92000-00001',
                    '(+91) 92000 00001', ' +91 9200000001 ']
         users_before = User.objects.count()
-        for number in written:                                               # as a customer: always refused, never created
+        for index, number in enumerate(written):                             # as a customer: one account, however it is typed
             resp = self.anon.post(OTP, {'phone_number': number, 'role': 'customer'})
-            self.assertEqual(resp.status_code, 400, (number, resp.content))
+            self.assertEqual(resp.status_code, 200 if index == 0 else 400, (number, resp.content))   # then the resend wait
             registered = self.anon.post(REGISTER, {'name': 'X', 'phone_number': number, 'password': 'Str0ng!Pass#9', 'role': 'customer'})
-            self.assertEqual(registered.status_code, 400, (number, registered.content))
-        self.assertEqual(User.objects.count(), users_before)
+            self.assertEqual(registered.status_code, 400, (number, registered.content))   # password sign-up: unchanged until its own task
+        self.assertEqual(User.objects.count(), users_before + 1)
+        self.assertEqual(User.objects.filter(role='customer', phone_number__endswith='9200000001').count(), 1)
         self.delete_account()
-        for number in written:                                               # a deleted artist: still refused as customer
-            self.assertEqual(self.anon.post(OTP, {'phone_number': number, 'role': 'customer'}).status_code, 400, number)
-        self.assertEqual(User.objects.count(), users_before)
+        for number in written:                                               # a deleted artist: the customer account is still the one
+            self.assertIn(self.anon.post(OTP, {'phone_number': number, 'role': 'customer'}).status_code, (200, 400), number)
+        self.assertEqual(User.objects.count(), users_before + 1)
         for number in ('09200000001', '+91 92000 00001'):                    # and the artist returns through any of them
             if self.user().is_active:
                 self.delete_account()
@@ -134,7 +135,7 @@ class RealUserBreaksIt(_Base):
             self.assertEqual(back.status_code, 200, (number, back.content))
             self.assertEqual(back.data['data']['user_id'], self.user_id)
             self.artist_client = make_client(self.user())
-        self.assertEqual(User.objects.count(), users_before)
+        self.assertEqual(User.objects.count(), users_before + 1)       # the artist's own account came back; nothing else was opened
         self.assertEqual(ArtistProfile.objects.filter(user_id=self.user_id).count(), 1)
 
     # 5. The platform keeps talking to someone who has left.

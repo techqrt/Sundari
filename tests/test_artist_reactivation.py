@@ -171,12 +171,15 @@ class ArtistReactivationTest(GatewayFixture, TestCase):
         self.assertEqual(self.verify(otp=123456).status_code, 400)
         self.assertFalse(self.user().is_active)
 
-    def test_the_customer_role_is_refused_on_a_deleted_artist_number(self):
+    def test_the_customer_role_on_a_deleted_artist_number_is_a_separate_new_account(self):
         self.delete_account()
         resp = self.request_code(role='customer')
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(resp.json()['message'], Constants.phone_registered_as_artist)
-        self.assertFalse(self.user().is_active)
+        self.assertEqual(resp.status_code, 200)
+        customer = User.objects.get(phone_number=self.user().phone_number, role='customer')
+        self.assertNotEqual(customer.user_id, self.user_id)
+        self.assertTrue(customer.is_active)
+        self.assertFalse(self.user().is_active)                              # the deleted artist is untouched
+        self.assertIsNotNone(self.user().self_deactivated_at)
 
     # ── an account an admin switched off never returns this way ──────────────────────────────────
     def test_an_admin_deactivated_artist_stays_deactivated(self):

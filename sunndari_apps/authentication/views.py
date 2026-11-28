@@ -37,14 +37,32 @@ from sunndari.constants import Constants
 logger = logging.getLogger(__name__)
 
 
-def _find_phone_user(phone_number: str):
-    """The account for a validated number, whichever way it was stored (plain, +91… or 91…), so
-    one handset cannot get several accounts. The oldest wins if duplicates already exist."""
+def _phone_accounts(phone_number: str, role: str = None):
     national = phone_number[-10:]
-    return User.objects.filter(
+    accounts = User.objects.filter(
         # the exact string too, so accounts stored in some odd legacy format are still found
         phone_number__in=[phone_number, national, '+91' + national, '91' + national]
-    ).order_by('user_id').first()
+    )
+    return accounts.filter(role=role) if role else accounts
+
+
+def _find_phone_user(phone_number: str, role: str = None):
+    """The account for a validated number, whichever way it was stored (plain, +91… or 91…), so
+    one handset cannot get several accounts in a role. With a role, only that role's account; the oldest
+    wins if duplicates already exist."""
+    return _phone_accounts(phone_number, role).order_by('user_id').first()
+
+
+def _resolve_phone_account(phone_number: str, role: str = None):
+    """(account, ambiguous) for a phone sign-in. One number can hold an Artist and a Customer account, so a request that
+    names a role gets that role's account. Without a role a number with a single account (the apps before this change)
+    still works, and a number with accounts in two roles is ambiguous: the caller must ask which one."""
+    if role:
+        return _find_phone_user(phone_number, role), False
+    accounts = list(_phone_accounts(phone_number).order_by('user_id'))
+    if len({a.role for a in accounts}) > 1:
+        return None, True
+    return (accounts[0] if accounts else None), False
 
 
 def _role_conflict(user: User, role: str):
@@ -118,9 +136,9 @@ class PhoneOTPView:
         phone_number = serializer.validated_data['phone_number']
         role = serializer.validated_data.get('role')
 
-        user = _find_phone_user(phone_number)
-        if user is not None and _role_conflict(user, role):
-            return _role_conflict_response(_role_conflict(user, role))
+        user, ambiguous = _resolve_phone_account(phone_number, role)
+        if ambiguous:
+            return _role_conflict_response(Constants.phone_role_required)
         if user is None:
             if not role:
                 return Response(
@@ -140,12 +158,10 @@ class PhoneOTPView:
                     user = User.objects.create(phone_number=phone_number, role=role)
                     _create_role_instance(user)
             except IntegrityError:
-                # A simultaneous request created this number first: judge against the account that won.
-                user = _find_phone_user(phone_number)
+                # A simultaneous request created this number's account in this role first: use the account that won.
+                user = _find_phone_user(phone_number, role)
                 if user is None:
                     raise
-                if _role_conflict(user, role):
-                    return _role_conflict_response(_role_conflict(user, role))
 
         if not user.is_active and not (role == user.role and _self_deactivated(user)):
             # Same response, no SMS: a deactivated account can never use the code (verify refuses
@@ -198,7 +214,9 @@ class PhoneOTPView:
         phone_number = serializer.validated_data['phone_number']
         otp = int(serializer.validated_data['otp'])
 
-        user = _find_phone_user(phone_number)
+        user, ambiguous = _resolve_phone_account(phone_number, serializer.validated_data.get('role'))
+        if ambiguous:
+            return _role_conflict_response(Constants.phone_role_required)
         if user is None:
             return Response(
                 Utils.error_response_data(Constants.user_not_found, [Constants.user_not_found]),

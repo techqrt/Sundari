@@ -1,12 +1,13 @@
-"""One phone number cannot be both an Artist and a Customer: a number that already belongs to one role is refused (400,
-with a message naming the role) when it is used to register the other, in every format it can be written, on both the
-OTP and the password sign-up, even when two requests race. Logging in to the account you have is untouched."""
+"""Phone sign-up and the roles. On the OTP path one number may now hold an Artist and a Customer account (the other role
+simply gets its own account, in every format the number can be written). The password sign-up still refuses a number that
+already belongs to the other role; that is changed in a later task. Logging in to the account you have is untouched."""
 from unittest.mock import patch
 
 from django.test import TestCase
 from rest_framework.test import APIClient
 
 from sunndari.constants import Constants
+from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.authentication import views as auth_views
 from sunndari_apps.authentication.models import User
 
@@ -32,26 +33,29 @@ class PhoneRoleConflictTest(TestCase):
     def message(self, resp):
         return resp.json()['message']
 
-    def test_artist_number_cannot_register_as_customer(self):
-        make_user(phone_number='+919876543210', role='artist')
+    def test_an_artist_number_registers_a_separate_customer_account(self):
+        artist = make_user(phone_number='+919876543210', role='artist')
         resp = self.otp('+919876543210', 'customer')
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(self.message(resp), Constants.phone_registered_as_artist)
-        self.sms.assert_not_called()
-        self.assertEqual(User.objects.filter(phone_number__contains='9876543210').count(), 1)
+        self.assertEqual(resp.status_code, 200)
+        self.sms.assert_called_once()
+        customer = User.objects.get(phone_number='+919876543210', role='customer')
+        self.assertNotEqual(customer.user_id, artist.user_id)
+        self.assertIsNone(User.objects.get(user_id=artist.user_id).otp)      # the code went to the customer account only
 
-    def test_customer_number_cannot_register_as_artist(self):
-        make_user(phone_number='+919876543210', role='customer')
-        resp = self.otp('+919876543210', 'artist')
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(self.message(resp), Constants.phone_registered_as_customer)
-        self.sms.assert_not_called()
-        self.assertFalse(User.objects.filter(role='artist').exists())
+    def test_a_customer_number_registers_a_separate_artist_account(self):
+        customer = make_user(phone_number='+919876543210', role='customer')
+        self.assertEqual(self.otp('+919876543210', 'artist').status_code, 200)
+        artist = User.objects.get(phone_number='+919876543210', role='artist')
+        self.assertNotEqual(artist.user_id, customer.user_id)
+        self.assertTrue(ArtistProfile.objects.filter(user_id=artist.user_id).exists())
+        self.assertIsNone(User.objects.get(user_id=customer.user_id).otp)
 
-    def test_every_way_of_writing_the_number_is_the_same_number(self):
+    def test_every_way_of_writing_the_number_is_the_same_number_within_a_role(self):
         make_user(phone_number='+919876543210', role='artist')
         for written in ('9876543210', '919876543210', '+91 98765 43210', '+91-98765-43210'):
-            self.assertEqual(self.otp(written, 'customer').status_code, 400, written)
+            User.objects.filter(phone_number='+919876543210').update(otp_expiry=None)
+            self.assertEqual(self.otp(written, 'artist').status_code, 200, written)
+        self.assertEqual(User.objects.filter(role='artist').count(), 1)        # still one artist, however it was written
         self.assertEqual(User.objects.count(), 1)
 
     def test_same_role_and_no_role_still_log_in(self):
@@ -70,43 +74,44 @@ class PhoneRoleConflictTest(TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertFalse(User.objects.exists())
 
-    def test_the_account_is_untouched_by_a_refused_attempt(self):
-        make_user(phone_number='+919876543210', role='artist')
+    def test_the_other_roles_account_is_untouched_by_a_new_registration(self):
+        make_user(phone_number='+919876543210', role='artist', name='Asha')
         self.otp('+919876543210', 'customer')
-        user = User.objects.get(phone_number='+919876543210')
-        self.assertEqual(user.role, 'artist')
-        self.assertIsNone(user.otp)
+        artist = User.objects.get(phone_number='+919876543210', role='artist')
+        self.assertEqual((artist.name, artist.is_active), ('Asha', True))
+        self.assertIsNone(artist.otp)
 
-    def test_a_race_that_lost_is_judged_against_the_winner(self):
-        # Since the (number, role) constraint, an insert for the OTHER role no longer collides, so it just creates the
-        # second account and leaves the winner alone. (The view-level refusal itself is rewritten in a later task.)
-        winner = make_user(phone_number='+919876543210', role='artist')
-        real = auth_views._find_phone_user
+    def test_a_race_that_lost_is_judged_against_the_winner_in_the_same_role(self):
+        # The lookup misses (another request is creating the account right now), the insert then collides on the
+        # (number, role) constraint, and the request carries on with the account that won.
+        winner = make_user(phone_number='+919876543210', role='customer')
+        real = auth_views._resolve_phone_account
         calls = []
 
-        def first_miss_then_real(number):
+        def first_miss_then_real(number, role=None):
             calls.append(number)
-            return None if len(calls) == 1 else real(number)
+            return (None, False) if len(calls) == 1 else real(number, role)
 
-        with patch.object(auth_views, '_find_phone_user', side_effect=first_miss_then_real):
+        with patch.object(auth_views, '_resolve_phone_account', side_effect=first_miss_then_real):
+            resp = self.otp('+919876543210', 'customer')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(User.objects.count(), 1)
+        self.assertIsNotNone(User.objects.get(user_id=winner.user_id).otp)
+
+    def test_a_race_for_the_other_role_does_not_collide(self):
+        winner = make_user(phone_number='+919876543210', role='artist')
+        real = auth_views._resolve_phone_account
+        calls = []
+
+        def first_miss_then_real(number, role=None):
+            calls.append(number)
+            return (None, False) if len(calls) == 1 else real(number, role)
+
+        with patch.object(auth_views, '_resolve_phone_account', side_effect=first_miss_then_real):
             resp = self.otp('+919876543210', 'customer')
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(User.objects.get(phone_number='+919876543210', role='artist').user_id, winner.user_id)
         self.assertEqual(User.objects.filter(phone_number='+919876543210', role='customer').count(), 1)
-
-    def test_a_race_between_the_same_role_just_logs_in(self):
-        make_user(phone_number='+919876543210', role='customer')
-        real = auth_views._find_phone_user
-        calls = []
-
-        def first_miss_then_real(number):
-            calls.append(number)
-            return None if len(calls) == 1 else real(number)
-
-        with patch.object(auth_views, '_find_phone_user', side_effect=first_miss_then_real):
-            resp = self.otp('+919876543210', 'customer')
-        self.assertEqual(resp.status_code, 200)
-        self.assertEqual(User.objects.count(), 1)
 
     # ── password sign-up ───────────────────────────────────────────────────────────
     def register(self, phone, role):
