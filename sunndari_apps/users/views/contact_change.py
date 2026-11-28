@@ -1,7 +1,7 @@
 import random
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -11,6 +11,7 @@ from sunndari_apps.common.emailing import EmailDeliveryError, mask_email
 from sunndari_apps.common.queueing import enqueue
 from sunndari_apps.common.utils import Utils
 from sunndari_apps.authentication.models import User
+from sunndari_apps.authentication.views import _phone_accounts
 from sunndari_apps.authentication.utils import send_otp_sms, send_otp_email
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari.constants import Constants
@@ -24,6 +25,12 @@ MAX_ATTEMPTS = 5
 class ContactChangeView:
     """Changing the email / phone number on an account requires a code sent to the NEW
     contact, so a stolen session token alone can't redirect the account's recovery channel."""
+
+    @staticmethod
+    def _phone_taken(user: User, phone_number: str) -> bool:
+        """Whether another account IN THE SAME ROLE already has this number, however it is written (+91…, 91… or plain).
+        One number may hold an Artist and a Customer account, so the other role's account does not count."""
+        return _phone_accounts(phone_number, user.role).exclude(user_id=user.user_id).exists()
 
     @staticmethod
     def _clear_pending(user: User) -> None:
@@ -48,7 +55,7 @@ class ContactChangeView:
             else:
                 if params.phone_number == user.phone_number:
                     raise ValueError(Constants.contact_change_same)
-                if User.objects.filter(phone_number=params.phone_number).exclude(user_id=user.user_id).exists():
+                if self._phone_taken(user, params.phone_number):
                     raise ValueError(Constants.mobile_number_not_unique)
             otp = random.randint(100000, 999999)
             self._clear_pending(user)
@@ -105,22 +112,33 @@ class ContactChangeView:
                     self._clear_pending(user)
                     user.save()
                     failure = Constants.email_not_unique
-                elif user.pending_phone_number and User.objects.filter(
-                    phone_number=user.pending_phone_number,
-                ).exclude(user_id=user.user_id).exists():
+                elif user.pending_phone_number and self._phone_taken(user, user.pending_phone_number):
                     self._clear_pending(user)
                     user.save()
                     failure = Constants.mobile_number_not_unique
                 else:
                     changed = 'email' if user.pending_email else 'phone number'
+                    previous_email = user.email
                     if user.pending_email:
-                        old_email, new_email = user.email, user.pending_email
+                        new_email = user.pending_email
                         user.email = user.pending_email
                     else:
                         user.phone_number = user.pending_phone_number
                     # Single use: the code and the pending value are gone the moment they work.
                     self._clear_pending(user)
-                    user.save()
+                    try:
+                        with transaction.atomic():
+                            user.save()
+                        if new_email:
+                            old_email = previous_email
+                    except IntegrityError:
+                        # Someone took this email, or this number in this role, between the check above and the save: the
+                        # database has the last word. The change is dropped like any other that fails at confirmation.
+                        new_email = None
+                        user = User.objects.select_for_update().get(user_id=params.user_id)
+                        failure = Constants.email_not_unique if user.pending_email else Constants.mobile_number_not_unique
+                        self._clear_pending(user)
+                        user.save()
         # Raised only after the transaction committed, so a wrong guess still counts.
         if failure:
             raise ValueError(failure)
