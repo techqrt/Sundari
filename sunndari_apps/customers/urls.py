@@ -8,6 +8,7 @@ from sunndari_apps.customers.controllers.review import ReviewController
 from sunndari_apps.customers.controllers.account import CustomerAccountController
 from sunndari_apps.customers.controllers.reschedule import RescheduleController
 from sunndari_apps.customers.controllers.service_pin import StartPinController, CompletionPinController
+from sunndari_apps.customers.controllers.promo import CustomerPromoController
 
 urlpatterns = [
     # Search & Discovery
@@ -16,6 +17,10 @@ urlpatterns = [
     # Artist Profile View
     path('artists/get/', ArtistDetailController.get_artist_detail, name='customer_get_artist_detail'),
     path('artists/availability/', CheckAvailabilityController.check_availability, name='customer_check_artist_availability'),
+
+    # Promo codes at payment
+    path('promo/get_all/', CustomerPromoController.get_all_promos, name='customer_get_promos'),
+    path('promo/validate/', CustomerPromoController.validate_promo, name='customer_validate_promo'),
 
     # Booking
     path('bookings/create/', CreateBookingController.create_booking, name='customer_create_booking'),
