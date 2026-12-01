@@ -23,6 +23,8 @@ class InitiateGroupPaymentView:
     @Common().exception_handler
     def initiate_group_extract(self, params: InitiateGroupPaymentRequest):
         booking_ids = params.booking_ids
+        if (params.promo_code or '').strip():
+            raise ValueError(Constants.promo_not_in_group)
         if len(set(booking_ids)) != len(booking_ids):
             raise ValueError(Constants.duplicate_booking_in_group)
 

@@ -9,6 +9,8 @@ class InitiateGroupPaymentSerializer(serializers.Serializer):
     # Applies only to booking_ids[0] — see InitiateGroupPaymentView for why a group
     # checkout can only ever discount the one booking that absorbs the whole tier.
     redemption_tier_id = serializers.IntegerField(required=False)
+    # Accepted only to be refused with a clear message: a promo code is not supported on a group checkout yet.
+    promo_code = serializers.CharField(max_length=40, required=False, allow_blank=True)
 
     def create(self, validated_data) -> InitiateGroupPaymentRequest:
         return InitiateGroupPaymentRequest(**validated_data)

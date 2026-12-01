@@ -388,6 +388,19 @@ class Payment(models.Model):
         payment.save()
 
     @staticmethod
+    def mark_paid_via_promo(payment_id: int, status_id: int) -> None:
+        """For a payment whose promo code covered the whole booking: nothing is charged and no gateway order was made (a
+        zero order would be refused), so the create()-time placeholder order id is cleared and gateway='promo' keeps
+        visible how it was settled."""
+        payment = Payment.objects.get(payment_id=payment_id)
+        payment.gateway = 'promo'
+        payment.gateway_order_id = None
+        payment.status_id = status_id
+        payment.paid_at = timezone.now()
+        payment.failure_reason = None
+        payment.save()
+
+    @staticmethod
     def mark_failed(payment_id: int, status_id: int, failure_reason: str = None) -> None:
         payment = Payment.objects.get(payment_id=payment_id)
         payment.status_id = status_id

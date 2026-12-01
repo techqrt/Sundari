@@ -1,8 +1,8 @@
 import razorpay
 from datetime import timedelta
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.utils import timezone
-from django.db import OperationalError
+from django.db import IntegrityError, OperationalError, transaction
 from rest_framework import status
 from rest_framework.response import Response
 
@@ -15,12 +15,19 @@ from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.customers.booking_alerts import notify_artist_booking_paid
 from sunndari_apps.customers.advance_payment import initiate_terms
+from sunndari_apps.customers.promo import BookingPromo
+from sunndari_apps.artists.models.promo_code import PromoCode, PromoRedemption
 from sunndari_apps.payments.models import Payment
 from sunndari_apps.payments.gateway import RazorpayGateway
 from sunndari_apps.payments.dataclasses.request.create.initiate_payment import InitiatePaymentRequest
 from sunndari_apps.wallet.models.redemption_tier import RedemptionTier
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
+from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
 from sunndari.constants import Constants
+
+
+# How long a payment may wait for its gateway order before it is treated as one that never got it.
+ORDER_CREATION_GRACE = timedelta(minutes=2)
 
 
 class InitiatePaymentView:
@@ -51,6 +58,157 @@ class InitiatePaymentView:
                 failure_reason='Wallet was locked by a concurrent request.',
             )
             raise ValueError(Constants.wallet_busy_please_retry)
+
+    @staticmethod
+    def _commission_split(booking_id: int, artist_id: int, amount):
+        """(commission, artist payout) for `amount`, at the rate snapshotted on the booking when it was created (so a later
+        change to the artist's rate doesn't alter what was quoted); bookings that pre-date it fall back to the artist's
+        current rate."""
+        artist = ArtistProfile.objects.filter(artist_id=artist_id).first()
+        booking_rate = Booking.objects.filter(booking_id=booking_id).values_list('commission_rate', flat=True).first()
+        commission_rate = booking_rate if booking_rate is not None else artist.commission_rate
+        commission_amount = round(amount * commission_rate / 100, 2)
+        return commission_amount, amount - commission_amount
+
+    @staticmethod
+    def _release_promo_attempt(payment_id: int, reason: str) -> None:
+        """Gives up on a pending payment that took no money: marks it failed and frees its promo use, so the code can be
+        used again. A capture that still arrives for it later is settled by the normal settlement rules."""
+        failed_status = PaymentStatus.objects.filter(name='failed').first()
+        Payment.mark_failed(payment_id=payment_id, status_id=failed_status.status_id, failure_reason=reason[:300])
+        PromoRedemption.objects.filter(payment_id=payment_id, status='reserved').update(
+            status='released', updated_at=timezone.now(),
+        )
+
+    def _release_open_promo_attempts(self, booking_id: int) -> None:
+        """The customer is paying without a promo code now: any earlier attempt on this booking that was holding a code is
+        replaced, so its amount cannot block this payment and the code is not left reserved."""
+        for payment_id in list(Payment.objects.filter(
+            booking_id=booking_id, status__name='pending', promo_redemption__status='reserved',
+        ).values_list('payment_id', flat=True)):
+            self._release_promo_attempt(payment_id, 'Replaced by a payment without a promo code')
+
+    @staticmethod
+    def _promo_fields(payment_amount, discount_amount, promo_code: str, covered: bool = False) -> dict:
+        return {
+            'promo_code': promo_code, 'discount_amount': f'{discount_amount:.2f}',
+            'payable_amount': f'{payment_amount:.2f}', 'fully_covered_by_promo': covered,
+        }
+
+    def _initiate_with_promo(self, params: InitiatePaymentRequest, booking: dict, promo_code: str, requested_amount, payment_type: str):
+        """Starts a payment for the WHOLE booking with a promo code. Everything is worked out and checked again here, on the
+        server and under a lock, whatever an earlier validate call said: the discount is the code's percent of the booking's
+        total, the cash charged is the rest, and the code is reserved for this payment (it is counted as used only when the
+        payment is paid). The artist's commission and payout stay on the full price: the platform bears the discount."""
+        if params.redemption_tier_id is not None:
+            raise ValueError(Constants.promo_with_coins)
+        if Booking.objects.filter(booking_id=params.booking_id, payment_option='advance').exists():
+            raise ValueError(Constants.promo_advance_booking)
+        if requested_amount is not None or payment_type != 'full':
+            raise ValueError(Constants.promo_whole_booking_only)
+
+        window_start = timezone.now() - timedelta(minutes=Configurations.payment_pending_window_minutes)
+        free_completion = False
+        with transaction.atomic():
+            # The code is written to first, before anything is read: that takes the database's write lock now, so two
+            # requests for the last use queue here and the second one sees the first one's use (SQLite has no row locks).
+            PromoCode.objects.filter(code=promo_code.upper(), audience='customer').update(is_active=F('is_active'))
+            Booking.objects.select_for_update().get(booking_id=params.booking_id)
+
+            pending = list(Payment.objects.select_for_update().filter(booking_id=params.booking_id, status__name='pending'))
+            held = {r.payment_id: r for r in PromoRedemption.objects.select_related('promo').filter(
+                payment__in=pending, status='reserved')}
+            # The same code on an order opened a moment ago (a double tap, a retry): that order is answered again. If that
+            # attempt has no gateway order yet it is being created right now by another request: this one waits for it
+            # (payment in progress) instead of replacing it, as a payment without a code does. An attempt that never got
+            # its order (the request died) is older than the grace period and is replaced like any other.
+            for payment in pending:
+                redemption = held.get(payment.payment_id)
+                if redemption is not None and redemption.promo.code == promo_code.upper() and payment.created_at >= window_start:
+                    if (payment.gateway_order_id or '').startswith('PENDING-'):
+                        if payment.created_at >= timezone.now() - ORDER_CREATION_GRACE:
+                            raise ValueError(Constants.payment_in_progress)
+                        continue
+                    data = {
+                        'payment_id': payment.payment_id, 'gateway_order_id': payment.gateway_order_id,
+                        'razorpay_key_id': Configurations.razorpay_key_id, 'amount': int(round(payment.amount * 100)),
+                        'currency': Configurations.razorpay_currency,
+                        **self._promo_fields(payment.amount, redemption.discount_amount, redemption.promo.code),
+                    }
+                    return Response(status=status.HTTP_200_OK, data=Utils.success_response_data(
+                        message='A payment order with this promo code is already open; reusing it.', data=data))
+
+            quote = BookingPromo.quote(params.booking_id, params.user_id, promo_code)
+
+            # Any other open attempt on this booking is replaced, unless it spent coins (those are only undone when the
+            # booking is cancelled, so it stays and this payment is refused as one already in progress).
+            if CoinTransaction.objects.filter(
+                transaction_type='REDEMPTION', payment__in=pending, reversals__isnull=True,
+            ).exists():
+                raise ValueError(Constants.payment_in_progress)
+            for payment in pending:
+                self._release_promo_attempt(payment.payment_id, 'Replaced by a new payment attempt with a promo code')
+
+            total, discount, charge_amount = quote['total'], quote['discount'], quote['payable']
+            commission_amount, artist_payout_amount = self._commission_split(params.booking_id, booking['artist_id'], total)
+            pending_status = PaymentStatus.objects.filter(name='pending').first()
+            payment_id = Payment().create(
+                booking_id=params.booking_id, customer_id=params.user_id, artist_id=booking['artist_id'],
+                amount=charge_amount, commission_amount=commission_amount, artist_payout_amount=artist_payout_amount,
+                status_id=pending_status.status_id, payment_type='full',
+            )
+            try:
+                with transaction.atomic():
+                    PromoRedemption.objects.create(
+                        promo=quote['promo'], customer_id=params.user_id, payment_id=payment_id, discount_amount=discount)
+            except IntegrityError:
+                raise ValueError(Constants.promo_already_used)      # a simultaneous request took this customer's use
+
+            if charge_amount == 0:
+                # The code covers the whole booking: nothing to charge and no gateway order (the gateway refuses a zero
+                # order). The payment is settled on the spot and the use is final.
+                paid_status = PaymentStatus.objects.filter(name='paid').first()
+                Payment.mark_paid_via_promo(payment_id=payment_id, status_id=paid_status.status_id)
+                PromoRedemption.objects.filter(payment_id=payment_id).update(status='redeemed', updated_at=timezone.now())
+                free_completion = True
+
+        promo_code_text = quote['promo'].code
+        if free_completion:
+            notify_artist_booking_paid(params.booking_id)
+            return Response(
+                status=status.HTTP_201_CREATED,
+                data=Utils.success_response_data(
+                    message='Payment fully covered by the promo code — no payment gateway action needed.',
+                    data={'payment_id': payment_id, 'amount': 0, 'currency': Configurations.razorpay_currency,
+                          **self._promo_fields(charge_amount, discount, promo_code_text, covered=True)},
+                )
+            )
+
+        # The gateway is called after the rows are committed, never inside the transaction. Razorpay amounts are in paise,
+        # always derived from the server's own charge_amount, never a figure the app sent.
+        amount_in_paise = int(round(charge_amount * 100))
+        try:
+            razorpay_order = RazorpayGateway.get_client().order.create(data={
+                'amount': amount_in_paise,
+                'currency': Configurations.razorpay_currency,
+                'receipt': f'payment_{payment_id}',
+            })
+        except (razorpay.errors.BadRequestError, razorpay.errors.ServerError, razorpay.errors.GatewayError) as e:
+            self._release_promo_attempt(payment_id, str(e))
+            raise ValueError('Unable to initiate payment with the payment gateway. Please try again.')
+        Payment.set_gateway_order(payment_id=payment_id, gateway='razorpay', gateway_order_id=razorpay_order['id'])
+        return Response(
+            status=status.HTTP_201_CREATED,
+            data=Utils.success_response_data(
+                message='Payment initiated. Complete payment using the returned order reference.',
+                data={
+                    'payment_id': payment_id, 'gateway_order_id': razorpay_order['id'],
+                    'razorpay_key_id': Configurations.razorpay_key_id, 'amount': amount_in_paise,
+                    'currency': Configurations.razorpay_currency,
+                    **self._promo_fields(charge_amount, discount, promo_code_text),
+                },
+            )
+        )
 
     @Common().exception_handler
     def initiate_extract(self, params: InitiatePaymentRequest):
@@ -90,6 +248,11 @@ class InitiatePaymentView:
         if amount <= 0 or amount > remaining_due:
             raise ValueError(Constants.invalid_payment_amount)
 
+        promo_code = (params.promo_code or '').strip()
+        if promo_code:
+            return self._initiate_with_promo(params, booking, promo_code, requested_amount, payment_type)
+        self._release_open_promo_attempts(params.booking_id)
+
         # Orders for this booking that were started recently and not yet paid or failed. A
         # double-tap or a retry must not create a second order for the same money: the same
         # amount is answered with the existing order, and anything that would commit more than
@@ -124,16 +287,7 @@ class InitiatePaymentView:
         # figure — never the post-redemption charge below. A coin redemption is a
         # platform-funded discount: the artist is paid as if the customer paid in full,
         # so redeeming coins never reduces what an artist receives.
-        artist = ArtistProfile.objects.filter(artist_id=booking['artist_id']).first()
-        # The rate snapshotted on the booking when it was created (so a later change to the
-        # artist's rate doesn't alter what was quoted); bookings that pre-date it fall back
-        # to the artist's current rate.
-        booking_rate = Booking.objects.filter(
-            booking_id=params.booking_id,
-        ).values_list('commission_rate', flat=True).first()
-        commission_rate = booking_rate if booking_rate is not None else artist.commission_rate
-        commission_amount = round(amount * commission_rate / 100, 2)
-        artist_payout_amount = amount - commission_amount
+        commission_amount, artist_payout_amount = self._commission_split(params.booking_id, booking['artist_id'], amount)
 
         redemption_tier = None
         charge_amount = amount
