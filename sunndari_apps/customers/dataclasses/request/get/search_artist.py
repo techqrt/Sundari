@@ -12,6 +12,8 @@ class SearchArtistRequest:
     city: str = None
     category_id: int = None
     sub_category_id: int = None
+    category_name: str = None
+    sub_category_name: str = None
     min_price: float = None
     max_price: float = None
     min_rating: float = None

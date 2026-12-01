@@ -7,6 +7,8 @@ from rest_framework.response import Response
 from sunndari_apps.common.common import Common
 from sunndari_apps.common.utils import Utils
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
+from sunndari_apps.artists.models.pricing_package import PricingPackage
+from sunndari_apps.core.models.service_category import ServiceCategory
 from sunndari_apps.core.models.service_sub_category import ServiceSubCategory
 from sunndari_apps.customers.serializers.response.get_all.search_artist import ArtistSearchResponseGetAllSerializer
 from sunndari_apps.customers.dataclasses.request.get.search_artist import SearchArtistRequest
@@ -43,10 +45,21 @@ class SearchArtistView:
             qs = qs.filter(starting_price__gte=params.min_price)
         if params.max_price is not None:
             qs = qs.filter(starting_price__lte=params.max_price)
-        if params.sub_category_id:
-            qs = qs.filter(bookable, pricing_packages__sub_category_id=params.sub_category_id)
-        elif params.category_id:
-            qs = qs.filter(bookable, pricing_packages__sub_category__category_id=params.category_id)
+        sub_category_ids = [params.sub_category_id] if params.sub_category_id else []
+        category_ids = [params.category_id] if params.category_id else []
+        # A name is another way to give the same filter, resolved here to the live ids; an id sent as well wins. A name
+        # nothing matches finds nobody, exactly like an id nothing matches.
+        if not sub_category_ids and params.sub_category_name:
+            sub_category_ids = ServiceSubCategory.live_ids_named(params.sub_category_name)
+        if not category_ids and params.category_name:
+            category_ids = ServiceCategory.live_ids_named(params.category_name)
+        if (params.sub_category_name and not sub_category_ids) or (params.category_name and not category_ids):
+            qs = qs.none()
+        elif sub_category_ids or category_ids:
+            # One filter() call, so one package must satisfy the service and the category together (a makeup type
+            # saved as text on the package counts as that service; see PricingPackage.belongs_to).
+            qs = qs.filter(bookable, PricingPackage.belongs_to(
+                sub_category_ids=sub_category_ids, category_ids=category_ids, prefix='pricing_packages__'))
         if params.search_key:
             qs = qs.filter(Q(user__name__icontains=params.search_key) | Q(bio__icontains=params.search_key))
 

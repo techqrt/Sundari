@@ -18,6 +18,11 @@ class ServiceCategory(models.Model):
         return self.name
 
     @staticmethod
+    def live_ids_named(name: str) -> list:
+        """The ids of the active category with this name (capital letters and surrounding spaces ignored); empty when none."""
+        return list(ServiceCategory.objects.filter(name__iexact=(name or '').strip(), is_active=True).values_list('category_id', flat=True))
+
+    @staticmethod
     def get(category_id: int) -> dict:
         return ServiceCategory.objects.filter(category_id=category_id).values(
             'category_id', 'name', 'description', 'is_active', 'created_at', 'updated_at'

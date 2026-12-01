@@ -160,7 +160,21 @@ class ServiceSubCategory(models.Model):
         has_package = Exists(PricingPackage.objects.filter(
             ArtistProfile.public_filter('artist__'), sub_category=OuterRef('pk'), is_active=True,
         ))
-        return Q(has_package, **ServiceSubCategory.live_filter())
+        # A makeup type (Regular, HD, Airbrush…) is saved as text on a package that sits under another service, so it
+        # counts as bookable when a package of a visible artist is typed with its name (see PricingPackage.belongs_to).
+        has_typed_package = Exists(PricingPackage.objects.filter(
+            ArtistProfile.public_filter('artist__'), is_active=True, makeup_type__iexact=OuterRef('name'),
+            **ServiceSubCategory.live_filter('sub_category__'),
+        ))
+        return (Q(has_package) | Q(has_typed_package)) & Q(**ServiceSubCategory.live_filter())
+
+    @staticmethod
+    def live_ids_named(name: str) -> list:
+        """The ids of the live services with this name (capital letters and surrounding spaces ignored); empty when none.
+        A name is unique only within its category, so more than one id can come back."""
+        return list(ServiceSubCategory.objects.filter(
+            name__iexact=(name or '').strip(), **ServiceSubCategory.live_filter(),
+        ).values_list('sub_category_id', flat=True))
 
     @staticmethod
     def assert_live(sub_category_ids) -> None:

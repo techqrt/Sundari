@@ -137,5 +137,28 @@ class PricingPackage(models.Model):
         return True
 
     @staticmethod
+    def belongs_to(sub_category_ids=None, category_ids=None, prefix: str = '') -> Q:
+        """Lookups that keep the packages that belong to a service (sub-category) and/or a category, for customer search.
+        A package belongs to a service when it is saved under it, OR when its makeup_type is that service's name: the apps
+        save a makeup type (Regular, HD, Airbrush, Matte…) as text on the package, and the type itself is a live service
+        in its own category, with no package of its own under it. A category works the same way through the names of its
+        live services. Several ids mean any of them; services and categories both given means the same package must match
+        both. `prefix` is the path to the package, e.g. 'pricing_packages__' when querying ArtistProfile."""
+        from sunndari_apps.core.models.service_sub_category import ServiceSubCategory
+        live = ServiceSubCategory.live_filter()
+        condition = Q()
+        if sub_category_ids:
+            matches = Q(**{f'{prefix}sub_category_id__in': sub_category_ids})
+            for name in ServiceSubCategory.objects.filter(pk__in=sub_category_ids, **live).values_list('name', flat=True):
+                matches |= Q(**{f'{prefix}makeup_type__iexact': name})
+            condition &= matches
+        if category_ids:
+            in_category = Q(**{f'{prefix}sub_category__category_id__in': category_ids})
+            for name in ServiceSubCategory.objects.filter(category_id__in=category_ids, **live).values_list('name', flat=True):
+                in_category |= Q(**{f'{prefix}makeup_type__iexact': name})
+            condition &= in_category
+        return condition
+
+    @staticmethod
     def active_count(artist_id: int) -> int:
         return PricingPackage.objects.filter(artist_id=artist_id, is_active=True).count()

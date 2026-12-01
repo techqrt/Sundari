@@ -16,6 +16,8 @@ class SearchArtistSerializer(serializers.Serializer):
     city = serializers.CharField(max_length=100, required=False, default='')
     category_id = serializers.IntegerField(required=False)
     sub_category_id = serializers.IntegerField(required=False)
+    category_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    sub_category_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     min_price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
     max_price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
     min_rating = serializers.DecimalField(max_digits=3, decimal_places=2, required=False)
@@ -31,12 +33,22 @@ class SearchArtistSerializer(serializers.Serializer):
             required=False, type=OpenApiTypes.STR, location=OpenApiParameter.QUERY,
         ))
         params.append(OpenApiParameter(
-            name='category_id', description='Filter by service category',
+            name='category_id', description='Filter by service category. A makeup type saved on a package (Regular, HD, Airbrush…) counts for its own category too',
             required=False, type=OpenApiTypes.INT, location=OpenApiParameter.QUERY,
         ))
         params.append(OpenApiParameter(
-            name='sub_category_id', description='Filter by service sub-category (takes precedence over category_id)',
+            name='sub_category_id', description='Filter by service sub-category, including a makeup type saved on a package. With category_id both must match the same package',
             required=False, type=OpenApiTypes.INT, location=OpenApiParameter.QUERY,
+        ))
+        params.append(OpenApiParameter(
+            name='category_name', description='Filter by service category name, e.g. Makeup Type (exact name, capital letters ignored). '
+                                              'Use it instead of category_id; category_id wins if both are sent. An unknown name finds nobody',
+            required=False, type=OpenApiTypes.STR, location=OpenApiParameter.QUERY,
+        ))
+        params.append(OpenApiParameter(
+            name='sub_category_name', description='Filter by service name, e.g. HD Makeup (exact name, capital letters ignored). '
+                                                  'Use it instead of sub_category_id; sub_category_id wins if both are sent. An unknown name finds nobody',
+            required=False, type=OpenApiTypes.STR, location=OpenApiParameter.QUERY,
         ))
         params.append(OpenApiParameter(
             name='min_price', description='Minimum starting package price',
