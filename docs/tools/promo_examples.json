@@ -1,0 +1,620 @@
+[
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "address_id": 1,
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "02-12-26",
+   "start_time": "10:00:00"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 1,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/promo/get_all/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "promoCode": "BIG",
+      "discountPercent": "25.00",
+      "validFrom": null,
+      "validUntil": null
+     },
+     {
+      "promoCode": "SAVE10",
+      "discountPercent": "10.00",
+      "validFrom": null,
+      "validUntil": null
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/promo/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "promoCode": "BIG",
+      "discountPercent": "25.00",
+      "validFrom": null,
+      "validUntil": null,
+      "totalAmount": "2000.00",
+      "discountAmount": "500.00",
+      "payableAmount": "1500.00"
+     },
+     {
+      "promoCode": "SAVE10",
+      "discountPercent": "10.00",
+      "validFrom": null,
+      "validUntil": null,
+      "totalAmount": "2000.00",
+      "discountAmount": "200.00",
+      "payableAmount": "1800.00"
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/promo/validate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "save10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Promo code applied",
+   "data": {
+    "promoCode": "SAVE10",
+    "bookingId": 1,
+    "totalAmount": "2000.00",
+    "discountPercent": "10.00",
+    "discountAmount": "200.00",
+    "payableAmount": "1800.00",
+    "currency": "INR",
+    "requiresPayment": true
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/promo/validate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "NOSUCH"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Invalid promo code",
+   "error": [
+    "Invalid promo code"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/promo/validate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "OLD5"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This promo code is not valid at this time",
+   "error": [
+    "This promo code is not valid at this time"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 1,
+    "gateway_order_id": "order_payment_1",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 200000,
+    "currency": "INR"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "SAVE10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "payment_id": 2,
+    "gateway_order_id": "order_payment_2",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 180000,
+    "currency": "INR",
+    "promo_code": "SAVE10",
+    "discount_amount": "200.00",
+    "payable_amount": "1800.00",
+    "fully_covered_by_promo": false
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "save10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "A payment order with this promo code is already open; reusing it.",
+   "data": {
+    "payment_id": 2,
+    "gateway_order_id": "order_payment_2",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 180000,
+    "currency": "INR",
+    "promo_code": "SAVE10",
+    "discount_amount": "200.00",
+    "payable_amount": "1800.00",
+    "fully_covered_by_promo": false
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "SAVE10",
+   "redemption_tier_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error A promo code cannot be used together with coin redemption",
+   "error": [
+    "A promo code cannot be used together with coin redemption"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 1,
+   "promo_code": "SAVE10",
+   "amount": 500
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error A promo code applies to the whole booking, so a part amount or another payment type cannot be chosen with it",
+   "error": [
+    "A promo code applies to the whole booking, so a part amount or another payment type cannot be chosen with it"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/verify/",
+  "query": null,
+  "request": {
+   "razorpay_order_id": "order_payment_2",
+   "razorpay_payment_id": "pay_ok",
+   "razorpay_signature": "sig"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Payment verified successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 2,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": 1,
+    "bookingDate": "2026-12-02",
+    "startTime": "10:00:00",
+    "endTime": "11:00:00",
+    "statusId": 1,
+    "totalAmount": "2000.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-12-01T13:14:23.934507+00:00",
+    "createdAt": "2026-12-01T12:59:23.934495+00:00",
+    "updatedAt": "2026-12-01T12:59:23.935372+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 1,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": null,
+    "paymentSummary": {
+     "totalAmount": "2000.00",
+     "paymentOption": "full",
+     "advanceAmount": null,
+     "paidAmount": "2000.00",
+     "balanceDue": "0.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "paid",
+    "statusLabel": "Pending",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "02-12-26",
+   "start_time": "12:00:00",
+   "address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 2,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate_group/",
+  "query": null,
+  "request": {
+   "booking_ids": [
+    1,
+    2
+   ],
+   "promo_code": "SAVE10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error Promo codes cannot be used when paying several bookings together yet",
+   "error": [
+    "Promo codes cannot be used when paying several bookings together yet"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/promo/validate/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "promo_code": "SAVE10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error You have already used this promo code",
+   "error": [
+    "You have already used this promo code"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/promo/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "promoCode": "BIG",
+      "discountPercent": "25.00",
+      "validFrom": null,
+      "validUntil": null,
+      "totalAmount": "2000.00",
+      "discountAmount": "500.00",
+      "payableAmount": "1500.00"
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/promo/validate/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "promo_code": "FREE"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Promo code applied",
+   "data": {
+    "promoCode": "FREE",
+    "bookingId": 2,
+    "totalAmount": "2000.00",
+    "discountPercent": "100.00",
+    "discountAmount": "2000.00",
+    "payableAmount": "0.00",
+    "currency": "INR",
+    "requiresPayment": false
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate/",
+  "query": null,
+  "request": {
+   "booking_id": 2,
+   "promo_code": "FREE"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment fully covered by the promo code — no payment gateway action needed.",
+   "data": {
+    "payment_id": 3,
+    "amount": 0,
+    "currency": "INR",
+    "promo_code": "FREE",
+    "discount_amount": "2000.00",
+    "payable_amount": "0.00",
+    "fully_covered_by_promo": true
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/customers/bookings/cancel/",
+  "query": null,
+  "request": {
+   "booking_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Booking cancelled successfully"
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "02-12-26",
+   "start_time": "15:00:00",
+   "address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 3,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/promo/validate/",
+  "query": null,
+  "request": {
+   "booking_id": 3,
+   "promo_code": "SAVE10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Promo code applied",
+   "data": {
+    "promoCode": "SAVE10",
+    "bookingId": 3,
+    "totalAmount": "2000.00",
+    "discountPercent": "10.00",
+    "discountAmount": "200.00",
+    "payableAmount": "1800.00",
+    "currency": "INR",
+    "requiresPayment": true
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ }
+]
