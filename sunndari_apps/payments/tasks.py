@@ -49,6 +49,14 @@ def _captured_gateway_payment_id(client, gateway_order_id: str, expected_amount)
 
 
 @shared_task
+def release_stale_promo_reservations() -> int:
+    """Frees promo uses held by payments the customer abandoned (still pending past the pending window), so a code is not
+    locked to a payment that will never complete. A capture that still arrives later takes its use back when it settles."""
+    from sunndari_apps.artists.models.promo_code import PromoRedemption
+    return PromoRedemption.release_stale_reservations()
+
+
+@shared_task
 def reconcile_pending_payments() -> int:
     """Runs every few minutes (see CELERY_BEAT_SCHEDULE). A customer can pay and then lose connectivity or
     kill the app before /verify/ is called, and a webhook can be missed; the gateway still holds the money.

@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
+from sunndari_apps.artists.models.promo_code import PromoRedemption
 from sunndari_apps.authentication.models import User
 from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
@@ -32,9 +33,10 @@ class PaymentSettlementService:
     SLOT_TAKEN = 'slot_taken'
     CUSTOMER_GONE = 'customer_gone'  # the customer deleted their account while this payment was on its way
     ARTIST_GONE = 'artist_gone'      # the artist deleted their account while this payment was on its way
+    PROMO_UNAVAILABLE = 'promo_unavailable'  # its promo use was given to a payment that settled first: this one is refunded
     UNAPPLIED = 'unapplied'          # already recorded as unapplied (a replay): nothing more to do
 
-    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE, CUSTOMER_GONE)
+    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE, CUSTOMER_GONE, PROMO_UNAVAILABLE)
 
     @staticmethod
     def _decide(payment: Payment, booking: Booking) -> str:
@@ -49,8 +51,18 @@ class PaymentSettlementService:
         # The same for a customer who left: nobody is there to use the booking, so the money goes straight back.
         if booking.status.name == 'pending' and not User.objects.filter(user_id=booking.customer_id, is_active=True).exists():
             return PaymentSettlementService.CUSTOMER_GONE
-        if Payment.total_settled_for_booking(payment.booking_id) + payment.amount > booking.total_amount:
+        redemption = PromoRedemption.objects.filter(payment_id=payment.payment_id).first()
+        # The discount of a promo payment is value too: counted with its cash, so it cannot be applied on top of money that
+        # already covers the booking.
+        discount = redemption.discount_amount if redemption is not None and redemption.discount_amount else 0
+        if Payment.total_settled_for_booking(payment.booking_id) + payment.amount + discount > booking.total_amount:
             return PaymentSettlementService.OVERPAID
+        # The customer's one use of the code was already finalised on another payment (this attempt had been replaced and
+        # that one was paid first): the discount cannot be honoured twice, so this capture is refunded.
+        if redemption is not None and redemption.status != 'redeemed':
+            blocking = PromoRedemption.blocking_use_of_other_payment(redemption)
+            if blocking is not None and blocking.status == 'redeemed':
+                return PaymentSettlementService.PROMO_UNAVAILABLE
         # An unpaid booking does not hold its slot, so someone else may have paid for it first. The
         # first payment wins; this one is refunded.
         if (
@@ -68,12 +80,15 @@ class PaymentSettlementService:
             PaymentSettlementService.OVERPAID: Constants.payment_overpaid,
             PaymentSettlementService.SLOT_TAKEN: Constants.payment_slot_taken,
             PaymentSettlementService.ARTIST_GONE: Constants.payment_artist_cannot_accept,
+            PaymentSettlementService.PROMO_UNAVAILABLE: Constants.payment_promo_unavailable,
         }.get(outcome, Constants.payment_booking_closed)
 
     @staticmethod
     def _reason(outcome: str, booking_status: str) -> str:
         if outcome == PaymentSettlementService.OVERPAID:
             return 'Overpayment: captured by the gateway but exceeds the booking total; refund owed'
+        if outcome == PaymentSettlementService.PROMO_UNAVAILABLE:
+            return 'The promo code use was already taken by another payment before this one completed; refund owed'
         if outcome == PaymentSettlementService.CUSTOMER_GONE:
             return 'The customer account was deleted before this payment was captured; refund owed'
         if outcome == PaymentSettlementService.ARTIST_GONE:
@@ -92,6 +107,7 @@ class PaymentSettlementService:
         outcome = PaymentSettlementService._decide(payment, booking)
         if outcome == PaymentSettlementService.APPLIED:
             Payment.mark_paid(payment_id=payment.payment_id, gateway_payment_id=gateway_payment_id, status_id=paid_status_id)
+            PromoRedemption.claim_for_payment(payment.payment_id)
         else:
             Payment.mark_unapplied_capture(
                 payment_id=payment.payment_id, gateway_payment_id=gateway_payment_id, status_id=failed_status_id,

@@ -3,6 +3,7 @@ from django.utils import timezone
 from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.customers.models.booking import Booking, IST
 from sunndari_apps.payments.models import Payment
+from sunndari_apps.artists.models.promo_code import PromoRedemption
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
 from sunndari_apps.notifications.utils import NotificationService
 
@@ -35,6 +36,7 @@ def cancel_stale_pending_bookings() -> int:
     # artist-initiated), which already reverses them.
     for booking_id in stale_booking_ids:
         CustomerWallet.reverse_all_redemptions_for_booking(booking_id=booking_id)
+        PromoRedemption.release_unpaid_for_booking(booking_id)
 
     return updated_count
 
@@ -67,6 +69,7 @@ def mark_missed_bookings() -> int:
             # redeemed against it go back too, exactly as on every cancellation path. Without this the customer
             # got the cash back but permanently lost the coins.
             CustomerWallet.reverse_all_redemptions_for_booking(booking_id=booking['booking_id'])
+            PromoRedemption.release_unpaid_for_booking(booking['booking_id'])
             NotificationService.notify(
                 user_id=booking['customer_id'],
                 title='Booking missed',

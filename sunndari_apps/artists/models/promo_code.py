@@ -78,7 +78,8 @@ class PromoCode(models.Model):
         now = timezone.now()
         if (promo.valid_from and promo.valid_from > now) or (promo.valid_until and promo.valid_until < now):
             raise ValueError(Constants.promo_expired)
-        live = PromoRedemption.objects.filter(promo=promo, status__in=['reserved', 'redeemed'])
+        live = PromoRedemption.objects.filter(promo=promo, status__in=['reserved', 'redeemed']).exclude(
+            redemption_id__in=PromoRedemption.stale_reservations().values('redemption_id'))
         if except_booking_id is not None:
             live = live.exclude(payment__booking_id=except_booking_id)
         mine = live.filter(artist_id=artist_id) if audience == 'artist' else live.filter(customer_id=customer_id)
@@ -141,6 +142,78 @@ class PromoRedemption(models.Model):
 
     def __str__(self):
         return f"Redemption #{self.redemption_id} ({self.status})"
+
+    # ---- The customer life cycle: reserved when the payment starts, redeemed when it settles, released when it fails. ----
+
+    @staticmethod
+    def stale_cutoff():
+        """A reservation on a payment still unpaid after this long no longer counts: the customer walked away."""
+        from datetime import timedelta
+        from sunndari.config import Configurations
+        return timezone.now() - timedelta(minutes=Configurations.payment_pending_window_minutes)
+
+    @staticmethod
+    def stale_reservations():
+        """Reserved customer uses whose payment is still pending past the pending window."""
+        return PromoRedemption.objects.filter(
+            status='reserved', customer__isnull=False,
+            payment__status__name='pending', payment__created_at__lt=PromoRedemption.stale_cutoff(),
+        )
+
+    @staticmethod
+    def release_stale_reservations(promo_id: int = None, customer_id: int = None) -> int:
+        """Frees uses held by abandoned payments (idempotent). A capture that still arrives for such a payment is settled by
+        the normal rules and takes its use back (see claim_for_payment)."""
+        stale = PromoRedemption.stale_reservations()
+        if promo_id is not None:
+            stale = stale.filter(promo_id=promo_id)
+        if customer_id is not None:
+            stale = stale.filter(customer_id=customer_id)
+        return PromoRedemption.objects.filter(
+            redemption_id__in=list(stale.values_list('redemption_id', flat=True)), status='reserved',
+        ).update(status='released', updated_at=timezone.now())
+
+    @staticmethod
+    def release_for_payment(payment_id: int) -> None:
+        """The payment took no money (it failed, or its capture could not be applied): a reserved use is freed."""
+        PromoRedemption.objects.filter(payment_id=payment_id, status='reserved').update(
+            status='released', updated_at=timezone.now())
+
+    @staticmethod
+    def release_unpaid_for_booking(booking_id: int) -> None:
+        """The booking is cancelled: uses reserved by its unpaid attempts are freed. A paid payment's use is only given back
+        once its refund has gone through (release_for_refund)."""
+        PromoRedemption.objects.filter(payment__booking_id=booking_id, status='reserved').exclude(
+            payment__status__name='paid').update(status='released', updated_at=timezone.now())
+
+    @staticmethod
+    def release_for_refund(payment_id: int) -> None:
+        """The payment has been refunded: its use goes back to the customer, whether it was reserved or redeemed."""
+        PromoRedemption.objects.filter(payment_id=payment_id, status__in=['reserved', 'redeemed']).update(
+            status='released', updated_at=timezone.now())
+
+    @staticmethod
+    def blocking_use_of_other_payment(redemption: 'PromoRedemption'):
+        """The live use of the same code by the same customer on a different payment, if any."""
+        return PromoRedemption.objects.filter(
+            promo_id=redemption.promo_id, customer_id=redemption.customer_id, status__in=['reserved', 'redeemed'],
+        ).exclude(redemption_id=redemption.redemption_id).first()
+
+    @staticmethod
+    def claim_for_payment(payment_id: int) -> None:
+        """The payment is being applied as paid: its use becomes final. Idempotent. A use that had been released meanwhile
+        (the attempt was replaced, or went stale) is taken back, because the discounted amount was in fact paid; an
+        attempt that replaced it, still only reserved, gives way. Caller has checked there is no redeemed use elsewhere
+        (PaymentSettlementService._decide)."""
+        redemption = PromoRedemption.objects.filter(payment_id=payment_id).first()
+        if redemption is None or redemption.status == 'redeemed':
+            return
+        other = PromoRedemption.blocking_use_of_other_payment(redemption)
+        if other is not None:
+            PromoRedemption.objects.filter(redemption_id=other.redemption_id, status='reserved').update(
+                status='released', updated_at=timezone.now())
+        PromoRedemption.objects.filter(redemption_id=redemption.redemption_id).update(
+            status='redeemed', updated_at=timezone.now())
 
 
 class CustomerPromoCode(PromoCode):

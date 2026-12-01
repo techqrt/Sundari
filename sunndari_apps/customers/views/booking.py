@@ -11,6 +11,7 @@ from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.core.models.payment_status import PaymentStatus
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.payments.models import Payment
+from sunndari_apps.artists.models.promo_code import PromoRedemption
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
 from sunndari_apps.customers.utils import CustomersUtils
 from sunndari_apps.customers.booking_extras import BookingExtras
@@ -111,6 +112,8 @@ class BookingView:
         # fully refunds the payment above, so the customer shouldn't also permanently
         # lose the coins for a service they never received.
         CustomerWallet.reverse_all_redemptions_for_booking(booking_id=params.booking_id)
+        # A promo code held by an unpaid attempt goes back too (a paid one goes back with its refund).
+        PromoRedemption.release_unpaid_for_booking(params.booking_id)
 
         artist = ArtistProfile.get(artist_id=booking['artist_id'])
         if artist:

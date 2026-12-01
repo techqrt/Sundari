@@ -3,6 +3,7 @@ import uuid
 from django.db import models, transaction
 from django.utils import timezone
 
+from sunndari_apps.artists.models.promo_code import PromoRedemption
 from sunndari_apps.payments.gateway import RazorpayGateway
 
 logger = logging.getLogger(__name__)
@@ -406,6 +407,7 @@ class Payment(models.Model):
         payment.status_id = status_id
         payment.failure_reason = failure_reason
         payment.save()
+        PromoRedemption.release_for_payment(payment_id)
 
     @staticmethod
     def mark_unapplied_capture(payment_id: int, gateway_payment_id: str, status_id: int, failure_reason: str) -> None:
@@ -418,6 +420,7 @@ class Payment(models.Model):
             gateway_payment_id=gateway_payment_id, status_id=status_id, failure_reason=failure_reason[:300],
             refund_requested_at=now, updated_at=now,
         )
+        PromoRedemption.release_for_payment(payment_id)
 
     @staticmethod
     def _already_refunded_at_gateway(payment: 'Payment', paise: int) -> bool:
@@ -489,6 +492,7 @@ class Payment(models.Model):
             status_id=refunded_status_id, failure_reason=payment.failure_reason if keep_reason else None,
             refund_requested_at=payment.refund_requested_at or now, refund_last_attempt_at=now, updated_at=now,
         )
+        PromoRedemption.release_for_refund(payment.payment_id)
         if payment.amount > 0:
             NotificationService.notify(
                 user_id=payment.customer_id, title='Refund initiated',

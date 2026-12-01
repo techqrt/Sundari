@@ -298,6 +298,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'sunndari_apps.payments.tasks.reconcile_pending_payments',
         'schedule': 600.0,
     },
+    'release-stale-promo-reservations': {
+        'task': 'sunndari_apps.payments.tasks.release_stale_promo_reservations',
+        'schedule': 300.0,
+    },
     'expire-lapsed-coins': {
         'task': 'sunndari_apps.wallet.tasks.expire_lapsed_coins',
         # Coin batches expire on ~1-year windows, unlike the minute-scale booking-lock

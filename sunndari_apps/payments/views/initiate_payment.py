@@ -114,6 +114,8 @@ class InitiatePaymentView:
             # requests for the last use queue here and the second one sees the first one's use (SQLite has no row locks).
             PromoCode.objects.filter(code=promo_code.upper(), audience='customer').update(is_active=F('is_active'))
             Booking.objects.select_for_update().get(booking_id=params.booking_id)
+            # An abandoned attempt (on this or another booking) no longer holds this customer's use of the code.
+            PromoRedemption.release_stale_reservations(customer_id=params.user_id)
 
             pending = list(Payment.objects.select_for_update().filter(booking_id=params.booking_id, status__name='pending'))
             held = {r.payment_id: r for r in PromoRedemption.objects.select_related('promo').filter(

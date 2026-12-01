@@ -197,6 +197,7 @@ class Constants:
     announcement_message_too_long = 'The notification message must be 300 characters or fewer'
     payment_slot_taken = 'This time slot was booked by someone else before your payment completed, so the payment was not applied; it will be refunded'
     payment_slot_taken_before_pay = 'This time slot has just been booked by someone else. Please choose another time.'
+    payment_promo_unavailable = 'The promo code on this payment was already used on another payment, so it was not applied; it will be refunded'
     payment_booking_closed = 'This booking is no longer active, so the payment was not applied; it will be refunded'
     webhook_not_configured = 'Payment webhook is not configured'
     webhook_signature_invalid = 'Invalid webhook signature'
