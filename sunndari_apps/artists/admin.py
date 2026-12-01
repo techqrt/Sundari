@@ -6,7 +6,7 @@ from sunndari_apps.artists.models import (
     ArtistAvailabilitySchedule, ArtistAvailabilityBlock,
     ArtistDocument, ArtistPayoutAccount, ArtistSpeciality, ArtistReviewFeedback,
     PackageAddOn, ArtistServiceArea, ArtistSalonAddress, ArtistClientNote, BrandRequest,
-    PromoCode, PromoRedemption, ArtistRegistrationPayment,
+    PromoCode, CustomerPromoCode, PromoRedemption, ArtistRegistrationPayment,
 )
 from sunndari_apps.common.admin_columns import related_column, preview_column
 
@@ -191,25 +191,54 @@ class PricingPackageAdmin(ModelAdmin):
     artist_name = related_column('Artist', 'artist__user__name', 'artist__user__phone_number')
 
 
-@admin.register(PromoCode)
-class PromoCodeAdmin(ModelAdmin):
-    list_display = ('promo_id', 'code', 'discount_percent', 'is_active', 'valid_from', 'valid_until', 'max_redemptions', 'used')
+class PromoCodeAdminBase(ModelAdmin):
+    """The part the Artist and Customer promo-code sections share. Each section shows only its own codes and stamps
+    the audience when a code is created; the audience is not editable afterwards, so a code never moves between them."""
+    audience = None
     list_filter = ('is_active',)
     search_fields = ('code',)
     readonly_fields = ('created_at', 'updated_at')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(audience=self.audience)
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.audience = self.audience
+        super().save_model(request, obj, form, change)
 
     @admin.display(description='Used')
     def used(self, obj):
         return obj.redemptions.filter(status__in=['reserved', 'redeemed']).count()
 
 
+@admin.register(PromoCode)
+class PromoCodeAdmin(PromoCodeAdminBase):
+    """Artist promo codes: a discount on the artist registration fee."""
+    audience = 'artist'
+    list_display = ('promo_id', 'code', 'discount_percent', 'is_active', 'valid_from', 'valid_until', 'max_redemptions', 'used')
+    exclude = ('show_in_app',)
+
+
+@admin.register(CustomerPromoCode)
+class CustomerPromoCodeAdmin(PromoCodeAdminBase):
+    """Customer promo codes: a discount on a booking payment. 'Show in app' lists the code for customers; a code
+    that is not listed still works when it is typed in."""
+    audience = 'customer'
+    list_display = (
+        'promo_id', 'code', 'discount_percent', 'is_active', 'show_in_app', 'valid_from', 'valid_until', 'max_redemptions', 'used',
+    )
+    list_filter = ('is_active', 'show_in_app')
+
+
 @admin.register(PromoRedemption)
 class PromoRedemptionAdmin(ModelAdmin):
-    list_display = ('redemption_id', 'promo', 'artist_name', 'status', 'created_at')
-    list_filter = ('status',)
-    search_fields = ('promo__code',) + ARTIST_SEARCH
-    list_select_related = ('promo', 'artist__user')
+    list_display = ('redemption_id', 'promo', 'artist_name', 'customer_name', 'status', 'discount_amount', 'created_at')
+    list_filter = ('status', 'promo__audience')
+    search_fields = ('promo__code', 'customer__name', 'customer__phone_number') + ARTIST_SEARCH
+    list_select_related = ('promo', 'artist__user', 'customer')
     artist_name = related_column('Artist', 'artist__user__name', 'artist__user__phone_number')
+    customer_name = related_column('Customer', 'customer__name', 'customer__phone_number')
 
 
 @admin.register(ArtistRegistrationPayment)

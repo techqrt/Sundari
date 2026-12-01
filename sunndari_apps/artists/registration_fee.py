@@ -42,7 +42,7 @@ class RegistrationFee:
     def find_promo(code: str, artist_id: int) -> PromoCode:
         """The promo code if this artist may use it now; otherwise a ValueError saying why. The checks are
         advisory here (nothing is recorded); the redemption itself is made under a lock when payment starts."""
-        promo = PromoCode.objects.filter(code=(code or '').strip().upper(), is_active=True).first()
+        promo = PromoCode.objects.filter(code=(code or '').strip().upper(), is_active=True, audience='artist').first()
         if promo is None:
             raise ValueError(Constants.promo_invalid)
         now = timezone.now()
