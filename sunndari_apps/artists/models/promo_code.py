@@ -1,7 +1,15 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
+
+from sunndari.constants import Constants
+
+# The smallest amount Razorpay will create an order for (₹1). A discount that would leave less than this, but more than
+# nothing, cannot be charged and is refused.
+GATEWAY_MINIMUM = Decimal('1.00')
 
 
 class PromoCode(models.Model):
@@ -48,6 +56,37 @@ class PromoCode(models.Model):
     def save(self, *args, **kwargs):
         self.code = (self.code or '').strip().upper()
         super().save(*args, **kwargs)
+
+    @staticmethod
+    def discount_amount(amount, percent) -> Decimal:
+        """amount x percent / 100, rounded half-up to 2 places. The one place a discount is worked out, for the artist
+        registration fee and for a customer's booking alike; only the server's own figures are ever passed in."""
+        return (Decimal(amount) * Decimal(percent or 0) / Decimal(100)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+    @staticmethod
+    def find_usable(
+        code: str, audience: str, artist_id: int = None, customer_id: int = None, except_booking_id: int = None,
+    ) -> 'PromoCode':
+        """The promo code if this artist (audience 'artist') or customer (audience 'customer') may use it now; otherwise a
+        ValueError saying why. Matched case-insensitively, and only among the codes of that audience. The checks are
+        advisory here (nothing is recorded); the use itself is reserved under a lock when payment starts. For a customer,
+        a use already held on `except_booking_id` itself is not counted: the customer coming back to the same booking
+        (a failed or abandoned attempt) must be able to apply the code again."""
+        promo = PromoCode.objects.filter(code=(code or '').strip().upper(), is_active=True, audience=audience).first()
+        if promo is None:
+            raise ValueError(Constants.promo_invalid)
+        now = timezone.now()
+        if (promo.valid_from and promo.valid_from > now) or (promo.valid_until and promo.valid_until < now):
+            raise ValueError(Constants.promo_expired)
+        live = PromoRedemption.objects.filter(promo=promo, status__in=['reserved', 'redeemed'])
+        if except_booking_id is not None:
+            live = live.exclude(payment__booking_id=except_booking_id)
+        mine = live.filter(artist_id=artist_id) if audience == 'artist' else live.filter(customer_id=customer_id)
+        if mine.exists():
+            raise ValueError(Constants.promo_already_used)
+        if promo.max_redemptions is not None and live.count() >= promo.max_redemptions:
+            raise ValueError(Constants.promo_fully_redeemed)
+        return promo
 
 
 class PromoRedemption(models.Model):

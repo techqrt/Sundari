@@ -52,6 +52,8 @@ class Constants:
     promo_fully_redeemed = 'This promo code has been fully redeemed'
     promo_not_applicable = 'This promo code cannot be applied to the registration fee'
     promo_applied = 'Promo code applied'
+    promo_not_applicable_booking = 'This promo code cannot be applied to this booking'
+    promo_advance_booking = 'Promo codes cannot be used on a booking with the advance payment option yet'
     registration_payment_initiated = 'Registration payment initiated. Complete payment using the returned order reference.'
     registration_payment_reused = 'A registration payment is already open; reusing it.'
     registration_payment_not_applied = 'This payment could not be applied to your registration, so it will be refunded'

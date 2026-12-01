@@ -283,13 +283,20 @@ class Payment(models.Model):
         refunded, never counts as settled."""
         from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
 
+        from sunndari_apps.artists.models.promo_code import PromoRedemption
+
         cash_paid = Payment.total_paid_for_booking(booking_id=booking_id)
         redeemed_value = CoinTransaction.objects.filter(
             transaction_type='REDEMPTION',
             payment__booking_id=booking_id,
             payment__status__name='paid',
         ).aggregate(models.Sum('rupee_equivalent'))['rupee_equivalent__sum'] or 0
-        return cash_paid + redeemed_value
+        # A promo code's discount is value applied to the booking in the same way, once the payment it came with is paid:
+        # the customer paid the rest in cash. A released use (the booking was cancelled) no longer counts.
+        promo_value = PromoRedemption.objects.filter(
+            payment__booking_id=booking_id, payment__status__name='paid', status__in=['reserved', 'redeemed'],
+        ).aggregate(models.Sum('discount_amount'))['discount_amount__sum'] or 0
+        return cash_paid + redeemed_value + promo_value
 
     @staticmethod
     def record_declared_balance(
@@ -309,8 +316,10 @@ class Payment(models.Model):
     @staticmethod
     def settled_totals(booking_ids) -> dict:
         """total_settled_for_booking() for many bookings in two queries: {booking_id: settled}, bookings with nothing
-        settled left out. Same meaning: cash paid plus the rupee value of coins redeemed on a payment that succeeded."""
+        settled left out. Same meaning: cash paid plus the rupee value of coins redeemed and the discount of a promo code
+        used on a payment that succeeded."""
         from decimal import Decimal
+        from sunndari_apps.artists.models.promo_code import PromoRedemption
         from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
 
         totals = {}
@@ -321,6 +330,10 @@ class Payment(models.Model):
         for booking_id, value in CoinTransaction.objects.filter(
             transaction_type='REDEMPTION', payment__booking_id__in=booking_ids, payment__status__name='paid',
         ).values('payment__booking_id').annotate(total=models.Sum('rupee_equivalent')).values_list('payment__booking_id', 'total'):
+            totals[booking_id] = totals.get(booking_id, Decimal('0')) + (value or Decimal('0'))
+        for booking_id, value in PromoRedemption.objects.filter(
+            payment__booking_id__in=booking_ids, payment__status__name='paid', status__in=['reserved', 'redeemed'],
+        ).values('payment__booking_id').annotate(total=models.Sum('discount_amount')).values_list('payment__booking_id', 'total'):
             totals[booking_id] = totals.get(booking_id, Decimal('0')) + (value or Decimal('0'))
         return totals
 

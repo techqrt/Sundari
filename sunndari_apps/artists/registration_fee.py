@@ -1,17 +1,11 @@
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db.models import Q
-from django.utils import timezone
-
 from sunndari.config import Configurations
 from sunndari.constants import Constants
-from sunndari_apps.artists.models.promo_code import PromoCode, PromoRedemption
+from sunndari_apps.artists.models.promo_code import GATEWAY_MINIMUM, PromoCode
 from sunndari_apps.artists.models.registration_payment import ArtistRegistrationPayment
 
 CENT = Decimal('0.01')
-# The smallest amount Razorpay will create an order for (₹1). A discount that would leave less than this,
-# but more than nothing, cannot be charged and is refused.
-GATEWAY_MINIMUM = Decimal('1.00')
 
 
 class RegistrationFee:
@@ -28,7 +22,7 @@ class RegistrationFee:
         """discount = fee x percent / 100 and payable = fee - discount, each rounded half-up to 2 places."""
         fee = RegistrationFee.fee()
         percent = Decimal(discount_percent or 0)
-        discount = (fee * percent / Decimal(100)).quantize(CENT, rounding=ROUND_HALF_UP)
+        discount = PromoCode.discount_amount(fee, percent)
         return {'fee': fee, 'discount_percent': percent, 'discount': discount, 'payable': fee - discount}
 
     @staticmethod
@@ -42,18 +36,7 @@ class RegistrationFee:
     def find_promo(code: str, artist_id: int) -> PromoCode:
         """The promo code if this artist may use it now; otherwise a ValueError saying why. The checks are
         advisory here (nothing is recorded); the redemption itself is made under a lock when payment starts."""
-        promo = PromoCode.objects.filter(code=(code or '').strip().upper(), is_active=True, audience='artist').first()
-        if promo is None:
-            raise ValueError(Constants.promo_invalid)
-        now = timezone.now()
-        if (promo.valid_from and promo.valid_from > now) or (promo.valid_until and promo.valid_until < now):
-            raise ValueError(Constants.promo_expired)
-        live = PromoRedemption.objects.filter(promo=promo, status__in=['reserved', 'redeemed'])
-        if live.filter(artist_id=artist_id).exists():
-            raise ValueError(Constants.promo_already_used)
-        if promo.max_redemptions is not None and live.count() >= promo.max_redemptions:
-            raise ValueError(Constants.promo_fully_redeemed)
-        return promo
+        return PromoCode.find_usable(code, 'artist', artist_id=artist_id)
 
     @staticmethod
     def quote(artist_id: int, promo_code: str = None) -> dict:
