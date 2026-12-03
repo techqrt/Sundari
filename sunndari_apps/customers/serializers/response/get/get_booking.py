@@ -65,7 +65,12 @@ class BookingSerializer(serializers.Serializer):
     endTime = serializers.TimeField()
     statusId = serializers.IntegerField()
     totalAmount = serializers.DecimalField(max_digits=10, decimal_places=2)
-    # totalAmount = package + add-ons + travelFee (computed server-side at booking time)
+    # totalAmount = package + add-ons + travelFee (computed server-side at booking time). In CUSTOMER responses a promo code
+    # (being paid with, or paid with) is already taken off it; originalAmount is then the price before the code.
+    # The three fields below are customer responses only
+    originalAmount = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+    discountAmount = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)   # "0.00" without a code
+    promoCode = serializers.CharField(allow_null=True, required=False)   # send it again when retrying the payment
     travelFee = serializers.DecimalField(max_digits=8, decimal_places=2, required=False)
     addOns = serializers.ListField(child=BookingAddOnSerializer(), required=False)
     # Artist-side only (never present in customer responses)

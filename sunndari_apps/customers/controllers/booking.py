@@ -19,7 +19,7 @@ from sunndari_apps.customers.serializers.request.get.get_completion_proof import
 class BookingController:
 
     @extend_schema(
-        description="Get a single booking belonging to the logged-in customer. Optional filter_key=paymentStatus with filter_value paid|unpaid returns it only if it matches (otherwise 'booking not found').",
+        description="Get a single booking belonging to the logged-in customer. Optional filter_key=paymentStatus with filter_value paid|unpaid returns it only if it matches (otherwise 'booking not found'). totalAmount (also in paymentSummary) is what the customer pays: a promo code that is being paid with, or was paid with, is already taken off; originalAmount, discountAmount and promoCode show it.",
         parameters=GetBookingSerializer.get_parameters(),
         responses=SwaggerPage.response(response=BookingResponseSerializer),
         tags=['Customers - Booking'],
@@ -31,7 +31,7 @@ class BookingController:
         return BookingView().get_extract(params=request.params)
 
     @extend_schema(
-        description="List all bookings for the logged-in customer. filter_key=paymentStatus with filter_value=paid returns only paid bookings, filter_value=unpaid only unpaid ones.",
+        description="List all bookings for the logged-in customer. filter_key=paymentStatus with filter_value=paid returns only paid bookings, filter_value=unpaid only unpaid ones. totalAmount (also in paymentSummary) is what the customer pays: a promo code that is being paid with, or was paid with, is already taken off; originalAmount, discountAmount and promoCode show it. Sorting and filtering by totalAmount use the price before any promo code.",
         parameters=SwaggerPage.get_all_parameters(),
         responses=SwaggerPage.response(response=BookingResponseGetAllSerializer),
         tags=['Customers - Booking'],

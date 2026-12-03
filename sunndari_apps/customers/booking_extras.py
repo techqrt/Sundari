@@ -5,6 +5,7 @@ from sunndari_apps.customers.models.booking_addon import BookingAddOn
 from sunndari_apps.core.models.booking_status import BookingStatus
 from sunndari_apps.users.models.customer_address import CustomerAddress
 from sunndari_apps.payments.models import Payment
+from sunndari_apps.artists.models.promo_code import PromoRedemption
 from sunndari_apps.customers.models.completion_proof import BookingCompletionProof
 
 
@@ -23,6 +24,9 @@ class BookingExtras:
         'travelMinutesBefore': 'travel_minutes_before',
         'returnBufferMinutes': 'return_buffer_minutes',
     }
+    # Customer only: the price before a promo code, what the code takes off and which code. totalAmount is then what the
+    # customer pays; the stored total, which the artist sees and earnings are worked out from, is never changed.
+    PROMO_COLUMNS = ('originalAmount', 'discountAmount', 'promoCode')
     ADDONS_COLUMN = 'addOns'
     ADDRESS_COLUMN = 'address'          # the booking's full address, shown to its customer and its artist
     SALON_COLUMN = 'salonAddress'       # In-Salon bookings: the salon as it was when booked (null for other types)
@@ -34,7 +38,8 @@ class BookingExtras:
 
     @classmethod
     def extra_names(cls, for_artist: bool) -> set:
-        return set((cls.ARTIST_COLUMNS if for_artist else cls.CUSTOMER_COLUMNS)) | {cls.ADDONS_COLUMN, cls.ADDRESS_COLUMN, cls.SALON_COLUMN, cls.PAYMENT_COLUMN, cls.LABEL_COLUMN, cls.PROOF_COLUMN, cls.SUMMARY_COLUMN}
+        promo = set() if for_artist else set(cls.PROMO_COLUMNS)
+        return promo | set((cls.ARTIST_COLUMNS if for_artist else cls.CUSTOMER_COLUMNS)) | {cls.ADDONS_COLUMN, cls.ADDRESS_COLUMN, cls.SALON_COLUMN, cls.PAYMENT_COLUMN, cls.LABEL_COLUMN, cls.PROOF_COLUMN, cls.SUMMARY_COLUMN}
 
     @classmethod
     def split_columns(cls, columns: list, for_artist: bool):
@@ -122,6 +127,7 @@ class BookingExtras:
         proofs = dict(BookingCompletionProof.objects.filter(booking_id__in=booking_ids).values_list('booking_id', 'updated_at'))
         proof_route = '/artists/bookings/completion_proof/file/' if for_artist else '/customers/bookings/completion_proof/file/'
         settled = Payment.settled_totals(booking_ids)
+        promos = {} if for_artist else PromoRedemption.shown_on_bookings(booking_ids)
         payment_names = {}
         for booking_id, name in Payment.objects.filter(booking_id__in=booking_ids).values_list('booking_id', 'status__name'):
             payment_names.setdefault(booking_id, set()).add(name)
@@ -161,8 +167,25 @@ class BookingExtras:
             # claim money that has not been received. A full-payment booking keeps the old meaning exactly.
             if row.get('payment_option') == 'advance' and payment_status == 'paid' and paid_so_far < row['total_amount']:
                 payment_status = 'partially_paid'
+            summary_row, summary_paid = row, paid_so_far
+            if not for_artist:
+                promo = promos.get(raw['booking_id'])
+                # A discount still being paid for is meaningless once money has settled the booking some other way.
+                if promo and not promo['settled'] and paid_so_far > 0:
+                    promo = None
+                discount = promo['discount'] if promo else Decimal('0')
+                payable = row['total_amount'] - discount
+                # What is shown as paid is money (and coins) only: the discount is already off the total.
+                summary_row = {**row, 'total_amount': payable}
+                summary_paid = paid_so_far - discount if promo and promo['settled'] else paid_so_far
+                if 'totalAmount' in data:
+                    data['totalAmount'] = cls._money(payable)
+                shown = (cls._money(row['total_amount']), cls._money(discount), promo['code'] if promo else None)
+                for name, value in zip(cls.PROMO_COLUMNS, shown):
+                    if wanted is None or name in wanted:
+                        data[name] = value
             if wanted is None or cls.SUMMARY_COLUMN in wanted:
-                data[cls.SUMMARY_COLUMN] = cls.payment_summary(row, paid_so_far)
+                data[cls.SUMMARY_COLUMN] = cls.payment_summary(summary_row, summary_paid)
             if wanted is None or cls.PAYMENT_COLUMN in wanted:
                 data[cls.PAYMENT_COLUMN] = payment_status
             if wanted is None or cls.LABEL_COLUMN in wanted:

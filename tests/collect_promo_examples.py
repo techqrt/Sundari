@@ -64,6 +64,7 @@ class CollectPromoExamples(PromoFixture, TestCase):
         c.post(INITIATE, {'booking_id': b, 'promo_code': 'SAVE10', 'redemption_tier_id': 1}, format='json')
         c.post(INITIATE, {'booking_id': b, 'promo_code': 'SAVE10', 'amount': 500}, format='json')
         order_id, paise = paid.data['data']['gateway_order_id'], paid.data['data']['amount']
+        c.get('/customers/bookings/get/', {'booking_id': b})                                # while the payment is open
         self._gateway_says_paid(order_id, paise)
         self._verify(order_id)
         c.get('/customers/bookings/get/', {'booking_id': b})
@@ -78,6 +79,7 @@ class CollectPromoExamples(PromoFixture, TestCase):
         c.post(INITIATE, {'booking_id': other, 'promo_code': 'FREE'}, format='json')
         # Cancelling the paid booking refunds it and gives the use back.
         c.put('/customers/bookings/cancel/', {'booking_id': b}, format='json')
+        c.get('/customers/bookings/get/', {'booking_id': b})                                # after the refund
         again = self.second_booking_at('15:00:00')
         c.post('/customers/promo/validate/', {'booking_id': again, 'promo_code': 'SAVE10'}, format='json')
 

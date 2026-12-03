@@ -8,7 +8,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "02-12-26",
+   "booking_date": "09-12-26",
    "start_time": "10:00:00"
   },
   "params": null,
@@ -189,7 +189,7 @@
    "data": {
     "payment_id": 1,
     "gateway_order_id": "order_payment_1",
-    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "razorpay_key_id": "rzp_test_<key_id>",
     "amount": 200000,
     "currency": "INR"
    }
@@ -214,7 +214,7 @@
    "data": {
     "payment_id": 2,
     "gateway_order_id": "order_payment_2",
-    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "razorpay_key_id": "rzp_test_<key_id>",
     "amount": 180000,
     "currency": "INR",
     "promo_code": "SAVE10",
@@ -243,7 +243,7 @@
    "data": {
     "payment_id": 2,
     "gateway_order_id": "order_payment_2",
-    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "razorpay_key_id": "rzp_test_<key_id>",
     "amount": 180000,
     "currency": "INR",
     "promo_code": "SAVE10",
@@ -300,6 +300,71 @@
   "cache": ""
  },
  {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 2,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": 1,
+    "bookingDate": "2026-12-09",
+    "startTime": "10:00:00",
+    "endTime": "11:00:00",
+    "statusId": 1,
+    "totalAmount": "1800.00",
+    "notes": null,
+    "cancelledBy": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-12-03T05:46:29.313611+00:00",
+    "createdAt": "2026-12-03T05:31:29.313603+00:00",
+    "updatedAt": "2026-12-03T05:31:29.314159+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 1,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": null,
+    "originalAmount": "2000.00",
+    "discountAmount": "200.00",
+    "promoCode": "SAVE10",
+    "paymentSummary": {
+     "totalAmount": "1800.00",
+     "paymentOption": "full",
+     "advanceAmount": null,
+     "paidAmount": "0.00",
+     "balanceDue": "1800.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "unpaid",
+    "statusLabel": "Pending",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
   "method": "POST",
   "path": "/customers/payments/verify/",
   "query": null,
@@ -339,17 +404,17 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": 1,
-    "bookingDate": "2026-12-02",
+    "bookingDate": "2026-12-09",
     "startTime": "10:00:00",
     "endTime": "11:00:00",
     "statusId": 1,
-    "totalAmount": "2000.00",
+    "totalAmount": "1800.00",
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
-    "expiresAt": "2026-12-01T13:14:23.934507+00:00",
-    "createdAt": "2026-12-01T12:59:23.934495+00:00",
-    "updatedAt": "2026-12-01T12:59:23.935372+00:00",
+    "expiresAt": "2026-12-03T05:46:29.313611+00:00",
+    "createdAt": "2026-12-03T05:31:29.313603+00:00",
+    "updatedAt": "2026-12-03T05:31:29.314159+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
@@ -364,11 +429,14 @@
      "pinCode": "122001"
     },
     "completionProof": null,
+    "originalAmount": "2000.00",
+    "discountAmount": "200.00",
+    "promoCode": "SAVE10",
     "paymentSummary": {
-     "totalAmount": "2000.00",
+     "totalAmount": "1800.00",
      "paymentOption": "full",
      "advanceAmount": null,
-     "paidAmount": "2000.00",
+     "paidAmount": "1800.00",
      "balanceDue": "0.00",
      "balanceStatus": null
     },
@@ -388,7 +456,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "02-12-26",
+   "booking_date": "09-12-26",
    "start_time": "12:00:00",
    "address_id": 1
   },
@@ -560,6 +628,71 @@
   "cache": ""
  },
  {
+  "method": "GET",
+  "path": "/customers/bookings/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "booking_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "bookingId": 1,
+    "customerId": 2,
+    "artistId": 1,
+    "subCategoryId": 1,
+    "packageId": 1,
+    "locationTypeId": 1,
+    "addressId": 1,
+    "bookingDate": "2026-12-09",
+    "startTime": "10:00:00",
+    "endTime": "11:00:00",
+    "statusId": 5,
+    "totalAmount": "1800.00",
+    "notes": null,
+    "cancelledBy": "customer",
+    "cancellationReason": null,
+    "expiresAt": null,
+    "createdAt": "2026-12-03T05:31:29.313603+00:00",
+    "updatedAt": "2026-12-03T05:31:29.395500+00:00",
+    "onMyWayAt": null,
+    "arrivedAt": null,
+    "serviceStartedAt": null,
+    "serviceCompletedAt": null,
+    "travelFee": "0.00",
+    "addOns": [],
+    "address": {
+     "addressId": 1,
+     "addressLine1": "12 Test Street",
+     "addressLine2": null,
+     "city": "Gurugram",
+     "pinCode": "122001"
+    },
+    "completionProof": null,
+    "originalAmount": "2000.00",
+    "discountAmount": "200.00",
+    "promoCode": "SAVE10",
+    "paymentSummary": {
+     "totalAmount": "1800.00",
+     "paymentOption": "full",
+     "advanceAmount": null,
+     "paidAmount": "0.00",
+     "balanceDue": "1800.00",
+     "balanceStatus": null
+    },
+    "paymentStatus": "refunded",
+    "statusLabel": "Cancelled",
+    "salonAddress": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
   "method": "POST",
   "path": "/customers/bookings/create/",
   "query": null,
@@ -567,7 +700,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "02-12-26",
+   "booking_date": "09-12-26",
    "start_time": "15:00:00",
    "address_id": 1
   },

@@ -174,6 +174,41 @@ class PromoRedemption(models.Model):
         ).update(status='released', updated_at=timezone.now())
 
     @staticmethod
+    def shown_on_bookings(booking_ids) -> dict:
+        """The discount the customer sees on each of these bookings: {booking_id: {'discount', 'code', 'settled'}}, bookings
+        without one left out. One query.
+
+        A payment that succeeded keeps its discount, also after a refund: that is what was charged. Otherwise a discount
+        shows while it is being paid: the booking's NEWEST pending payment holds a reserved use that is not yet stale (a
+        newer payment without a code charges the full price, so it hides it). A failed or refused capture shows nothing.
+        'settled' says the discount is part of Payment.settled_totals() for the booking."""
+        from sunndari_apps.payments.models import Payment
+        charged, newest_pending = {}, {}
+        rows = Payment.objects.filter(
+            models.Q(status__name='pending')
+            | models.Q(paid_at__isnull=False, status__name__in=['paid', 'refunded', 'partially_refunded'],
+                       promo_redemption__isnull=False),
+            booking_id__in=booking_ids,
+        ).order_by('payment_id').values(
+            'booking_id', 'status__name', 'created_at', 'promo_redemption__status',
+            'promo_redemption__discount_amount', 'promo_redemption__promo__code',
+        )
+        for row in rows:
+            (newest_pending if row['status__name'] == 'pending' else charged)[row['booking_id']] = row
+        cutoff = PromoRedemption.stale_cutoff()
+        reserved = {
+            booking_id: row for booking_id, row in newest_pending.items()
+            if row['promo_redemption__status'] == 'reserved' and row['created_at'] >= cutoff
+        }
+        return {
+            booking_id: {
+                'discount': row['promo_redemption__discount_amount'], 'code': row['promo_redemption__promo__code'],
+                'settled': row['status__name'] == 'paid' and row['promo_redemption__status'] in ('reserved', 'redeemed'),
+            }
+            for booking_id, row in {**reserved, **charged}.items()
+        }
+
+    @staticmethod
     def release_for_payment(payment_id: int) -> None:
         """The payment took no money (it failed, or its capture could not be applied): a reserved use is freed."""
         PromoRedemption.objects.filter(payment_id=payment_id, status='reserved').update(

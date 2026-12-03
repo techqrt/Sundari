@@ -150,14 +150,24 @@ def cancel_card():
 
 
 def booking_card():
-    booking = find('GET', '/customers/bookings/get/', 200)
-    shown = only_keys(booking, 'bookingId', 'totalAmount', 'paymentSummary')
+    started, paid, refunded = G.calls('GET', '/customers/bookings/get/', 200)[:3]
+    keys = ('bookingId', 'totalAmount', 'originalAmount', 'discountAmount', 'promoCode', 'paymentStatus', 'paymentSummary')
+    samples = ''.join(
+        G.resp_sample(only_keys(call, *keys), title=f'Response · 200 · {label} (only the amount fields)', open_=opened)
+        for call, label, opened in ((started, 'payment started', True), (paid, 'paid', False), (refunded, 'cancelled and refunded', False)))
     return G.card(
         'GET', '/customers/bookings/get/',
-        'Unchanged. The booking is read exactly as before; a booking paid with a code shows <code>paidAmount</code> equal to the full <code>totalAmount</code>, because the discount counts as paid value.',
+        '<code>totalAmount</code> is now <b>what the customer pays</b>: a promo code that is being paid with, or was paid with, is already taken off. The same applies to every booking in <code>GET /customers/bookings/get_all/</code>. The artist&#39;s booking calls are unchanged.',
         'Customer', 'changed',
-        G.before_now([('Fields', 'The same', '<b>No new fields.</b> The booking does not say a promo was used or how much it saved. Keep the discount from the payment response if the app wants to show &ldquo;you saved ₹200&rdquo;')])
-        + G.req_sample(booking, title='Request') + G.resp_sample(shown, title='Response · 200 (only the fields this feature touches)', open_=True))
+        G.before_now([('totalAmount and paymentSummary.totalAmount', 'The price before the code', '<b>The price after the code</b>'),
+                      ('paymentSummary.paidAmount', 'Included the discount', 'Only money (and coins) paid'),
+                      ('originalAmount, discountAmount, promoCode', 'Not sent', 'Always sent: <code>"0.00"</code> and <code>null</code> without a code')])
+        + G.fields([('totalAmount', 'string', 'always', 'What the customer pays. <b>Do not subtract the discount from it again.</b>'),
+                    ('originalAmount', 'string', 'always', 'The price before any code.'),
+                    ('discountAmount', 'string', 'always', 'What the code takes off; <code>"0.00"</code> without one.'),
+                    ('promoCode', 'string | null', 'always', 'The code behind the discount.')], first='Field')
+        + G.req_sample(started, title='Request') + samples
+        + G.callout('The discount shows from the moment the payment is started. It goes away if the payment fails, if the customer starts again without the code (also through a group checkout), or about 30 minutes after an unpaid start. A refunded booking keeps showing what had been charged. Sorting and filtering the list by <code>totalAmount</code> still use the price before the code, and so does the live booking document in Firestore: read prices from these calls.'))
 
 
 def build():
@@ -221,7 +231,8 @@ def build():
         <li><b>Changing the code.</b> If the customer changes or removes the code and pays again, just call initiate again: the earlier attempt is replaced and its code freed. Do not wait for the first order to expire.</li>
         <li><b>A code that is refused</b> comes back as a 400 whose <code>message</code> says why. Show it as it is.</li>
         <li><b>An abandoned payment frees the code</b> after about 30 minutes, so a customer who closes the app can use it again. They can also start a new payment on the same booking straight away.</li>
-        <li><b>The booking does not show the discount.</b> A booking paid with a code has <code>paidAmount</code> = <code>totalAmount</code>. If the app wants to say &ldquo;you saved ₹200&rdquo;, keep <code>discount_amount</code> from the initiate response.</li>
+        <li><b>The booking shows the discount.</b> <code>totalAmount</code> is already the amount to pay; show <code>originalAmount</code> struck through and <code>discountAmount</code> as the saving. Never subtract the discount yourself.</li>
+        <li><b>Retrying a payment:</b> send the booking&#39;s <code>promoCode</code> as <code>promo_code</code> again. A payment started without it charges the full price.</li>
         <li><b>Do not store codes.</b> The list changes: ask the server each time the payment screen opens.</li>
       </ol>
     </section>

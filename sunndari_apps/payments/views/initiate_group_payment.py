@@ -16,6 +16,7 @@ from sunndari_apps.payments.dataclasses.request.create.initiate_group_payment im
 from sunndari_apps.wallet.models.redemption_tier import RedemptionTier
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
 from sunndari.constants import Constants
+from sunndari_apps.payments.views.initiate_payment import InitiatePaymentView
 
 
 class InitiateGroupPaymentView:
@@ -86,6 +87,10 @@ class InitiateGroupPaymentView:
         total_amount = sum(entry['charge_amount'] for entry in entries)
 
         with transaction.atomic():
+            # These bookings are now being paid without a code: an earlier promo attempt on any of them is replaced, so the
+            # code is not left locked (as when a single booking is paid without one).
+            for entry in entries:
+                InitiatePaymentView()._release_open_promo_attempts(entry['booking']['booking_id'])
             order_id = PaymentOrder().create(
                 customer_id=params.user_id, total_amount=total_amount, status_id=pending_status.status_id,
             )
