@@ -40,7 +40,7 @@ class PublicArtistView:
         portfolio = [
             {'fileUrl': absolute_file_url(Portfolio._meta.get_field('file'), item['file'], present_url),
              'mediaType': item['media_type'], 'caption': item['caption']}
-            for item in Portfolio.objects.filter(artist_id=artist.artist_id, is_active=True, is_work_sample=False, processing_status='ready')
+            for item in Portfolio.objects.filter(artist_id=artist.artist_id, **Portfolio.public_filter())
             .order_by('sort_order', 'portfolio_id').values('file', 'media_type', 'caption')
         ]
         data = {

@@ -74,6 +74,12 @@ class Portfolio(models.Model):
         return f"Portfolio #{self.portfolio_id} (Artist #{self.artist_id})"
 
     @staticmethod
+    def public_filter() -> dict:
+        """Lookups that keep only what anyone other than the owner may see: approved by an admin, switched on, not an
+        onboarding work sample, and (for a video) processed."""
+        return {'approval_status__name': 'approved', 'is_active': True, 'is_work_sample': False, 'processing_status': 'ready'}
+
+    @staticmethod
     def count_active(artist_id: int) -> int:
         return Portfolio.objects.filter(artist_id=artist_id, is_active=True, is_work_sample=False).count()
 
@@ -163,8 +169,11 @@ class Portfolio(models.Model):
         include_work_samples: bool = True,
         only_active: bool = False,
         only_ready: bool = False,
+        only_public: bool = False,
     ) -> list:
         data = Portfolio.objects.filter(artist_id=artist_id)
+        if only_public:
+            data = data.filter(**Portfolio.public_filter())
         if only_active:
             data = data.filter(is_active=True)
         if only_ready:

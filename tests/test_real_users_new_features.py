@@ -13,12 +13,14 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from rest_framework.test import APIClient
 
-from sunndari_apps.artists.models import Portfolio, PromoRedemption
+from sunndari_apps.artists.models import ArtistProfile, Portfolio, PromoRedemption
 from sunndari_apps.core.models.approval_status import ApprovalStatus
 from sunndari_apps.customers.models import Booking
 from sunndari_apps.payments.models import Payment
 from tests.booking_address import address_for
+from tests.test_artist_details_extension import Base as ArtistPageBase, DETAIL, LISTING
 from tests.test_customer_promo_lifecycle import LifeCycleBase
 from tests.test_video_pipeline import VideoBase
 
@@ -200,3 +202,64 @@ class RacingTheVideoJobTest(VideoBase):
         self.client.post(url, {'action': 'reject_selected', '_selected_action': [waiting.pk]}, follow=True)
         waiting.refresh_from_db()
         self.assertEqual(waiting.approval_status.name, 'rejected')
+
+
+class PokingAtHiddenThingsTest(ArtistPageBase):
+    """5. Junk and clever parameters: refused or ignored, never a crash, never a hidden item."""
+
+    def setUp(self):
+        super().setUp()
+        self.package(makeup_type='HD', brands=['A'])
+        self.shown = self.item()
+        self.hidden = self.item('pending', caption='hidden-one')
+
+    def assert_only_the_approved(self, resp, what):
+        self.assertLess(resp.status_code, 500, (what, resp.content))
+        if resp.status_code == 200:
+            self.assertNotIn(self.hidden.pk, [row['portfolioId'] for row in resp.data['data']['data']], what)
+
+    def test_no_listing_parameter_brings_back_a_hidden_item(self):
+        pending_id = ApprovalStatus.objects.get(name='pending').pk
+        for params in ({'filter_key': 'isActive', 'filter_value': 'True'}, {'filter_key': 'approvalStatusId', 'filter_value': str(pending_id)},
+                       {'filter_key': 'isWorkSample', 'filter_value': 'False'}, {'filter_key': 'approval_status__name', 'filter_value': 'pending'},
+                       {'sort_by': 'approvalStatusId'}, {'sort_by': "x'; DROP TABLE portfolios;--"}, {'search_key': 'hidden'},
+                       {'values': 'portfolioId,fileUrl'}, {'values': 'nonsense'}, {'page_num': 999}, {'limit': -1}, {'limit': 10 ** 12},
+                       {'only_public': 'false'}, {'include_work_samples': 'true'}):
+            with self.subTest(params=params):
+                self.assert_only_the_approved(self.client_.get(LISTING, {'artist_id': self.profile.artist_id, **params}), params)
+
+    def test_junk_artist_ids_are_refused_cleanly(self):
+        for artist_id in ('abc', '', '-1', '0', '1.5', str(10 ** 30), "1 OR 1=1", '999999'):
+            for url in (DETAIL, LISTING):
+                with self.subTest(artist_id=artist_id, url=url):
+                    resp = self.client_.get(url, {'artist_id': artist_id})
+                    self.assertLess(resp.status_code, 500, resp.content)
+                    if url == DETAIL:
+                        self.assertEqual(resp.status_code, 400)
+
+    def test_an_artist_customers_cannot_see_reveals_nothing_through_the_new_fields(self):
+        for change in ({'is_accepting_bookings': False}, {'accepting_locked_by_admin': True},
+                       {'approval_status': ApprovalStatus.objects.get(name='pending')}):
+            with self.subTest(change=list(change)):
+                before = ArtistProfile.objects.filter(pk=self.profile.pk).values(*change).get()
+                ArtistProfile.objects.filter(pk=self.profile.pk).update(**change)
+                for url in (DETAIL, LISTING):
+                    self.assertEqual(self.client_.get(url, {'artist_id': self.profile.artist_id}).status_code, 400)
+                restore = {('approval_status_id' if k == 'approval_status' else k): v for k, v in before.items()}
+                ArtistProfile.objects.filter(pk=self.profile.pk).update(**restore)
+
+    def test_signed_out_callers_get_nothing(self):
+        self.assertEqual(APIClient().get(DETAIL, {'artist_id': self.profile.artist_id}).status_code, 401)
+        self.assertEqual(APIClient().get(LISTING, {'artist_id': self.profile.artist_id}).status_code, 401)
+
+    def test_an_artist_cannot_approve_their_own_upload_through_the_api(self):
+        self.artist_client.put('/artists/portfolio/update/', {'portfolio_id': self.hidden.pk, 'approval_status_id': ApprovalStatus.objects.get(name='approved').pk,
+                                                              'approval_status': 'approved', 'is_active': True}, format='json')
+        self.hidden.refresh_from_db()
+        self.assertEqual(self.hidden.approval_status.name, 'pending')
+
+    def test_odd_text_in_makeup_types_and_brands_comes_back_as_plain_data(self):
+        self.package(makeup_type='<script>alert(1)</script>', brands=['💄 Glam', 'x' * 50, 'DROP TABLE;--'])
+        data = self.detail()
+        self.assertIn('<script>alert(1)</script>', data['makeupType'])
+        self.assertIn('💄 Glam', data['brands'])

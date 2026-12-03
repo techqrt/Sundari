@@ -13,6 +13,7 @@ from sunndari_apps.customers.models import Booking
 from tests.test_artists import (
     make_authenticated_client, get_artist_profile, make_sub_category, make_category, make_image_bytes,
 )
+from tests.portfolio_approval import approve_portfolio
 from tests.test_customers import (
     make_customer, make_artist, make_package, make_location_type, make_location_preference, make_schedule,
     seed_booking_statuses, next_weekday,
@@ -134,6 +135,7 @@ class PublicProfileLinkTest(TestCase):
                 'media_type': 'image', 'sub_category_id': sub.sub_category_id, 'is_work_sample': 'true' if sample else 'false',
                 'file': SimpleUploadedFile('p.png', make_image_bytes('PNG'), content_type='image/png')}, format='multipart')
         approve(user)
+        approve_portfolio(artist__user=user)                                # work sample included: it still stays hidden
         return client, user
 
     def test_link_is_created_once_and_stays_stable(self):
@@ -250,6 +252,7 @@ class PortfolioReorderTest(TestCase):
 
     def test_customers_see_the_artists_order(self):
         approve(self.user_a)
+        approve_portfolio(artist__user=self.user_a)
         self.client_a.put(self.url, {'portfolio_ids': [self.ids[1], self.ids[2], self.ids[0]]}, format='json')
         customer, _ = make_authenticated_client(phone_number='+919000005041', role='customer')
         rows = customer.get('/customers/artists/get/', {'artist_id': get_artist_profile(self.user_a).artist_id}).data['data']['portfolio']

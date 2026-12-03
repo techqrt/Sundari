@@ -24,6 +24,7 @@ from sunndari_apps.wallet.models import CoinTransaction, CustomerWallet
 from tests.booking_time import running_start
 from tests.booking_address import address_for
 from tests.booking_proof import proof_image_bytes, upload_proof
+from tests.portfolio_approval import approve_portfolio
 from tests.test_artists import make_image_bytes
 from tests.test_customers import make_customer
 from tests.test_e2e_salon_lifecycle import SalonLifecycleBase
@@ -94,6 +95,9 @@ class EverythingTest(SalonLifecycleBase):
             self.assertEqual(created.json()['data']['processing_status'], 'ready')
 
         # ══ 2. a customer looks at the artist ═══════════════════════════════════════════════════════════════
+        unreviewed = self.customer_client.get('/customers/artists/get/', {'artist_id': self.profile.artist_id}).json()['data']
+        self.assertEqual(unreviewed['portfolio'], [])                       # nothing until an admin approves it
+        approve_portfolio(artist=self.profile)
         page = self.customer_client.get('/customers/artists/get/', {'artist_id': self.profile.artist_id}).json()['data']
         self.assertEqual((page['profile']['experienceRange'], page['profile']['profileTypes']), ('3-5', ['studio', 'freelance']))
         self.assertEqual([s['salonAddressId'] for s in page['salonAddresses']], [gomti, hazrat])

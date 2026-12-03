@@ -70,7 +70,7 @@ class PortfolioController:
         return PortfolioView().get_extract(params=request.params)
 
     @extend_schema(
-        description='Get all portfolio items for own artist profile, or any artist profile by artist_id.',
+        description='Get all portfolio items for own artist profile, or any artist profile by artist_id. For another artist only items an admin approved are listed.',
         parameters=SwaggerPage.get_all_parameters() + [
             OpenApiParameter(
                 name='artist_id', description='ID of the artist (omit to get own portfolio)',

@@ -19,7 +19,7 @@ class PublicArtistSerializer(serializers.Serializer):
 class PublicArtistController:
 
     @extend_schema(
-        description='Public (no login) artist page for a shared link: approved artists only, minimal public fields.',
+        description='Public (no login) artist page for a shared link: approved artists only, minimal public fields. The portfolio holds only items an admin approved.',
         parameters=[OpenApiParameter(name='slug', required=True, type=OpenApiTypes.STR, location=OpenApiParameter.QUERY)],
         responses=SwaggerPage.response(description='Public artist profile'),
         tags=['Public'],

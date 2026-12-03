@@ -16,8 +16,10 @@ class ArtistDetailController:
     @extend_schema(
         description=(
             'Get full artist detail for customer view: profile, active packages, '
-            'active portfolio items, active service offerings and the artist\'s active salon addresses '
+            'approved portfolio items, active service offerings and the artist\'s active salon addresses '
             '(salonAddresses, with latitude and longitude; the customer picks one for an In-Salon booking) in one response. '
+            'makeupType and brands collect what the active packages name; specialities are the artist\'s live speciality '
+            'services; profile.publicSlug is null until the artist has created a share link. '
             'Only approved artists are visible.'
         ),
         parameters=ArtistDetailSerializer.get_parameters(),

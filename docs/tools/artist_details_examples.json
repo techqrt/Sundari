@@ -1,0 +1,562 @@
+[
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "profile": {
+     "artistId": 1,
+     "userId": 1,
+     "displayName": null,
+     "publicSlug": null,
+     "instagramUrl": null,
+     "profileType": null,
+     "profileTypes": [],
+     "isAcceptingBookings": true,
+     "bio": null,
+     "yearsExperience": 0,
+     "experienceRange": null,
+     "city": null,
+     "serviceRadiusKm": 50,
+     "avgRating": "0.00",
+     "totalReviews": 0,
+     "commissionRate": "10.00",
+     "approvalStatusId": 2,
+     "createdAt": "2026-12-03T06:39:01.259736+00:00",
+     "updatedAt": "2026-12-03T06:39:01.260355+00:00"
+    },
+    "packages": [
+     {
+      "packageId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "name": "Bridal",
+      "price": "1000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": "HD Makeup",
+      "productDetails": null,
+      "photoUrl": "http://testserver/media/package_photos/bridal.webp",
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.261851+00:00",
+      "updatedAt": "2026-12-03T06:39:01.261910+00:00",
+      "brands": [
+       "MAC Cosmetics",
+       "Huda Beauty"
+      ],
+      "category": {
+       "categoryId": 1,
+       "name": "Makeup"
+      },
+      "inclusions": [
+       {
+        "inclusionId": 1,
+        "packageId": 1,
+        "inclusionText": "Hair styling",
+        "order": 0
+       },
+       {
+        "inclusionId": 2,
+        "packageId": 1,
+        "inclusionText": "Draping",
+        "order": 1
+       }
+      ]
+     },
+     {
+      "packageId": 2,
+      "artistId": 1,
+      "subCategoryId": 2,
+      "name": "Party",
+      "price": "1000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": "Matte Makeup",
+      "productDetails": null,
+      "photoUrl": null,
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.262402+00:00",
+      "updatedAt": "2026-12-03T06:39:01.262442+00:00",
+      "brands": [
+       "mac cosmetics",
+       "Kay Beauty"
+      ],
+      "category": {
+       "categoryId": 1,
+       "name": "Makeup"
+      },
+      "inclusions": []
+     }
+    ],
+    "portfolio": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/a.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": "Bridal look",
+      "approvalStatusId": 2,
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.263018+00:00",
+      "updatedAt": "2026-12-03T06:39:01.263086+00:00",
+      "posterUrl": "",
+      "durationSeconds": null,
+      "processingStatus": "ready"
+     }
+    ],
+    "services": [],
+    "addOns": [],
+    "serviceAreas": [
+     {
+      "areaId": 1,
+      "artistId": 1,
+      "city": "Lucknow",
+      "travelChargeType": "free",
+      "chargeAmount": "0.00",
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.262822+00:00",
+      "updatedAt": "2026-12-03T06:39:01.262861+00:00"
+     }
+    ],
+    "salonAddresses": [],
+    "makeupType": [
+     "HD Makeup",
+     "Matte Makeup"
+    ],
+    "brands": [
+     "Huda Beauty",
+     "Kay Beauty",
+     "MAC Cosmetics"
+    ],
+    "specialities": [
+     {
+      "subCategoryId": 1,
+      "name": "Bridal"
+     },
+     {
+      "subCategoryId": 2,
+      "name": "HD Makeup"
+     }
+    ]
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/profile/share_link/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "slug": "test-artist-e575f7",
+    "url": "http://testserver/public/artists/get/?slug=test-artist-e575f7"
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "profile": {
+     "artistId": 1,
+     "userId": 1,
+     "displayName": null,
+     "publicSlug": "test-artist-e575f7",
+     "instagramUrl": null,
+     "profileType": null,
+     "profileTypes": [],
+     "isAcceptingBookings": true,
+     "bio": null,
+     "yearsExperience": 0,
+     "experienceRange": null,
+     "city": null,
+     "serviceRadiusKm": 50,
+     "avgRating": "0.00",
+     "totalReviews": 0,
+     "commissionRate": "10.00",
+     "approvalStatusId": 2,
+     "createdAt": "2026-12-03T06:39:01.259736+00:00",
+     "updatedAt": "2026-12-03T06:39:01.260355+00:00"
+    },
+    "packages": [
+     {
+      "packageId": 1,
+      "artistId": 1,
+      "subCategoryId": 1,
+      "name": "Bridal",
+      "price": "1000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": "HD Makeup",
+      "productDetails": null,
+      "photoUrl": "http://testserver/media/package_photos/bridal.webp",
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.261851+00:00",
+      "updatedAt": "2026-12-03T06:39:01.261910+00:00",
+      "brands": [
+       "MAC Cosmetics",
+       "Huda Beauty"
+      ],
+      "category": {
+       "categoryId": 1,
+       "name": "Makeup"
+      },
+      "inclusions": [
+       {
+        "inclusionId": 1,
+        "packageId": 1,
+        "inclusionText": "Hair styling",
+        "order": 0
+       },
+       {
+        "inclusionId": 2,
+        "packageId": 1,
+        "inclusionText": "Draping",
+        "order": 1
+       }
+      ]
+     },
+     {
+      "packageId": 2,
+      "artistId": 1,
+      "subCategoryId": 2,
+      "name": "Party",
+      "price": "1000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": "Matte Makeup",
+      "productDetails": null,
+      "photoUrl": null,
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.262402+00:00",
+      "updatedAt": "2026-12-03T06:39:01.262442+00:00",
+      "brands": [
+       "mac cosmetics",
+       "Kay Beauty"
+      ],
+      "category": {
+       "categoryId": 1,
+       "name": "Makeup"
+      },
+      "inclusions": []
+     }
+    ],
+    "portfolio": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/a.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": "Bridal look",
+      "approvalStatusId": 2,
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.263018+00:00",
+      "updatedAt": "2026-12-03T06:39:01.263086+00:00",
+      "posterUrl": "",
+      "durationSeconds": null,
+      "processingStatus": "ready"
+     }
+    ],
+    "services": [],
+    "addOns": [],
+    "serviceAreas": [
+     {
+      "areaId": 1,
+      "artistId": 1,
+      "city": "Lucknow",
+      "travelChargeType": "free",
+      "chargeAmount": "0.00",
+      "isActive": true,
+      "createdAt": "2026-12-03T06:39:01.262822+00:00",
+      "updatedAt": "2026-12-03T06:39:01.262861+00:00"
+     }
+    ],
+    "salonAddresses": [],
+    "makeupType": [
+     "HD Makeup",
+     "Matte Makeup"
+    ],
+    "brands": [
+     "Huda Beauty",
+     "Kay Beauty",
+     "MAC Cosmetics"
+    ],
+    "specialities": [
+     {
+      "subCategoryId": 1,
+      "name": "Bridal"
+     },
+     {
+      "subCategoryId": 2,
+      "name": "HD Makeup"
+     }
+    ]
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/customers/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 2
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "profile": {
+     "artistId": 2,
+     "userId": 3,
+     "displayName": null,
+     "publicSlug": null,
+     "instagramUrl": null,
+     "profileType": null,
+     "profileTypes": [],
+     "isAcceptingBookings": true,
+     "bio": null,
+     "yearsExperience": 0,
+     "experienceRange": null,
+     "city": null,
+     "serviceRadiusKm": 50,
+     "avgRating": "0.00",
+     "totalReviews": 0,
+     "commissionRate": "10.00",
+     "approvalStatusId": 2,
+     "createdAt": "2026-12-03T06:39:01.290171+00:00",
+     "updatedAt": "2026-12-03T06:39:01.290606+00:00"
+    },
+    "packages": [],
+    "portfolio": [],
+    "services": [],
+    "addOns": [],
+    "serviceAreas": [],
+    "salonAddresses": [],
+    "makeupType": [],
+    "brands": [],
+    "specialities": []
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/portfolio/get_all/",
+  "query": null,
+  "request": null,
+  "params": {
+   "artist_id": 1
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/a.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": "Bridal look",
+      "approvalStatusId": 2,
+      "isActive": true,
+      "isWorkSample": false,
+      "sortOrder": 1,
+      "createdAt": "2026-12-03T06:39:01.263018+00:00",
+      "updatedAt": "2026-12-03T06:39:01.263086+00:00",
+      "processingStatus": "ready",
+      "processingError": null,
+      "posterUrl": "",
+      "durationSeconds": null
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/artists/portfolio/get_all/",
+  "query": null,
+  "request": null,
+  "params": null,
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "data": [
+     {
+      "portfolioId": 1,
+      "artistId": 1,
+      "fileUrl": "portfolios/a.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": "Bridal look",
+      "approvalStatusId": 2,
+      "isActive": true,
+      "isWorkSample": false,
+      "sortOrder": 1,
+      "createdAt": "2026-12-03T06:39:01.263018+00:00",
+      "updatedAt": "2026-12-03T06:39:01.263086+00:00",
+      "processingStatus": "ready",
+      "processingError": null,
+      "posterUrl": "",
+      "durationSeconds": null
+     },
+     {
+      "portfolioId": 2,
+      "artistId": 1,
+      "fileUrl": "portfolios/a.webp",
+      "mediaType": "image",
+      "subCategoryId": 1,
+      "caption": "Waiting for review",
+      "approvalStatusId": 1,
+      "isActive": true,
+      "isWorkSample": false,
+      "sortOrder": 2,
+      "createdAt": "2026-12-03T06:39:01.263243+00:00",
+      "updatedAt": "2026-12-03T06:39:01.263291+00:00",
+      "processingStatus": "ready",
+      "processingError": null,
+      "posterUrl": "",
+      "durationSeconds": null
+     }
+    ],
+    "presentPage": 1,
+    "totalPage": 1
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "GET",
+  "path": "/public/artists/get/",
+  "query": null,
+  "request": null,
+  "params": {
+   "slug": "test-artist-e575f7"
+  },
+  "format": null,
+  "status": 200,
+  "body": {
+   "status": true,
+   "message": "Data fetched successfully",
+   "data": {
+    "displayName": "Test Artist",
+    "profileType": null,
+    "profileTypes": [],
+    "bio": null,
+    "city": null,
+    "yearsExperience": 0,
+    "experienceRange": null,
+    "instagramUrl": null,
+    "avgRating": "0.00",
+    "totalReviews": 0,
+    "isAcceptingBookings": true,
+    "profilePhotoUrl": null,
+    "coverPhotoUrl": null,
+    "specialities": [
+     "Bridal",
+     "HD Makeup"
+    ],
+    "serviceAreas": [
+     "Lucknow"
+    ],
+    "packages": [
+     {
+      "packageId": 1,
+      "subCategoryId": 1,
+      "name": "Bridal",
+      "price": "1000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": "HD Makeup",
+      "productDetails": null,
+      "photoUrl": "http://testserver/media/package_photos/bridal.webp",
+      "brands": [
+       "MAC Cosmetics",
+       "Huda Beauty"
+      ],
+      "category": {
+       "categoryId": 1,
+       "name": "Makeup"
+      }
+     },
+     {
+      "packageId": 2,
+      "subCategoryId": 2,
+      "name": "Party",
+      "price": "1000.00",
+      "durationMinutes": 60,
+      "description": null,
+      "makeupType": "Matte Makeup",
+      "productDetails": null,
+      "photoUrl": null,
+      "brands": [
+       "mac cosmetics",
+       "Kay Beauty"
+      ],
+      "category": {
+       "categoryId": 1,
+       "name": "Makeup"
+      }
+     }
+    ],
+    "portfolio": [
+     {
+      "fileUrl": "http://testserver/media/portfolios/a.webp",
+      "mediaType": "image",
+      "caption": "Bridal look"
+     }
+    ]
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ }
+]

@@ -122,8 +122,8 @@ class PortfolioView:
     @Common(response_handler=PortfolioResponseGetAllSerializer).exception_handler
     def get_all_extract(self, params: GetAll):
         profile = self._get_profile(user_id=params.user_id, artist_id=params.artist_id)
-        # Someone else's list: only an approved artist's active items — never drafts or
-        # hidden items of an artist who is still pending, rejected or suspended.
+        # Someone else's list: only a visible artist's items that an admin approved (see Portfolio.public_filter) — never
+        # hidden, pending or rejected ones. The owner sees everything.
         is_foreign = profile.user_id != params.user_id
         if is_foreign and not ArtistProfile.is_public(profile.artist_id):
             raise ValueError(Constants.artist_not_found)
@@ -131,15 +131,12 @@ class PortfolioView:
         pages = Paginator(
             Portfolio.get_all(
                 artist_id=profile.artist_id,
-                only_active=is_foreign,
-                only_ready=is_foreign,                      # a customer never sees a video that is still being processed
+                only_public=is_foreign,
                 sort_by=reversed_mapped.get(params.sort_by, ''),
                 sort_order=params.sort_order,
                 filter_key=reversed_mapped.get(params.filter_key, ''),
                 filter_value=params.filter_value,
                 search_key=params.search_key,
-                # Work samples are for admin review only — other users never see them.
-                include_work_samples=profile.user_id == params.user_id,
             ),
             per_page=params.limit
         )

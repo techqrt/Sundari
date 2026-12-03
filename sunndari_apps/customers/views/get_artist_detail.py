@@ -9,6 +9,7 @@ from sunndari_apps.artists.models.pricing_package import PricingPackage
 from sunndari_apps.artists.models.package_inclusion import PackageInclusion
 from sunndari_apps.artists.models.portfolio import Portfolio
 from sunndari_apps.artists.models.addon import PackageAddOn
+from sunndari_apps.artists.models.artist_speciality import ArtistSpeciality
 from sunndari_apps.artists.models.service_area import ArtistServiceArea
 from sunndari_apps.artists.models.salon_address import ArtistSalonAddress
 from sunndari_apps.customers.booking_extras import BookingExtras
@@ -24,12 +25,23 @@ class ArtistDetailView:
     def __init__(self):
         self.data_get = Constants.data_get
 
+    @staticmethod
+    def _distinct(values) -> list:
+        """The non-blank texts once each, in alphabetical order; spellings that differ only in capital letters or
+        surrounding spaces count as one (the first one met is shown)."""
+        seen = {}
+        for value in values:
+            text = str(value or '').strip()
+            if text:
+                seen.setdefault(text.casefold(), text)
+        return [seen[key] for key in sorted(seen)]
+
     @Common(response_handler=ArtistDetailResponseSerializer).exception_handler
     def get_extract(self, params: ArtistDetailRequest):
         profile_dict = ArtistProfile.objects.filter(
             ArtistProfile.public_filter(), artist_id=params.artist_id,
         ).values(
-            'artist_id', 'user_id', 'display_name', 'instagram_url', 'profile_type', 'profile_types', 'is_accepting_bookings', 'bio',
+            'artist_id', 'user_id', 'display_name', 'public_slug', 'instagram_url', 'profile_type', 'profile_types', 'is_accepting_bookings', 'bio',
             'years_experience', 'experience_range', 'city', 'service_radius_km', 'avg_rating', 'total_reviews',
             'commission_rate', 'approval_status_id', 'created_at', 'updated_at',
         ).first()
@@ -40,18 +52,25 @@ class ArtistDetailView:
 
         packages_raw = list(PricingPackage.objects.filter(
             artist_id=params.artist_id, is_active=True, **ServiceSubCategory.live_filter('sub_category__'),
-        ).values(
+        ).order_by('package_id').values(
             'package_id', 'artist_id', 'sub_category_id', 'name',
             'price', 'duration_minutes', 'description', 'makeup_type', 'brands', 'product_details', 'photo',
             'is_active', 'created_at', 'updated_at',
         ))
         packages_data = ArtistsUtils.map_packages(packages_raw, params.present_url)
+        inclusions = PackageInclusion.get_for_packages([pkg['package_id'] for pkg in packages_raw])
         for i, pkg in enumerate(packages_raw):
-            inclusions_raw = PackageInclusion.get_for_package(package_id=pkg['package_id'])
-            packages_data[i]['inclusions'] = json.loads(ArtistsUtils(entity='inclusion').mapper(inclusions_raw))
+            packages_data[i]['inclusions'] = json.loads(ArtistsUtils(entity='inclusion').mapper(inclusions.get(pkg['package_id'], [])))
+        # What the artist's bookable packages name, taken together: makeup types and brands are typed on each package.
+        makeup_types = self._distinct(pkg['makeup_type'] for pkg in packages_raw)
+        brands = self._distinct(brand for pkg in packages_raw for brand in (pkg['brands'] or []))
+        specialities = [
+            {'subCategoryId': row['sub_category_id'], 'name': row['sub_category__name']}
+            for row in ArtistSpeciality.get_all(artist_id=params.artist_id, only_live=True)
+        ]
 
         portfolio_raw = list(Portfolio.objects.filter(
-            artist_id=params.artist_id, is_active=True, is_work_sample=False, processing_status='ready',
+            artist_id=params.artist_id, **Portfolio.public_filter(),
         ).order_by('sort_order', 'portfolio_id').values(
             'portfolio_id', 'artist_id', 'file', 'media_type', 'sub_category_id',
             'caption', 'approval_status_id', 'is_active', 'created_at', 'updated_at',
@@ -90,6 +109,9 @@ class ArtistDetailView:
             'addOns': addons_data,
             'serviceAreas': areas_data,
             'salonAddresses': salons_data,
+            'makeupType': makeup_types,
+            'brands': brands,
+            'specialities': specialities,
         }
         return Response(
             status=status.HTTP_200_OK,

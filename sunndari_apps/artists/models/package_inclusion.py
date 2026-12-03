@@ -28,6 +28,16 @@ class PackageInclusion(models.Model):
         PackageInclusion.objects.bulk_create(objs)
 
     @staticmethod
+    def get_for_packages(package_ids) -> dict:
+        """get_for_package() for many packages in one query: {package_id: [rows]}."""
+        grouped = {}
+        for row in PackageInclusion.objects.filter(package_id__in=package_ids).values(
+            'inclusion_id', 'package_id', 'inclusion_text', 'order',
+        ):
+            grouped.setdefault(row['package_id'], []).append(row)
+        return grouped
+
+    @staticmethod
     def get_for_package(package_id: int) -> list:
         return list(
             PackageInclusion.objects.filter(package_id=package_id).values(

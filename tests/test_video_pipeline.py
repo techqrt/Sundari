@@ -28,6 +28,7 @@ from sunndari.constants import Constants
 from sunndari_apps.artists.models import ArtistProfile, Portfolio
 from sunndari_apps.artists.tasks import MAX_ATTEMPTS, process_portfolio_video, requeue_stuck_portfolio_videos
 from sunndari_apps.common import video as video_tools
+from tests.portfolio_approval import approve_portfolio
 from sunndari_apps.common.video import VideoRejected, parse_probe, probe_command, transcode_command
 from sunndari_apps.notifications.models.notification import Notification
 from tests.test_artists import make_authenticated_client, make_image_bytes, make_sub_category
@@ -514,6 +515,7 @@ class VisibilityTest(VideoBase):
     def test_customers_see_only_ready_videos(self):
         from tests.test_customers import make_customer
         pending, ready, failed = self.make_states()
+        approve_portfolio(artist=self.profile)                             # all three: processing still decides
         make_package(self.profile, sub_category=self.sub, price=1000, duration=60)
         make_location_preference(self.profile, make_location_type('Home Visit'))
         ArtistProfile.objects.filter(pk=self.profile.pk).update(is_accepting_bookings=True, registration_fee_exempt=True)

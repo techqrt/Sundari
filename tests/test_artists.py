@@ -15,6 +15,7 @@ from sunndari_apps.artists.models import (
 )
 from sunndari_apps.core.models import ServiceSubCategory, ServiceCategory, LocationType, ApprovalStatus
 from sunndari_apps.users.models.customer_address import CustomerAddress
+from tests.portfolio_approval import approve_portfolio
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -1490,6 +1491,7 @@ class WorkSampleTest(TestCase):
         profile = get_artist_profile(user)
         approved, _ = ApprovalStatus.objects.get_or_create(name='approved', defaults={'description': 'Approved'})
         ArtistProfile.objects.filter(artist_id=profile.artist_id).update(approval_status=approved, is_accepting_bookings=True, registration_fee_exempt=True)
+        approve_portfolio(artist=profile)                                   # the work sample too: still never shown
         other, _ = make_authenticated_client(phone_number='+919000000924', role='customer')
         foreign = other.get('/artists/portfolio/get_all/', {'artist_id': profile.artist_id}).data['data']['data']
         own = owner.get('/artists/portfolio/get_all/').data['data']['data']
@@ -1788,6 +1790,7 @@ class ForeignListVisibilityTest(TestCase):
         Portfolio.objects.create(artist=profile, file='p/a.png', media_type='image', sub_category=sub, approval_status=pending)
         Portfolio.objects.create(artist=profile, file='p/b.png', media_type='image', sub_category=sub,
                                  approval_status=pending, is_active=False)
+        approve_portfolio(artist=profile)
         return client, profile
 
     def test_other_users_see_only_active_items_of_approved_artists(self):
