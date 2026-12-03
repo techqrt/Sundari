@@ -130,6 +130,12 @@ class Portfolio(models.Model):
         item.save()
 
     @staticmethod
+    def set_approval(portfolio_id: int, approval_status_id: int) -> None:
+        """An admin's review decision on one item. Nothing else about the item changes."""
+        Portfolio.objects.filter(portfolio_id=portfolio_id).update(
+            approval_status_id=approval_status_id, updated_at=timezone.now())
+
+    @staticmethod
     def remove(portfolio_id: int) -> None:
         item = Portfolio.objects.get(portfolio_id=portfolio_id)
         stored = [item.file, item.poster, item.original_file]

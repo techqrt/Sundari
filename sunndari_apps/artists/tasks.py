@@ -59,12 +59,20 @@ def process_portfolio_video(self, portfolio_id: int) -> str:
             if result['poster_path']:
                 with open(result['poster_path'], 'rb') as handle:
                     item.poster.save('poster.webp', optimize_image(File(handle)), save=False)
+            if not Portfolio.objects.filter(pk=item.pk).exists():
+                item.file.delete(save=False)         # the artist deleted it meanwhile: it must not come back
+                if item.poster:
+                    item.poster.delete(save=False)
+                return 'deleted'
             original = item.original_file
             item.duration_seconds = int(round(result['duration']))
             item.processing_status = 'ready'
             item.processing_error = None
             item.original_file = None
-            item.save()
+            # Only what this job produced: `item` was read before the (long) processing, so saving all of it would undo an
+            # admin's review or the artist's own edits made in the meantime.
+            item.save(update_fields=['file', 'poster', 'duration_seconds', 'processing_status', 'processing_error',
+                                     'original_file', 'updated_at'])
             original.delete(save=False)              # only after the compressed copy is safely saved
     except video_tools.VideoRejected as error:
         _fail(item, str(error))

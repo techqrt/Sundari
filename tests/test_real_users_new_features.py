@@ -8,14 +8,19 @@ endpoints and the real video job; only Razorpay and ffmpeg are faked.
   5. poking at what is hidden         junk and clever parameters on the endpoints that now hide or add things
 """
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
-from sunndari_apps.artists.models import PromoRedemption
+from sunndari_apps.artists.models import Portfolio, PromoRedemption
+from sunndari_apps.core.models.approval_status import ApprovalStatus
 from sunndari_apps.customers.models import Booking
 from sunndari_apps.payments.models import Payment
 from tests.booking_address import address_for
 from tests.test_customer_promo_lifecycle import LifeCycleBase
+from tests.test_video_pipeline import VideoBase
 
 D = Decimal
 GET = '/customers/bookings/get/'
@@ -141,3 +146,57 @@ class WalkingAwayTest(CheckoutBase, TestCase):
         self.assertEqual(self.cash_held(other), D('0'))
         self.assertEqual([c.args[1]['amount'] for c in self.gateway.payment.refund.call_args_list], [180000])
         self.assertEqual(sorted(self.uses()), ['redeemed', 'released'])
+
+
+class RacingTheVideoJobTest(VideoBase):
+    """4. Things that happen to a video while the job is still working on it must survive the job finishing."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ('pending', 'approved', 'rejected'):
+            ApprovalStatus.objects.get_or_create(name=name, defaults={'description': name})
+
+    def process_while(self, item, meanwhile):
+        def transcode(source, extension, workdir):
+            meanwhile()
+            return self.fake_result(workdir)
+        return self.run_task(item, transcode=transcode)
+
+    def status(self, name):
+        return ApprovalStatus.objects.get(name=name).pk
+
+    def test_an_admin_decision_made_during_processing_is_kept(self):
+        for decision in ('rejected', 'approved'):
+            with self.subTest(decision=decision):
+                item = self.pending_item()
+                self.assertEqual(self.process_while(item, lambda: Portfolio.set_approval(item.pk, self.status(decision))), 'ready')
+                item.refresh_from_db()
+                self.assertEqual((item.approval_status.name, item.processing_status), (decision, 'ready'))
+
+    def test_what_the_artist_changes_during_processing_is_kept(self):
+        item = self.pending_item()
+        self.process_while(item, lambda: self.client_.put('/artists/portfolio/update/',
+                           {'portfolio_id': item.pk, 'is_active': False, 'caption': 'do not show'}, format='json'))
+        item.refresh_from_db()
+        self.assertEqual((item.is_active, item.caption, item.processing_status), (False, 'do not show', 'ready'))
+        self.assertTrue(item.file and item.poster and item.duration_seconds)
+        self.assertFalse(item.original_file)
+
+    def test_a_video_deleted_during_processing_stays_deleted(self):
+        item = self.pending_item()
+        outcome = self.process_while(item, lambda: self.client_.delete(f'/artists/portfolio/delete/?portfolio_id={item.pk}'))
+        self.assertEqual(outcome, 'deleted')
+        self.assertFalse(Portfolio.objects.filter(pk=item.pk).exists())
+
+    def test_the_admin_cannot_approve_a_video_that_cannot_be_watched_yet_but_may_reject_it(self):
+        waiting, done = self.pending_item(), self.pending_item()
+        self.run_task(done)
+        self.client.force_login(get_user_model().objects.create_superuser(username='race', email='r@example.com', password='x'))
+        url = reverse('admin:artists_portfolio_changelist')
+        page = self.client.post(url, {'action': 'approve_selected', '_selected_action': [waiting.pk, done.pk]}, follow=True)
+        waiting.refresh_from_db(); done.refresh_from_db()
+        self.assertEqual((waiting.approval_status.name, done.approval_status.name), ('pending', 'approved'))
+        self.assertContains(page, '1 not ready to be viewed yet, not approved.')
+        self.client.post(url, {'action': 'reject_selected', '_selected_action': [waiting.pk]}, follow=True)
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.approval_status.name, 'rejected')
