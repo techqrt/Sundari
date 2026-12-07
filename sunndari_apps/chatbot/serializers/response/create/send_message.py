@@ -5,7 +5,8 @@ CARDS_HELP = (
     'Things to show under the text, each with a "type": artist_list (items: artistId, name, city, avgRating, totalReviews, startingPrice), '
     'artist_details, package_list (artist, items: packageId, name, price, durationMinutes, makeupType, brands, includes, photoUrl), '
     'portfolio (artist, items: portfolioId, mediaType, caption, fileUrl, posterUrl), comparison, availability (artistId, date, slots), '
-    'booking_list (items). Prices are rupees. Show only types you know.'
+    'booking_list (items). Artist app: account_status (the go-live checklist), my_packages, my_portfolio (items with review status and links), my_bookings. '
+    'Prices are rupees. Show only types you know.'
 )
 ACTIONS_HELP = 'Fixed buttons: {type: "open_artist", artistId} or {type: "open_booking", bookingId}. Ignore any other type.'
 

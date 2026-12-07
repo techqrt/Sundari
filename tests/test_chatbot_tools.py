@@ -16,7 +16,7 @@ from rest_framework.test import APIClient
 from sunndari.config import Configurations
 from sunndari_apps.authentication.models import User
 from sunndari_apps.artists.models import ArtistAvailabilityBlock, ArtistProfile, ArtistServiceArea, ArtistSpeciality, Portfolio, PricingPackage
-from sunndari_apps.chatbot.faq_drafts import CUSTOMER
+from sunndari_apps.chatbot.faq_drafts import ARTIST, CUSTOMER
 from sunndari_apps.chatbot.llm import LLMBadResponse, LLMTimeout
 from sunndari_apps.chatbot.llm import gemini
 from sunndari_apps.chatbot.llm.gemini import GeminiClient
@@ -114,8 +114,10 @@ class RunnerTest(ToolsBase):
         ChatbotFaq.objects.create(audience='customer', topic='x', title='X', answer='a', is_active=True)
         self.assertIn('get_platform_info', [d['name'] for d in self.runner().declarations()])
 
-    def test_the_artist_app_has_no_tools_yet(self):
-        self.assertEqual(ToolRunner('artist', ToolContext(user_id=1, role='artist')).declarations(), [])
+    def test_the_artist_app_has_its_own_tools_and_none_of_the_customers(self):
+        names = [d['name'] for d in ToolRunner('artist', ToolContext(user_id=1, role='artist')).declarations()]
+        self.assertEqual(sorted(names), ['get_my_account_status', 'get_my_booking', 'get_my_bookings', 'get_my_packages', 'get_my_portfolio'])
+        self.assertEqual(ToolRunner('admin', ToolContext(user_id=1, role='admin')).declarations(), [])
 
     def test_declarations_have_the_shape_gemini_expects_and_never_ask_for_a_user(self):
         for declaration in self.runner().declarations():
@@ -554,9 +556,11 @@ class FaqDraftsAndAdminTest(TestCase):
     def test_the_starter_entries_are_created_as_drafts_and_nothing_is_active(self):
         self.run_seed()
         self.assertEqual(ChatbotFaq.objects.filter(audience='customer').count(), len(CUSTOMER))
+        self.assertEqual(ChatbotFaq.objects.filter(audience='artist').count(), len(ARTIST))
         self.assertEqual(ChatbotFaq.objects.filter(is_active=True).count(), 0)
-        self.assertEqual(ChatbotFaq.active_topics('customer'), [])
+        self.assertEqual((ChatbotFaq.active_topics('customer'), ChatbotFaq.active_topics('artist')), ([], []))
         self.assertGreaterEqual(len(CUSTOMER), 20)
+        self.assertGreaterEqual(len(ARTIST), 20)
 
     def test_running_it_again_never_overwrites_an_admins_edit_or_switch(self):
         self.run_seed()
@@ -569,15 +573,20 @@ class FaqDraftsAndAdminTest(TestCase):
         self.assertIn('created: 1', self.run_seed())
 
     def test_every_draft_is_a_complete_unique_entry(self):
-        topics = [topic for topic, _, _ in CUSTOMER]
-        self.assertEqual(len(topics), len(set(topics)))
-        for topic, title, answer in CUSTOMER:
-            self.assertTrue(topic.replace('-', '').isalnum() and topic == topic.lower(), topic)
-            self.assertTrue(len(title) > 5 and len(answer) > 40 and len(answer) < 900, topic)
+        for entries in (CUSTOMER, ARTIST):
+            topics = [topic for topic, _, _ in entries]
+            self.assertEqual(len(topics), len(set(topics)))
+            for topic, title, answer in entries:
+                self.assertTrue(topic.replace('-', '').isalnum() and topic == topic.lower(), topic)
+                self.assertTrue(len(title) > 5 and 40 < len(answer) < 900, topic)
 
     def test_the_audience_option_limits_what_is_created(self):
         self.run_seed('--audience', 'customer')
         self.assertEqual(ChatbotFaq.objects.count(), len(CUSTOMER))
+        self.run_seed('--audience', 'artist')
+        self.assertEqual(ChatbotFaq.objects.filter(audience='artist').count(), len(ARTIST))
+        self.assertEqual(ChatbotFaq.objects.filter(is_active=True).count(), 0)
+        self.assertIn('created: 0', self.run_seed())
 
     def test_an_admin_can_switch_entries_on_and_off_in_bulk_and_it_is_logged(self):
         from django.contrib.admin.models import LogEntry
@@ -648,13 +657,15 @@ class ThroughTheEndpointTest(ToolsBase):
         self.assertEqual(sum(1 for _, error in fake.tool_results if error), 3)
         self.assertEqual(len(data['message']['cards']), 1)
 
-    def test_the_artist_app_gets_the_plain_assistant_with_no_tools(self):
+    def test_the_artist_app_gets_the_artist_tools_and_the_artist_rules(self):
         with assistant_on() as fake:
             resp = self.client_.post(ARTIST_SEND, {'message': 'hi'}, format='json')
             self.assertEqual(resp.status_code, 400)                          # a customer on the artist endpoint
             self.artist_client.post(ARTIST_SEND, {'message': 'hi'}, format='json')
-        self.assertEqual(fake.calls[0]['tools'], [])
-        self.assertIn('cannot look anything up', fake.calls[0]['system'])
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual(sorted(t['name'] for t in fake.calls[0]['tools']), ['get_my_account_status', 'get_my_booking', 'get_my_bookings', 'get_my_packages', 'get_my_portfolio'])
+        self.assertIn('own account', fake.calls[0]['system'])
+        self.assertNotIn('search for artists', fake.calls[0]['system'])
 
     def test_the_customer_prompt_makes_the_rules_the_model_must_follow_explicit(self):
         _, fake = self.ask([])

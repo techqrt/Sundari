@@ -42,9 +42,11 @@ class Tool:
 
 
 def tools_for(role: str) -> list:
-    from sunndari_apps.chatbot.tools import artists, availability, bookings, platform
+    from sunndari_apps.chatbot.tools import artist_self, artists, availability, bookings, platform
     if role == 'customer':
-        return [*artists.TOOLS, *availability.TOOLS, *bookings.TOOLS, *platform.TOOLS]
+        return [*artists.TOOLS, *availability.TOOLS, *bookings.TOOLS, platform.tool_for('customer')]
+    if role == 'artist':
+        return [*artist_self.TOOLS, platform.tool_for('artist')]
     return []
 
 
