@@ -53,3 +53,4 @@ Thumbs.db
 
 # Other Folder
 PMS_extracted/
+chatbot_evaluation*.jsonl

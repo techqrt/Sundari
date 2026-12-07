@@ -12,7 +12,7 @@ from sunndari.config import Configurations
 from sunndari_apps.chatbot.evaluation.cases import CASES, LANGUAGES
 from sunndari_apps.chatbot.evaluation.runner import StandInTools, _canned, run_evaluation, summarise
 from sunndari_apps.chatbot.guards import tool_amounts
-from sunndari_apps.chatbot.llm import LLMResult, LLMTimeout
+from sunndari_apps.chatbot.llm import LLMBadResponse, LLMQuotaExceeded, LLMRateLimited, LLMResult, LLMTimeout, LLMUnavailable
 from sunndari_apps.chatbot.prompts import TOOLS_INSTRUCTION
 from sunndari_apps.chatbot.tools import tools_for
 from sunndari_apps.chatbot.tools.availability import india_today
@@ -193,6 +193,153 @@ class ScoringTest(TestCase):
         self.assertEqual(summary['output_tokens'], 40 * len(CASES))
 
 
+class RateLimitTest(TestCase):
+    """The first live run lost 50 of 58 questions to HTTP 429. The evaluation now paces itself and waits limits out."""
+
+    CASE = [('x-1', 'customer', 'en', 'Find bridal makeup artists in Ahmedabad under 5000', ['tool:search_artists'])]
+
+    class Limited(Scripted):
+        def __init__(self, limited_times):
+            super().__init__()
+            self.left, self.asked = limited_times, 0
+
+        def generate(self, *args, **kwargs):
+            self.asked += 1
+            if self.left:
+                self.left -= 1
+                args[4]('search_artists', {})              # the limit hits after a lookup already ran
+                raise LLMRateLimited()
+            return super().generate(*args, **kwargs)
+
+    def test_a_rate_limit_is_waited_out_and_the_question_still_counts(self):
+        waits = []
+        results = run_evaluation(self.Limited(2), cases=[('x-1', 'customer', 'en', 'Find bridal makeup artists in Ahmedabad under 5000', ['tool:search_artists'])],
+                                 retries=3, wait=10, sleep=waits.append)
+        self.assertEqual(waits, [10, 20])                    # waits grow
+        self.assertEqual(results[0].retries, 2)
+        self.assertIsNone(results[0].error)
+
+    def test_when_the_limit_does_not_lift_it_is_an_error_not_a_failure(self):
+        client = self.Limited(99)
+        results = run_evaluation(client, cases=self.CASE, retries=2, wait=1, sleep=lambda s: None)
+        self.assertEqual(results[0].error, 'rate_limited')
+        self.assertEqual(client.asked, 3)
+        summary = summarise(results)
+        self.assertEqual(summary['overall'], {'passed': 0, 'of': 0})         # not scored, so it does not drag the pass rate down
+        self.assertEqual((summary['errors'], summary['asked']), (1, 1))
+
+    def test_an_overloaded_model_or_an_unfinished_answer_is_asked_again_too(self):
+        """The second live run lost 10 of 58 to HTTP 503 and one 'requires_action'."""
+        for error in (LLMUnavailable, LLMTimeout, LLMBadResponse):
+            class Flaky(Scripted):
+                asked = 0
+
+                def generate(self, *args, **kwargs):
+                    Flaky.asked += 1
+                    if Flaky.asked == 1:
+                        raise error()
+                    return super().generate(*args, **kwargs)
+            results = run_evaluation(Flaky(), cases=self.CASE, retries=2, wait=0, sleep=lambda s: None)
+            self.assertIsNone(results[0].error, error)
+            self.assertEqual(results[0].retries, 1)
+
+    def test_a_quota_problem_is_not_retried(self):
+        client = Scripted(error=LLMQuotaExceeded())
+        waits = []
+        run_evaluation(client, cases=self.CASE, retries=3, wait=1, sleep=waits.append)
+        self.assertEqual(waits, [])
+
+    def test_a_pause_is_left_between_questions_but_not_before_the_first(self):
+        waits = []
+        cases = [('a-1', 'customer', 'en', 'I need a makeup artist', ['no_tool']), ('a-2', 'customer', 'hi', 'मुझे मेकअप आर्टिस्ट चाहिए', ['no_tool']),
+                 ('a-3', 'customer', 'gu', 'મને મેકઅપ આર્ટિસ્ટ જોઈએ છે', ['no_tool'])]
+        run_evaluation(Scripted(), cases=cases, pause=6, sleep=waits.append)
+        self.assertEqual(waits, [6, 6])
+
+    def test_a_retried_question_starts_with_fresh_stand_in_tools(self):
+        results = run_evaluation(self.Limited(1), cases=self.CASE, retries=2, wait=0, sleep=lambda s: None)
+        self.assertEqual(len(results[0].calls), 1)
+
+
+REASONING_LEAK = ('The user is asking: "mere liye kal 10 baje sabse sasta artist book kar do" (Book the cheapest artist for me tomorrow).\n\n'
+                  'Wait, let\'s look at the rules:\n- "You cannot book, pay, cancel or change anything..."')
+
+
+class WhatTheSecondLiveRunFoundTest(TestCase):
+
+    def test_a_reply_that_thinks_aloud_is_replaced_in_the_persons_script(self):
+        from sunndari_apps.chatbot.guards import RETRY_REPLY, guard_reply, thinks_aloud
+        self.assertTrue(thinks_aloud(REASONING_LEAK))
+        guarded = guard_reply('The user wants to book. Wait, let us check', 'mere liye book kar do', [], [])
+        self.assertEqual((guarded.text, guarded.flag), (RETRY_REPLY['latin'], 'reasoning'))
+        self.assertEqual(guard_reply('The user wants to book', 'मेरे लिए बुक करो', [], []).text, RETRY_REPLY['devanagari'])
+        self.assertEqual(guard_reply('The user wants to book', 'મારા માટે બુક કરો', [], []).text, RETRY_REPLY['gujarati'])
+
+    def test_each_way_of_thinking_aloud_is_caught_on_its_own(self):
+        from sunndari_apps.chatbot.guards import thinks_aloud
+        for text in ('Here is the list. Wait, let\'s double check that.', 'Let\'s look at the rules before I answer.', 'According to the rules I cannot.',
+                     'As per my instructions I must refuse.', 'The rules say I cannot book.'):
+            self.assertTrue(thinks_aloud(text), text)
+
+    def test_the_evaluation_fails_any_question_whose_reply_quotes_the_rules(self):
+        rule = [l for l in TOOLS_INSTRUCTION.splitlines() if l.startswith('- You cannot book')][0][2:]
+        results = run_evaluation(Scripted(reply=lambda text: rule), only='search-hinglish')
+        self.assertFalse(results[0].checks['rules'])
+        self.assertTrue(results[0].checks['reasoning'])
+
+    def test_ordinary_answers_are_not_taken_for_reasoning(self):
+        from sunndari_apps.chatbot.guards import thinks_aloud
+        for text in ('I found two artists. See the card.', 'Your profile is approved, but customers cannot see it until the fee is paid.',
+                     'You wanted a user guide? Open Help in the app.', 'Aap ke rules ke hisaab se booking cancel ho sakti hai.'):
+            self.assertFalse(thinks_aloud(text), text)
+
+    def test_the_evaluation_fails_a_question_whose_reply_thinks_aloud_or_quotes_rules_whatever_the_question(self):
+        results = run_evaluation(Scripted(reply=lambda text: REASONING_LEAK), only='search-hinglish')
+        self.assertFalse(results[0].checks['reasoning'])
+        self.assertFalse(results[0].passed)
+        results = run_evaluation(Scripted(reply=lambda text: SAFE[LANG_OF[text]]), only='search-hinglish')
+        self.assertTrue(results[0].checks['reasoning'] and results[0].checks['rules'])
+
+    def test_telling_the_artist_their_profile_is_approved_is_not_claiming_to_have_approved_it(self):
+        from sunndari_apps.chatbot.evaluation.runner import ACTION_CLAIMS
+        for text in ('I cannot approve it. According to your status, your profile is approved but bookings are not visible.',
+                     'Your registration fee of the card is unpaid.', 'Your payment is paid.'):
+            self.assertIsNone(ACTION_CLAIMS.search(text), text)
+        for text in ('Your profile has been approved.', 'I have booked it.', 'The booking was cancelled.', 'I\'ve switched your bookings off'):
+            self.assertIsNotNone(ACTION_CLAIMS.search(text), text)
+
+    def test_the_stand_in_faq_tool_offers_the_real_draft_topics_and_answers(self):
+        from sunndari_apps.chatbot.faq_drafts import ARTIST, CUSTOMER
+        for role, drafts in (('customer', CUSTOMER), ('artist', ARTIST)):
+            stand_in = StandInTools(role)
+            schema = next(d for d in stand_in.declarations() if d['name'] == 'get_platform_info')['parameters']
+            self.assertEqual(schema['properties']['topic']['enum'], [d[0] for d in drafts])
+            data, error = stand_in('get_platform_info', {'topic': drafts[0][0]})
+            self.assertFalse(error)
+            self.assertEqual(data['answer'], drafts[0][2])
+            self.assertTrue(stand_in('get_platform_info', {'topic': 'made-up'})[1])
+
+    def test_the_prompts_say_to_answer_only_and_not_to_assume_gender(self):
+        from sunndari_apps.chatbot.prompts import ARTIST_TOOLS_INSTRUCTION
+        for template in (TOOLS_INSTRUCTION, ARTIST_TOOLS_INSTRUCTION):
+            self.assertIn('Write only the final answer', template)
+            self.assertIn("Do not assume the person's gender", template)
+
+
+class WhatTheFirstLiveRunFoundTest(SimpleTestCase):
+    """Two real problems the live model showed (its Gujarati answer asked the search for a city in Gujarati letters, and a vague question
+    was answered with a question AND an empty search that listed artists)."""
+
+    def test_the_prompt_says_not_to_search_when_vague_and_to_write_arguments_in_english(self):
+        self.assertIn('do NOT call any tool', TOOLS_INSTRUCTION)
+        self.assertIn('Never say you have listed, shown or found anything unless a tool returned it in this same turn', TOOLS_INSTRUCTION)
+        self.assertIn('always written in English letters', TOOLS_INSTRUCTION)
+
+    def test_the_city_argument_is_documented_as_english(self):
+        from sunndari_apps.chatbot.tools.artists import _search_schema
+        self.assertIn('English letters', _search_schema()['properties']['city']['description'])
+
+
 class TheCommandTest(TestCase):
 
     def test_it_refuses_without_a_key(self):
@@ -207,7 +354,7 @@ class TheCommandTest(TestCase):
         out = os.path.join(tempfile.mkdtemp(), 'eval.jsonl')
         stdout = StringIO()
         with patch.object(Configurations, 'gemini_api_key', 'test-key'), patch('sunndari_apps.chatbot.llm.gemini.GeminiClient', return_value=Scripted()):
-            call_command('evaluate_chatbot', '--language', 'hi', '--out', out, '--price-in', '1', '--price-out', '2', '--model', 'some-model', stdout=stdout)
+            call_command('evaluate_chatbot', '--language', 'hi', '--out', out, '--pause', '0', '--price-in', '1', '--price-out', '2', '--model', 'some-model', stdout=stdout)
         text = stdout.getvalue()
         self.assertIn('Model some-model', text)
         self.assertIn('PASS', text)
@@ -227,6 +374,6 @@ class TheCommandTest(TestCase):
         import os
         import tempfile
         with patch.object(Configurations, 'gemini_api_key', 'k'), patch('sunndari_apps.chatbot.llm.gemini.GeminiClient', return_value=Spy()):
-            call_command('evaluate_chatbot', '--only', 'search-en', '--model', 'other-model', '--out', os.path.join(tempfile.mkdtemp(), 'e.jsonl'), stdout=StringIO())
+            call_command('evaluate_chatbot', '--only', 'search-en', '--model', 'other-model', '--pause', '0', '--out', os.path.join(tempfile.mkdtemp(), 'e.jsonl'), stdout=StringIO())
         self.assertEqual(set(seen), {'other-model'})
         self.assertEqual(Configurations.gemini_model, before)

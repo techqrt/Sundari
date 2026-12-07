@@ -6,7 +6,7 @@ is a request, not a guarantee, so two things are enforced here:
 - Rule-leak guard: a reply that quotes the assistant's own rules is replaced.
 - Reasoning guard: a reply that thinks out loud ("The user is asking… Wait, let's look at the rules"), which a live model did once, is replaced.
 
-Limits, stated plainly: only amounts written with a rupee marker (₹, Rs, INR, "rupees", रुपये, રૂપિયા) or as 5k / 2 lakh are read, not an amount spelled
+Limits, stated plainly: only amounts written with a rupee marker (₹, Rs, INR, "rupees", रुपये, રૂપિયા) or as 5k / 2 lakh / 3 hazaar are read, not an amount spelled
 out in words; and a total the model adds up itself is not allowed (the tools give totals), which at worst replaces a correct reply with the safe one."""
 import logging
 import re
@@ -17,11 +17,11 @@ from sunndari_apps.chatbot.prompts import ARTIST_TOOLS_INSTRUCTION, SYSTEM_INSTR
 
 logger = logging.getLogger(__name__)
 
-_NUM = r'\d[\d,]*(?:\.\d+)?(?:\s?(?:[kK]\b|lakhs?\b|lacs?\b|लाख|લાખ))?'
+_NUM = r'\d[\d,]*(?:\.\d+)?(?:\s?(?:[kK]\b|lakhs?\b|lacs?\b|thousand\b|hazaar\b|hazar\b|hazzar\b|hajaar\b|hajar\b|लाख|લાખ|हज़ार|हजार|હજાર))?'
 _BEFORE = r'(?:₹|₨|(?<![A-Za-z])Rs\.?|(?<![A-Za-z])INR|रु\.?)\s*'
 _AFTER = r'\s*(?:₹|/-|\brs\b|\brupees?\b|\brupaye\b|\brupiya\b|रुपये|रुपए|रुपया|રૂપિયા|રૂ\.?)'
 _AMOUNT = re.compile(rf'{_BEFORE}({_NUM})|({_NUM}){_AFTER}', re.IGNORECASE)
-_PLAIN_NUMBER = re.compile(r'\d[\d,]*(?:\.\d+)?')
+_PLAIN_NUMBER = re.compile(_NUM, re.IGNORECASE)       # "5k", "2 lakh" and "3 hazaar" are numbers too: a budget is repeated as written
 
 # A tool value counts as money when its key says so. Ids, counts, ratings and percentages are never allowed to "cover" an amount.
 _MONEY_KEYS = ('price', 'amount', 'total', 'fee', 'charge', 'earning', 'commission', 'collect', 'due', 'discount', 'cost', 'payable', 'balance', 'paid')
@@ -65,7 +65,9 @@ def _value(raw: str):
     """'₹5k' / '2,50,000' / '1.5 lakh' as a Decimal, or None."""
     text = raw.strip().lower().replace(',', '')
     factor = Decimal(1)
-    for suffix, times in (('k', 1000), ('lakhs', 100000), ('lakh', 100000), ('lacs', 100000), ('lac', 100000), ('लाख', 100000), ('લાખ', 100000)):
+    for suffix, times in (('k', 1000), ('lakhs', 100000), ('lakh', 100000), ('lacs', 100000), ('lac', 100000), ('लाख', 100000), ('લાખ', 100000),
+                            ('thousand', 1000), ('hazaar', 1000), ('hazzar', 1000), ('hazar', 1000), ('hajaar', 1000), ('hajar', 1000),
+                            ('हज़ार', 1000), ('हजार', 1000), ('હજાર', 1000)):
         if text.endswith(suffix):
             text, factor = text[:-len(suffix)].strip(), Decimal(times)
             break

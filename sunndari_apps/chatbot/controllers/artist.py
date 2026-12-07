@@ -23,7 +23,7 @@ class ArtistChatbotController:
             'conversation; send the returned one to continue it (earlier messages of it are remembered). Send a client_message_id '
             '(any unique text, e.g. a UUID) with every message: sending the same one again returns the answer already given instead of asking again. '
             'The assistant answers in the language of the message. '
-            'In this version it cannot look anything up (artists, prices, bookings): it only gives general answers. '
+            'The assistant can look things up for the signed-in person only and never changes anything: the artist\'s own account and go-live status, packages, portfolio review state, bookings with earnings, and approved how-it-works answers. Alongside its text it may return cards and actions built by the server (see the response). A price in the text is checked by the server against what the lookups returned; otherwise the text is replaced by a short apology. '
             '503 when the assistant is switched off, busy or out of budget (the message says which to show), '
             '429 at the daily or per-minute limit, 409 while the same client_message_id is still being answered.'
         ),

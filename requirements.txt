@@ -21,3 +21,4 @@ firebase-admin
 razorpay
 requests
 certifi
+google-genai==3.7.0

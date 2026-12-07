@@ -119,13 +119,19 @@ class ChatbotService:
             logger.exception('The assistant failed unexpectedly')           # a bug on our side, not the model's
             ChatbotMessage.fail(asked.message_id, LLMUnavailable.code)
             raise ChatbotRefused(Constants.chatbot_unavailable, 503)
-        ChatbotUsage.finish(usage_id, result.input_tokens, result.output_tokens)
+        ChatbotUsage.finish(usage_id, result.input_tokens, result.output_tokens)      # the tokens were spent even if nobody is left to read the answer
         cards, actions, state_changes = runner.collected()
         reply = guard_reply(result.text, text, history, runner.results).text      # a price no tool returned never reaches the person
-        answer = ChatbotMessage.add_answer(
-            asked.message_id, conversation_id, reply, result.model, result.input_tokens, result.output_tokens,
-            int((time.monotonic() - started) * 1000), cards, actions,
-        )
+        try:
+            if not ChatbotMessage.objects.filter(message_id=asked.message_id).exists():
+                raise IntegrityError('the conversation was deleted while the answer was being written')
+            answer = ChatbotMessage.add_answer(
+                asked.message_id, conversation_id, reply, result.model, result.input_tokens, result.output_tokens,
+                int((time.monotonic() - started) * 1000), cards, actions,
+            )
+        except IntegrityError:                                         # deleted (the conversation or the account) while the model was answering
+            logger.info('The assistant answer was dropped: its conversation was deleted meanwhile')
+            raise ValueError(Constants.chatbot_conversation_not_found)
         if state_changes:
             ChatbotConversation.set_state(conversation_id, merge_state(saved_state, state_changes))
         ChatbotConversation.touch(conversation_id)
