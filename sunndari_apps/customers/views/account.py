@@ -8,6 +8,7 @@ from sunndari_apps.common.common import Common
 from sunndari_apps.common.utils import Utils
 from sunndari_apps.customers.models import Booking
 from sunndari.constants import Constants
+from sunndari_apps.chatbot.models import ChatbotConversation
 
 
 class CustomerAccountView:
@@ -31,6 +32,9 @@ class CustomerAccountView:
                 is_active=False, self_deactivated_at=timezone.now(), access_token='', refresh_token='', fcm_token=None,
                 otp=None, otp_expiry=None,
             )
+            # What the person said to the AI assistant is private and goes with the account (the content-free usage log stays, so the
+            # limits cannot be reset by deleting and coming back).
+            ChatbotConversation.delete_for_user(user.user_id)
         return Response(
             status=status.HTTP_200_OK,
             data=Utils.success_response_data(message='Account deleted successfully')

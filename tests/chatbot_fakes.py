@@ -13,8 +13,8 @@ class FakeLLM:
         self.text, self.input_tokens, self.output_tokens, self.error = text, input_tokens, output_tokens, error
         self.calls = []
 
-    def generate(self, system_instruction, user_text):
-        self.calls.append({'system': system_instruction, 'user': user_text})
+    def generate(self, system_instruction, user_text, history=()):
+        self.calls.append({'system': system_instruction, 'user': user_text, 'history': list(history)})
         if self.error is not None:
             raise self.error
         return LLMResult(text=self.text, model='fake-model', input_tokens=self.input_tokens, output_tokens=self.output_tokens)

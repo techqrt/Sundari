@@ -28,14 +28,14 @@ class GeminiClient:
     """Asks Gemini for one answer through the Interactions API, statelessly (store=False): our own database holds the
     conversation, Google keeps nothing for later. Nothing here logs a prompt, an answer or the key."""
 
-    def generate(self, system_instruction: str, user_text: str) -> LLMResult:
+    def generate(self, system_instruction: str, user_text: str, history=()) -> LLMResult:
         if not Configurations.gemini_api_key:
             raise LLMUnavailable('Gemini is not configured')
         model = Configurations.gemini_model
         try:
             interaction = _sdk_client().interactions.create(
                 model=model,
-                input=user_text,
+                input=self._turns(user_text, history),
                 system_instruction=system_instruction,
                 store=False,
                 generation_config={
@@ -47,6 +47,17 @@ class GeminiClient:
         except Exception as error:                      # the SDK has two error families; both are sorted here
             raise self._classify(error) from None       # `from None`: the original can carry the prompt in its text
         return self._result(interaction, model)
+
+    @staticmethod
+    def _turns(user_text: str, history) -> object:
+        """The new message alone as plain text, or, with earlier turns, every turn in order as a user step or a model step
+        (history is [(role, text), ...], oldest first, and always starts with a user turn)."""
+        if not history:
+            return user_text
+        steps = [{'type': 'user_input' if role == 'user' else 'model_output', 'content': [{'type': 'text', 'text': text}]}
+                 for role, text in history]
+        steps.append({'type': 'user_input', 'content': [{'type': 'text', 'text': user_text}]})
+        return steps
 
     @staticmethod
     def _classify(error: Exception):

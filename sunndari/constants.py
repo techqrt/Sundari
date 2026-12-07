@@ -33,6 +33,8 @@ class Constants:
     chatbot_busy = 'The assistant is busy right now. Please try again in a moment.'
     chatbot_daily_limit = 'You have reached the number of assistant messages allowed for today. Please try again tomorrow.'
     chatbot_conversation_not_found = 'Conversation not found'
+    chatbot_in_progress = 'This message is already being answered. Please wait a moment.'
+    chatbot_duplicate_conflict = 'This client_message_id was already used for a different message'
     user_already_exists = 'User already exists. Please login instead'
 
     # General

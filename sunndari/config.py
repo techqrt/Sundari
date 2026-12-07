@@ -132,6 +132,16 @@ class Configurations:
     # One whole answer must fit well inside the web server's own request timeout (gunicorn's default is 30 seconds).
     gemini_timeout_seconds = config('GEMINI_TIMEOUT_SECONDS', default=20, cast=int)
     chatbot_max_message_chars = 1000
+    # What of an earlier conversation goes to the model with a new message: the newest whole question-and-answer pairs that fit
+    # these limits (characters stand in for tokens; Hindi and Gujarati use more tokens per character than English), and
+    # each earlier answer cut to its first characters. Everything older is simply left out.
+    chatbot_history_max_pairs = 10
+    chatbot_history_max_chars = 6000
+    chatbot_history_answer_chars = 1500
+    # A conversation not used for this long is deleted by the daily clean-up (with its messages). The content-free usage log
+    # that the limits count is kept just over a month, so deleting chats never frees anybody's limit.
+    chatbot_retention_days = config('CHATBOT_RETENTION_DAYS', default=30, cast=int)
+    chatbot_usage_log_days = 62
     # Per user per day (UTC), counting failed attempts too, and for everybody together per calendar month (UTC) in tokens
     # (what Gemini reported: input + output + thinking). The monthly figure is the spending safety net.
     chatbot_daily_messages = config('CHATBOT_DAILY_MESSAGES', default=60, cast=int)

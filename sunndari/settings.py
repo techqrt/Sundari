@@ -268,6 +268,10 @@ if TESTING:
     CELERY_RESULT_BACKEND = 'cache+memory://'
 CELERY_TIMEZONE = 'UTC'
 CELERY_BEAT_SCHEDULE = {
+    'purge-old-chatbot-data': {
+        'task': 'sunndari_apps.chatbot.tasks.purge_old_chatbot_data',
+        'schedule': 86400.0,
+    },
     'cancel-stale-pending-bookings': {
         'task': 'sunndari_apps.customers.tasks.cancel_stale_pending_bookings',
         'schedule': 60.0,

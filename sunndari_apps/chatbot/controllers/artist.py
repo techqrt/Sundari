@@ -5,7 +5,10 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from sunndari_apps.chatbot.serializers.request.create.send_message import SendMessageSerializer
+from sunndari_apps.chatbot.serializers.request.delete.delete_conversation import DeleteConversationSerializer
+from sunndari_apps.chatbot.serializers.request.get.list_chatbot import ListConversationsSerializer, ListMessagesSerializer
 from sunndari_apps.chatbot.serializers.response.create.send_message import ChatbotSendResponseSerializer
+from sunndari_apps.chatbot.serializers.response.get_all.list_chatbot import ChatbotConversationsResponseGetAllSerializer, ChatbotMessagesResponseGetAllSerializer
 from sunndari_apps.chatbot.views.send_message import ChatbotView
 from sunndari_apps.common.serializer_validations import SerializerValidations
 from sunndari_apps.common.swagger import SwaggerPage
@@ -17,10 +20,12 @@ class ArtistChatbotController:
     @extend_schema(
         description=(
             'Send a message to the Sundari assistant (artist app) and get its answer. Omit conversation_id to start a new '
-            'conversation; send the returned one to continue it. The assistant answers in the language of the message. '
+            'conversation; send the returned one to continue it (earlier messages of it are remembered). Send a client_message_id '
+            '(any unique text, e.g. a UUID) with every message: sending the same one again returns the answer already given instead of asking again. '
+            'The assistant answers in the language of the message. '
             'In this version it cannot look anything up (artists, prices, bookings): it only gives general answers. '
             '503 when the assistant is switched off, busy or out of budget (the message says which to show), '
-            '429 at the daily or per-minute limit.'
+            '429 at the daily or per-minute limit, 409 while the same client_message_id is still being answered.'
         ),
         request=SendMessageSerializer,
         responses=SwaggerPage.response(response=ChatbotSendResponseSerializer),
@@ -32,3 +37,42 @@ class ArtistChatbotController:
     @SerializerValidations(serializer=SendMessageSerializer).validate
     def send_message(request: Request) -> Response:
         return ChatbotView().send_extract(params=request.params, role='artist')
+
+    @extend_schema(
+        description='Your conversations with the assistant, most recently used first (paginated). Conversations are kept for 30 days after their last message.',
+        parameters=ListConversationsSerializer.get_parameters(),
+        responses=SwaggerPage.response(response=ChatbotConversationsResponseGetAllSerializer),
+        tags=['Artists - Assistant'],
+    )
+    @api_view(['GET'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=ListConversationsSerializer).validate
+    def get_all_conversations(request: Request) -> Response:
+        return ChatbotView().conversations_extract(params=request.params, role='artist')
+
+    @extend_schema(
+        description=(
+            'The messages of one of your conversations (paginated; sort_order=desc gives the newest first). A question of yours '
+            'that could not be answered has status "failed": offer a retry by sending it again with the same client_message_id.'
+        ),
+        parameters=ListMessagesSerializer.get_parameters(),
+        responses=SwaggerPage.response(response=ChatbotMessagesResponseGetAllSerializer),
+        tags=['Artists - Assistant'],
+    )
+    @api_view(['GET'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=ListMessagesSerializer).validate
+    def get_all_messages(request: Request) -> Response:
+        return ChatbotView().messages_extract(params=request.params, role='artist')
+
+    @extend_schema(
+        description='Delete one of your conversations and all its messages. This cannot be undone and does not give back any of your daily message allowance.',
+        parameters=DeleteConversationSerializer.get_parameters(),
+        responses=SwaggerPage.response(description='Conversation deleted successfully'),
+        tags=['Artists - Assistant'],
+    )
+    @api_view(['DELETE'])
+    @permission_classes([IsAuthenticated])
+    @SerializerValidations(serializer=DeleteConversationSerializer).validate
+    def delete_conversation(request: Request) -> Response:
+        return ChatbotView().delete_extract(params=request.params, role='artist')

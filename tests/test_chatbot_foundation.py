@@ -16,7 +16,7 @@ from sunndari.constants import Constants
 from sunndari_apps.chatbot.llm import LLMBadResponse, LLMQuotaExceeded, LLMRateLimited, LLMTimeout, LLMUnavailable
 from sunndari_apps.chatbot.llm import gemini
 from sunndari_apps.chatbot.llm.gemini import GeminiClient
-from sunndari_apps.chatbot.models import ChatbotConversation, ChatbotMessage
+from sunndari_apps.chatbot.models import ChatbotConversation, ChatbotMessage, ChatbotUsage
 from tests.chatbot_fakes import FakeLLM, assistant_on
 from tests.test_customers import make_artist, make_customer
 
@@ -88,12 +88,6 @@ class SendTest(Base):
         self.assertEqual(first, second)
         self.assertNotEqual(first, third)
         self.assertEqual(ChatbotMessage.objects.filter(conversation_id=first).count(), 4)
-
-    def test_phase_one_sends_only_the_new_message_to_the_model(self):
-        with assistant_on() as fake:
-            conversation = self.ask('first').data['data']['conversationId']
-            self.ask('second', conversation_id=conversation)
-        self.assertEqual([c['user'] for c in fake.calls], ['first', 'second'])
 
 
 class WhoMayUseItTest(Base):
@@ -228,7 +222,7 @@ class SwitchesAndLimitsTest(Base):
         with assistant_on(chatbot_daily_messages=1):
             self.assertEqual(self.ask('today').status_code, 200)
             self.assertEqual(self.ask('again').status_code, 429)
-            ChatbotMessage.objects.update(created_at=timezone.now() - timedelta(days=1))
+            ChatbotUsage.objects.update(created_at=timezone.now() - timedelta(days=1))
             self.assertEqual(self.ask('tomorrow').status_code, 200)
 
     def test_the_monthly_token_cap_stops_every_user_before_any_model_call(self):
@@ -244,7 +238,7 @@ class SwitchesAndLimitsTest(Base):
     def test_last_months_tokens_do_not_count_toward_this_months_cap(self):
         with assistant_on(FakeLLM(input_tokens=500, output_tokens=500), chatbot_monthly_token_cap=900):
             self.assertEqual(self.ask('old').status_code, 200)
-            ChatbotMessage.objects.update(created_at=timezone.now() - timedelta(days=45))
+            ChatbotUsage.objects.update(created_at=timezone.now() - timedelta(days=45))
             self.assertEqual(self.ask('new').status_code, 200)
 
     @override_settings(CHATBOT_THROTTLE_RATE='2/min')
