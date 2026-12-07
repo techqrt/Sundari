@@ -36,6 +36,7 @@ class ArtistChatbotController:
     @throttle_classes([UserRateThrottle, ChatbotRateThrottle])
     @SerializerValidations(serializer=SendMessageSerializer).validate
     def send_message(request: Request) -> Response:
+        request.params.present_url = request.build_absolute_uri()     # the validator only sets it for GET; card photo links need the host
         return ChatbotView().send_extract(params=request.params, role='artist')
 
     @extend_schema(

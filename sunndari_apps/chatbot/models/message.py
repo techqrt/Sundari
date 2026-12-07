@@ -23,6 +23,10 @@ class ChatbotMessage(models.Model):
     reply_to = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies')
     # Assistant messages only: the model that answered and what Gemini reported using (output includes thinking).
     model = models.CharField(max_length=60, blank=True, default='')
+    # Assistant messages: what the app shows besides the text. Built by the backend from the lookups that worked (see tools/), never
+    # by the model: cards [{type, ...}] and actions [{type, ...}] from a fixed list.
+    cards = models.JSONField(default=list, blank=True)
+    actions = models.JSONField(default=list, blank=True)
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
     latency_ms = models.PositiveIntegerField(null=True, blank=True)
@@ -67,10 +71,11 @@ class ChatbotMessage(models.Model):
         ChatbotMessage.objects.filter(message_id=message_id).update(status='failed', error_code=error_code[:30])
 
     @staticmethod
-    def add_answer(asked_id: int, conversation_id: int, text: str, model: str, input_tokens: int, output_tokens: int, latency_ms: int) -> 'ChatbotMessage':
+    def add_answer(asked_id: int, conversation_id: int, text: str, model: str, input_tokens: int, output_tokens: int, latency_ms: int,
+                   cards: list = None, actions: list = None) -> 'ChatbotMessage':
         answer = ChatbotMessage.objects.create(
             conversation_id=conversation_id, role='assistant', text=text, model=model[:60], reply_to_id=asked_id,
-            input_tokens=input_tokens, output_tokens=output_tokens, latency_ms=latency_ms,
+            input_tokens=input_tokens, output_tokens=output_tokens, latency_ms=latency_ms, cards=cards or [], actions=actions or [],
         )
         ChatbotMessage.objects.filter(message_id=asked_id).update(status='ok', error_code=None)
         return answer
@@ -89,4 +94,4 @@ class ChatbotMessage(models.Model):
     def list_for_conversation(conversation_id: int, sort_order: str = 'asc') -> list:
         order = ('-' if sort_order == 'desc' else '') + 'message_id'
         return list(ChatbotMessage.objects.filter(conversation_id=conversation_id).order_by(order).values(
-            'message_id', 'role', 'text', 'status', 'created_at'))
+            'message_id', 'role', 'text', 'status', 'created_at', 'cards', 'actions'))

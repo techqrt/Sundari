@@ -25,6 +25,8 @@ class ChatbotMessageItemSerializer(serializers.Serializer):
     text = serializers.CharField()
     status = serializers.CharField(help_text='"ok", or for a question of yours: "pending" (being answered) or "failed" (offer a retry)')
     createdAt = serializers.DateTimeField()
+    cards = serializers.ListField(child=serializers.DictField(), help_text='Assistant messages only; see the send endpoint')
+    actions = serializers.ListField(child=serializers.DictField())
 
 
 class ChatbotMessagesPageSerializer(serializers.Serializer):

@@ -10,6 +10,8 @@ from sunndari.constants import Constants
 from sunndari_apps.chatbot.llm import LLMError, LLMUnavailable, get_llm_client
 from sunndari_apps.chatbot.models import ChatbotConversation, ChatbotMessage, ChatbotUsage
 from sunndari_apps.chatbot.prompts import system_instruction
+from sunndari_apps.chatbot.tools import ToolContext, ToolRunner, merge_state
+from sunndari_apps.chatbot.tools.availability import india_today
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +73,7 @@ class ChatbotService:
         return earlier
 
     @staticmethod
-    def send(user_id: int, role: str, text: str, conversation_id: int = None, client_message_id: str = None) -> dict:
+    def send(user_id: int, role: str, text: str, conversation_id: int = None, client_message_id: str = None, present_url: str = None) -> dict:
         if not Configurations.chatbot_enabled:
             raise ChatbotRefused(Constants.chatbot_unavailable, 503)
 
@@ -102,10 +104,13 @@ class ChatbotService:
 
         usage_id = ChatbotUsage.begin(user_id)
         history = ChatbotService.build_history(conversation_id, asked.message_id)
-        instruction = system_instruction(role, ChatbotConversation.get_state(conversation_id))
+        saved_state = ChatbotConversation.get_state(conversation_id)
+        runner = ToolRunner(role, ToolContext(user_id=user_id, role=role, present_url=present_url))
+        declarations = runner.declarations()
+        instruction = system_instruction(role, saved_state, today=india_today(), tools=bool(declarations))
         started = time.monotonic()
         try:
-            result = get_llm_client().generate(instruction, text, history)
+            result = get_llm_client().generate(instruction, text, history, declarations, runner if declarations else None)
         except LLMError as error:
             ChatbotMessage.fail(asked.message_id, error.code)
             raise ChatbotRefused(Constants.chatbot_busy if error.code in ('timeout', 'rate_limited', 'bad_response') else Constants.chatbot_unavailable, 503)
@@ -114,10 +119,13 @@ class ChatbotService:
             ChatbotMessage.fail(asked.message_id, LLMUnavailable.code)
             raise ChatbotRefused(Constants.chatbot_unavailable, 503)
         ChatbotUsage.finish(usage_id, result.input_tokens, result.output_tokens)
+        cards, actions, state_changes = runner.collected()
         answer = ChatbotMessage.add_answer(
             asked.message_id, conversation_id, result.text, result.model, result.input_tokens, result.output_tokens,
-            int((time.monotonic() - started) * 1000),
+            int((time.monotonic() - started) * 1000), cards, actions,
         )
+        if state_changes:
+            ChatbotConversation.set_state(conversation_id, merge_state(saved_state, state_changes))
         ChatbotConversation.touch(conversation_id)
         asked.refresh_from_db()
         return {'conversation_id': conversation_id, 'asked': asked, 'answer': answer}

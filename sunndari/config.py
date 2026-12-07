@@ -132,6 +132,13 @@ class Configurations:
     # One whole answer must fit well inside the web server's own request timeout (gunicorn's default is 30 seconds).
     gemini_timeout_seconds = config('GEMINI_TIMEOUT_SECONDS', default=20, cast=int)
     chatbot_max_message_chars = 1000
+    # One message may make this many tool lookups and this many calls to the model (the last call is made without tools, so it
+    # must answer with what it has). Both keep one message's cost and time bounded.
+    chatbot_max_tool_calls = 4
+    chatbot_max_model_rounds = 3
+    chatbot_search_results = 5
+    # The longest a tool result may be (characters of JSON) before it is refused as too large for the model.
+    chatbot_tool_result_chars = 6000
     # What of an earlier conversation goes to the model with a new message: the newest whole question-and-answer pairs that fit
     # these limits (characters stand in for tokens; Hindi and Gujarati use more tokens per character than English), and
     # each earlier answer cut to its first characters. Everything older is simply left out.

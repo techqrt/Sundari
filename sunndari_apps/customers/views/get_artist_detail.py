@@ -99,7 +99,8 @@ class ArtistDetailView:
             BookingExtras.salon_from_snapshot(salon) for salon in ArtistSalonAddress.get_all_active(params.artist_id)
         ]
 
-        ArtistProfile.record_view(artist_id=params.artist_id)
+        if params.record_view:
+            ArtistProfile.record_view(artist_id=params.artist_id)
 
         data = {
             'profile': profile_data,

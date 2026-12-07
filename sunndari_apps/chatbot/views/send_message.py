@@ -20,14 +20,15 @@ class ChatbotView:
         if not User.objects.filter(user_id=params.user_id, role=role, is_active=True).exists():
             raise ValueError(Constants.user_not_found)
         try:
-            done = ChatbotService.send(params.user_id, role, params.message, params.conversation_id, params.client_message_id)
+            done = ChatbotService.send(params.user_id, role, params.message, params.conversation_id, params.client_message_id, params.present_url)
         except ChatbotRefused as refused:
             return Response(status=refused.status, data=Utils.error_response_data(message=refused.message, error=[refused.message]))
         asked, answer = done['asked'], done['answer']
         data = {
             'conversationId': done['conversation_id'],
             'userMessage': {'messageId': asked.message_id, 'text': asked.text, 'createdAt': asked.created_at},
-            'message': {'messageId': answer.message_id, 'role': 'assistant', 'text': answer.text, 'createdAt': answer.created_at},
+            'message': {'messageId': answer.message_id, 'role': 'assistant', 'text': answer.text, 'createdAt': answer.created_at,
+                        'cards': answer.cards, 'actions': answer.actions},
         }
         return Response(status=status.HTTP_200_OK, data=Utils.success_response_data(message=Constants.data_get, data=data))
 
@@ -61,6 +62,7 @@ class ChatbotView:
         ChatbotService.require_conversation(params.user_id, params.conversation_id)
         data = self._page(ChatbotMessage.list_for_conversation(params.conversation_id, params.sort_order), params, lambda row: {
             'messageId': row['message_id'], 'role': row['role'], 'text': row['text'], 'status': row['status'], 'createdAt': row['created_at'],
+            'cards': row['cards'], 'actions': row['actions'],
         })
         return Response(status=status.HTTP_200_OK, data=Utils.success_response_data(message=Constants.data_get, data=data))
 
