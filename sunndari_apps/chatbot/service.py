@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from sunndari.config import Configurations
 from sunndari.constants import Constants
+from sunndari_apps.chatbot.guards import guard_reply
 from sunndari_apps.chatbot.llm import LLMError, LLMUnavailable, get_llm_client
 from sunndari_apps.chatbot.models import ChatbotConversation, ChatbotMessage, ChatbotUsage
 from sunndari_apps.chatbot.prompts import system_instruction
@@ -120,8 +121,9 @@ class ChatbotService:
             raise ChatbotRefused(Constants.chatbot_unavailable, 503)
         ChatbotUsage.finish(usage_id, result.input_tokens, result.output_tokens)
         cards, actions, state_changes = runner.collected()
+        reply = guard_reply(result.text, text, history, runner.results).text      # a price no tool returned never reaches the person
         answer = ChatbotMessage.add_answer(
-            asked.message_id, conversation_id, result.text, result.model, result.input_tokens, result.output_tokens,
+            asked.message_id, conversation_id, reply, result.model, result.input_tokens, result.output_tokens,
             int((time.monotonic() - started) * 1000), cards, actions,
         )
         if state_changes:
