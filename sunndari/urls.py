@@ -25,6 +25,8 @@ urlpatterns = [
     path('public/', include('sunndari_apps.artists.public_urls')),
     path('customers/', include('sunndari_apps.customers.urls')),
     path('customers/payments/', include('sunndari_apps.payments.urls')),
+    path('customers/chatbot/', include('sunndari_apps.chatbot.customer_urls')),
+    path('artists/chatbot/', include('sunndari_apps.chatbot.artist_urls')),
     path('customers/wallet/', include('sunndari_apps.wallet.urls')),
     path('notifications/', include('sunndari_apps.notifications.urls')),
     path('chat/', include('sunndari_apps.chat.urls')),

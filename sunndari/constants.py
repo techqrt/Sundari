@@ -29,6 +29,10 @@ class Constants:
     phone_role_required = 'This mobile number has both an Artist and a Customer account. Please say which one (role)'
     email_not_unique = 'The email already exists, please provide another email'
     user_not_found = 'User not found'
+    chatbot_unavailable = 'The assistant is not available right now. Please try again later.'
+    chatbot_busy = 'The assistant is busy right now. Please try again in a moment.'
+    chatbot_daily_limit = 'You have reached the number of assistant messages allowed for today. Please try again tomorrow.'
+    chatbot_conversation_not_found = 'Conversation not found'
     user_already_exists = 'User already exists. Please login instead'
 
     # General

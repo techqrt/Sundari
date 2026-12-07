@@ -119,6 +119,23 @@ class Configurations:
     sms_gateway_flashsms = config('SMS_GATEWAY_FLASHSMS', default='0')
     # ErrorCode the gateway returns in its JSON body when it accepted the message for sending.
     sms_gateway_success_code = config('SMS_GATEWAY_SUCCESS_CODE', default='000')
+    # The AI assistant (Google Gemini, through the backend only). Off until CHATBOT_ENABLED is set on the server. The key is
+    # a secret that only ever lives in the server's environment: it is never logged and never sent to an app.
+    chatbot_enabled = config('CHATBOT_ENABLED', default=False, cast=bool)
+    gemini_api_key = config('GEMINI_API_KEY', default='')
+    # A stable model id from Google's models page, pinned here on purpose (never a "latest" alias): changing the model
+    # is a deliberate act, since it changes cost and answers.
+    gemini_model = config('GEMINI_MODEL', default='gemini-3.5-flash-lite')
+    # minimal | low | medium | high. Thinking is billed as output, so a chat answer keeps it low.
+    gemini_thinking_level = config('GEMINI_THINKING_LEVEL', default='low')
+    gemini_max_output_tokens = config('GEMINI_MAX_OUTPUT_TOKENS', default=1024, cast=int)
+    # One whole answer must fit well inside the web server's own request timeout (gunicorn's default is 30 seconds).
+    gemini_timeout_seconds = config('GEMINI_TIMEOUT_SECONDS', default=20, cast=int)
+    chatbot_max_message_chars = 1000
+    # Per user per day (UTC), counting failed attempts too, and for everybody together per calendar month (UTC) in tokens
+    # (what Gemini reported: input + output + thinking). The monthly figure is the spending safety net.
+    chatbot_daily_messages = config('CHATBOT_DAILY_MESSAGES', default=60, cast=int)
+    chatbot_monthly_token_cap = config('CHATBOT_MONTHLY_TOKEN_CAP', default=100_000_000, cast=int)
     sms_gateway_connect_timeout_seconds = 3
     sms_gateway_read_timeout_seconds = 10
     sms_otp_template = (

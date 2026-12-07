@@ -90,6 +90,7 @@ INSTALLED_APPS = [
     'sunndari_apps.help_center',
     'sunndari_apps.payments',
     'sunndari_apps.wallet',
+    'sunndari_apps.chatbot',
 ]
 
 AUTH_USER_MODEL = 'auth.User'
@@ -198,6 +199,8 @@ UNFOLD = {
 # throttling tests set their own.
 AUTH_THROTTLE_RATE = '100000/min' if TESTING else config('AUTH_THROTTLE_RATE', default='30/min')
 USER_THROTTLE_RATE = '100000/min' if TESTING else config('USER_THROTTLE_RATE', default='300/min')
+# The assistant costs money per message, so it has its own, much stricter per-user limit on top of the general one.
+CHATBOT_THROTTLE_RATE = '100000/min' if TESTING else config('CHATBOT_THROTTLE_RATE', default='20/min')
 
 # Throttle counters must be shared by every worker process, so a real deployment keeps them in Redis (already
 # required for Celery); a developer's machine and the tests use the in-process cache.

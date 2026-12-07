@@ -16,6 +16,19 @@ class AuthRateThrottle(SimpleRateThrottle):
         return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
 
 
+class ChatbotRateThrottle(SimpleRateThrottle):
+    """The assistant's own per-user ceiling (each message costs money), on top of the general one. Read from settings on
+    every request, like the others."""
+    scope = 'chatbot'
+
+    def get_rate(self):
+        return settings.CHATBOT_THROTTLE_RATE
+
+    def get_cache_key(self, request, view):
+        ident = request.user.pk if request.user and request.user.is_authenticated else self.get_ident(request)
+        return self.cache_format % {'scope': self.scope, 'ident': ident}
+
+
 class UserRateThrottle(SimpleRateThrottle):
     """General ceiling on every other endpoint: per signed-in user (a shared office or carrier IP must not
     throttle many different customers together), falling back to the client IP for anonymous callers."""
