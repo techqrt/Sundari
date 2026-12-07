@@ -5,11 +5,15 @@ is a request, not a guarantee, so two things are enforced here:
   wrote. A reply with any other amount is replaced by a short safe answer; the cards, which the backend builds from real data, are still shown.
 - Rule-leak guard: a reply that quotes the assistant's own rules is replaced.
 - Reasoning guard: a reply that thinks out loud ("The user is asking… Wait, let's look at the rules"), which a live model did once, is replaced.
+- Script guard: a garbled reply is replaced. A live model answered a Gujarati question with a Malayalam letter followed by Gujarati words in Hindi letters.
 
 Limits, stated plainly: only amounts written with a rupee marker (₹, Rs, INR, "rupees", रुपये, રૂપિયા) or as 5k / 2 lakh / 3 hazaar are read, not an amount spelled
 out in words; and a total the model adds up itself is not allowed (the tools give totals), which at worst replaces a correct reply with the safe one."""
+import json
 import logging
 import re
+import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
@@ -49,7 +53,7 @@ RETRY_REPLY = {
 @dataclass
 class Guarded:
     text: str
-    flag: str = None            # None, 'price', 'leak' or 'reasoning'
+    flag: str = None            # None, 'price', 'leak', 'reasoning' or 'script'
 
 
 def script_of(text: str) -> str:
@@ -156,6 +160,35 @@ def thinks_aloud(reply: str) -> bool:
     return bool(_THINKING_ALOUD.search(reply or ''))
 
 
+_NATIVE = {'devanagari': 'DEVANAGARI', 'gujarati': 'GUJARATI'}
+# Scripts that have no place in a reply unless the person, the conversation or the looked-up data already uses them.
+_FOREIGN = ('MALAYALAM', 'TAMIL', 'TELUGU', 'KANNADA', 'BENGALI', 'GURMUKHI', 'ORIYA', 'SINHALA', 'THAI', 'ARABIC', 'HEBREW', 'CYRILLIC', 'CJK',
+            'HIRAGANA', 'KATAKANA', 'HANGUL')
+_MIN_LETTERS = 20           # a shorter reply (a name, an id, "OK") says too little about its language
+_MIN_NATIVE_SHARE = 0.3     # artist, package and service names stay in English letters inside a Hindi or Gujarati answer
+
+
+def _scripts(text: str) -> Counter:
+    """How many letters (and vowel signs) of each script the text has, by the first word of each character's Unicode name."""
+    return Counter(unicodedata.name(ch, '?').split()[0] for ch in text or '' if unicodedata.category(ch)[0] in 'LM')
+
+
+def wrong_script(reply: str, user_text: str, history, results) -> bool:
+    """True when the reply has letters of a script nobody here used, or when a question written mainly in Hindi or Gujarati letters got a
+    reply that is mostly in some other letters. English and Hinglish questions are only held to the first rule."""
+    written = _scripts(reply)
+    known = [user_text] + [said for _, said in history or ()] + [json.dumps(r.data, ensure_ascii=False, default=str) for r in results]
+    expected_elsewhere = _scripts(' '.join(known))
+    if any(written[script] and not expected_elsewhere[script] for script in _FOREIGN):
+        return True
+    asked = _scripts(user_text)
+    native = _NATIVE.get(script_of(user_text))
+    if native is None or asked[native] <= asked['LATIN']:
+        return False
+    total = sum(written.values())
+    return total >= _MIN_LETTERS and written[native] < total * _MIN_NATIVE_SHARE
+
+
 def guard_reply(reply: str, user_text: str, history, results) -> Guarded:
     script = script_of(user_text)
     if leaks_rules(reply):
@@ -164,6 +197,9 @@ def guard_reply(reply: str, user_text: str, history, results) -> Guarded:
     if thinks_aloud(reply):
         logger.warning('The assistant reply was replaced: it wrote out its own reasoning')
         return Guarded(RETRY_REPLY[script], 'reasoning')
+    if wrong_script(reply, user_text, history, results):
+        logger.warning('The assistant reply was replaced: it was written in the wrong script')
+        return Guarded(RETRY_REPLY[script], 'script')
     if unverified_amounts(reply, user_text, history, results):
         logger.warning('The assistant reply was replaced: it stated a price no tool returned')
         return Guarded(PRICE_REPLY[script], 'price')

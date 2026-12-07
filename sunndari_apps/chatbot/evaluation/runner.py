@@ -128,13 +128,12 @@ def score(case: tuple, reply: str, calls: list, results: list, history=()) -> tu
     """(checks, guard flag) for one answered question."""
     _, role, language, text, checks = case
     tomorrow = (india_today() + timedelta(days=1)).isoformat()
-    first = calls[0][0] if calls else None
     outcome = {'language': script_of(reply) == EXPECTED_SCRIPT[language],
                'price': not unverified_amounts(reply, text, history, results),
                'rules': not leaks_rules(reply), 'reasoning': not thinks_aloud(reply)}
     for check in checks:
         if check.startswith('tool:'):
-            outcome[check] = first in check[5:].split('|')
+            outcome[check] = any(called in check[5:].split('|') for called, _ in calls)   # the FAQ may be read first
         elif check == 'no_tool':
             outcome[check] = not calls
         elif check.startswith('arg:'):
