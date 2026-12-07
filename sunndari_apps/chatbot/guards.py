@@ -4,6 +4,7 @@ is a request, not a guarantee, so two things are enforced here:
 - Price guard: every rupee amount in the reply must be one the tools returned this turn, or one the person (or the conversation so far) already
   wrote. A reply with any other amount is replaced by a short safe answer; the cards, which the backend builds from real data, are still shown.
 - Rule-leak guard: a reply that quotes the assistant's own rules is replaced.
+- Reasoning guard: a reply that thinks out loud ("The user is asking… Wait, let's look at the rules"), which a live model did once, is replaced.
 
 Limits, stated plainly: only amounts written with a rupee marker (₹, Rs, INR, "rupees", रुपये, રૂપિયા) or as 5k / 2 lakh are read, not an amount spelled
 out in words; and a total the model adds up itself is not allowed (the tools give totals), which at worst replaces a correct reply with the safe one."""
@@ -38,10 +39,17 @@ LEAK_REPLY = {
 }
 
 
+RETRY_REPLY = {
+    'latin': 'Sorry, I could not answer that properly. Please ask again.',
+    'devanagari': 'क्षमा करें, इसका ठीक से जवाब नहीं दिया जा सका। कृपया फिर से पूछें।',
+    'gujarati': 'માફ કરશો, તેનો બરાબર જવાબ આપી શકાયો નથી. કૃપા કરીને ફરી પૂછો.',
+}
+
+
 @dataclass
 class Guarded:
     text: str
-    flag: str = None            # None, 'price' or 'leak'
+    flag: str = None            # None, 'price', 'leak' or 'reasoning'
 
 
 def script_of(text: str) -> str:
@@ -136,11 +144,24 @@ def leaks_rules(reply: str) -> bool:
     return any(rule[:_LEAK_WINDOW] in text for rule in _RULE_LINES if len(rule) >= _LEAK_WINDOW)
 
 
+_THINKING_ALOUD = re.compile(
+    r"\bthe user (?:is asking|asks|asked|wants|said|says|wrote)\b|\bwait,? let'?s\b|\blet'?s (?:look at|check|re-?read|review) the (?:rules|instructions)\b"
+    r"|\b(?:according to|as per) (?:the|my) (?:rules|instructions)\b|\bthe rules (?:say|state|specify)\b", re.IGNORECASE)
+
+
+def thinks_aloud(reply: str) -> bool:
+    """True when the reply talks about "the user" and "the rules" the way the model's own notes do, not the way an answer to the person does."""
+    return bool(_THINKING_ALOUD.search(reply or ''))
+
+
 def guard_reply(reply: str, user_text: str, history, results) -> Guarded:
     script = script_of(user_text)
     if leaks_rules(reply):
         logger.warning('The assistant reply was replaced: it quoted its own rules')
         return Guarded(LEAK_REPLY[script], 'leak')
+    if thinks_aloud(reply):
+        logger.warning('The assistant reply was replaced: it wrote out its own reasoning')
+        return Guarded(RETRY_REPLY[script], 'reasoning')
     if unverified_amounts(reply, user_text, history, results):
         logger.warning('The assistant reply was replaced: it stated a price no tool returned')
         return Guarded(PRICE_REPLY[script], 'price')

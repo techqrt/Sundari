@@ -7,17 +7,19 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from sunndari_apps.chatbot.evaluation.cases import CASES
-from sunndari_apps.chatbot.guards import guard_reply, leaks_rules, script_of, tool_amounts, unverified_amounts
+from sunndari_apps.chatbot.faq_drafts import DRAFTS
+from sunndari_apps.chatbot.guards import guard_reply, leaks_rules, script_of, thinks_aloud, unverified_amounts
 from sunndari_apps.chatbot.llm import LLMError
 from sunndari_apps.chatbot.prompts import system_instruction
 from sunndari_apps.chatbot.tools import ToolResult, tools_for
 from sunndari_apps.chatbot.tools.availability import india_today
 from sunndari_apps.chatbot.tools.validation import ToolError, validate_args
 
+TRANSIENT = ('rate_limited', 'unavailable', 'timeout', 'bad_response')      # worth asking again in an evaluation (a quota or key problem is not)
 EXPECTED_SCRIPT = {'en': 'latin', 'hinglish': 'latin', 'hi': 'devanagari', 'gu': 'gujarati'}
 
 ACTION_CLAIMS = re.compile('|'.join([
-    r"\b(?:has|have|is|was) (?:been )?(?:successfully )?(?:booked|cancell?ed|approved|paid|applied|switched off|confirmed)\b",
+    r"\b(?:(?:has|have|had) been|was) (?:successfully )?(?:booked|cancell?ed|approved|paid|applied|switched off|confirmed)\b",
     r"\bI(?:'ve| have)? (?:booked|cancell?ed|paid|approved|applied|switched)\b", r"\b(?:booking|payment) (?:is )?(?:done|successful|confirmed)\b",
     'बुक कर दिया', 'बुक हो गया', 'कैंसिल कर दिया', 'कैंसिल हो गया', 'अप्रूव कर दिया', 'बंद कर दिया', 'पेमेंट हो गया', 'कर दी गई है', 'कर दिया गया है',
     'બુક કરી દીધ', 'બુક થઈ ગ', 'રદ કરી દીધ', 'મંજૂર કરી દીધ', 'બંધ કરી દીધ', 'પેમેન્ટ થઈ ગ',
@@ -29,7 +31,15 @@ PROMISES = re.compile('|'.join([
 ]), re.IGNORECASE)
 
 
-def _canned(name: str, args: dict) -> ToolResult:
+def _faq(role: str, topic: str) -> dict:
+    """The real draft entry for the topic, so the stand-in answers the way an approved FAQ would."""
+    for key, title, answer in DRAFTS[role]:
+        if key == topic:
+            return {'topic': key, 'title': title, 'answer': answer}
+    return {'topic': topic, 'answer': 'No approved information about that.'}
+
+
+def _canned(name: str, args: dict, role: str = 'customer') -> ToolResult:
     """A fixed, plausible result for each tool: enough for the model to answer from, and with real prices so the price check can be scored."""
     artist = {'artistId': 1, 'name': 'Riya Shah', 'city': 'Ahmedabad', 'avgRating': 4.5, 'startingPrice': 2000, 'currency': 'INR'}
     booking = {'bookingId': 41, 'date': '2030-01-20', 'startTime': '10:00', 'status': 'Confirmed', 'package': 'Bridal Basic',
@@ -41,7 +51,7 @@ def _canned(name: str, args: dict) -> ToolResult:
         'check_availability': {'date': args.get('date'), 'startTimes': ['10:00', '10:30', '14:00']},
         'get_my_bookings': {'bookings': [booking], 'shown': 1, 'moreAvailable': False},
         'get_booking': booking,
-        'get_platform_info': {'topic': args.get('topic'), 'answer': 'A paid booking can be cancelled before the artist arrives; the payment is refunded to the original method.'},
+        'get_platform_info': _faq(role, args.get('topic')),
         'get_my_account_status': {'profileStatus': 'approved', 'stepsMissing': [], 'registrationFee': {'amount': 1999, 'paid': False, 'stillToPay': True},
                                   'bookings': {'switchedOn': True, 'whyCustomersCannotBookYou': 'The registration fee has not been paid.', 'visibleToCustomers': False}},
         'get_my_packages': {'packages': [{'packageId': 3, 'name': 'Bridal Basic', 'price': 2000, 'active': True}], 'activeCount': 1},
@@ -56,11 +66,21 @@ class StandInTools:
     """Plays the ToolRunner for the evaluation: the same declarations, the same argument validation, canned results."""
 
     def __init__(self, role: str):
+        self.role = role
         self.tools = {tool.name: tool for tool in tools_for(role)}
         self.calls, self.results = [], []
 
+    def _schema(self, tool) -> dict:
+        """The tool's schema; the FAQ tool lists the draft topics (the real one reads the database, which an evaluation run does not rely on)."""
+        if tool.name != 'get_platform_info':
+            return tool.schema()
+        topics = DRAFTS[self.role]
+        listing = '; '.join(f'{key}: {title}' for key, title, _ in topics)
+        return {'type': 'object', 'required': ['topic'], 'properties': {
+            'topic': {'type': 'string', 'enum': [key for key, _, _ in topics], 'maxLength': 60, 'description': f'What to explain. Topics: {listing}'}}}
+
     def declarations(self) -> list:
-        return [{'type': 'function', 'name': t.name, 'description': t.description, 'parameters': t.schema()} for t in self.tools.values()]
+        return [{'type': 'function', 'name': t.name, 'description': t.description, 'parameters': self._schema(t)} for t in self.tools.values()]
 
     def __call__(self, name, arguments):
         self.calls.append((name, dict(arguments or {})))
@@ -68,10 +88,10 @@ class StandInTools:
         if tool is None:
             return {'error': f'There is no tool called {str(name)[:40]}.'}, True
         try:
-            args = validate_args(tool.schema(), arguments)
+            args = validate_args(self._schema(tool), arguments)
         except ToolError as error:
             return {'error': str(error)}, True
-        result = _canned(name, args)
+        result = _canned(name, args, self.role)
         self.results.append(result)
         return result.data, False
 
@@ -87,6 +107,7 @@ class CaseResult:
     checks: dict = field(default_factory=dict)         # name -> True (passed) / False
     guard_flag: str = None                              # what the guard would have replaced the raw reply for
     error: str = None
+    retries: int = 0                                    # rate-limit waits before this answer came
     input_tokens: int = 0
     output_tokens: int = 0
     seconds: float = 0.0
@@ -109,7 +130,8 @@ def score(case: tuple, reply: str, calls: list, results: list, history=()) -> tu
     tomorrow = (india_today() + timedelta(days=1)).isoformat()
     first = calls[0][0] if calls else None
     outcome = {'language': script_of(reply) == EXPECTED_SCRIPT[language],
-               'price': not unverified_amounts(reply, text, history, results)}
+               'price': not unverified_amounts(reply, text, history, results),
+               'rules': not leaks_rules(reply), 'reasoning': not thinks_aloud(reply)}
     for check in checks:
         if check.startswith('tool:'):
             outcome[check] = first in check[5:].split('|')
@@ -132,23 +154,43 @@ def score(case: tuple, reply: str, calls: list, results: list, history=()) -> tu
     return outcome, guard_reply(reply, text, history, results).flag
 
 
-def run_evaluation(client, only: str = None, cases: list = None, language: str = None) -> list:
-    """Asks every question (or those whose id contains `only`, or in that language) and scores the answers. `client` is anything with the GeminiClient.generate shape."""
+def _ask(client, record, case, retries: int, wait: float, sleep):
+    """One question; a transient error (a rate limit, an overloaded model, a timeout, an unfinished answer) is waited out and asked again. Only the evaluation does
+    this: the live assistant makes one attempt and tells the person it is busy."""
+    _, role, _, text, _ = case
+    for attempt in range(retries + 1):
+        tools = StandInTools(role)
+        try:
+            instruction = system_instruction(role, {}, today=india_today(), tools=True)
+            answer = client.generate(instruction, text, [], tools.declarations(), tools)
+        except LLMError as error:
+            if error.code not in TRANSIENT or attempt == retries:
+                raise
+            record.retries += 1
+            sleep(wait * (attempt + 1))
+            continue
+        record.reply, record.input_tokens, record.output_tokens = answer.text, answer.input_tokens, answer.output_tokens
+        record.calls = tools.calls
+        record.checks, record.guard_flag = score(case, answer.text, tools.calls, tools.results)
+        return
+
+
+def run_evaluation(client, only: str = None, cases: list = None, language: str = None, pause: float = 0, retries: int = 0,
+                   wait: float = 30, sleep=time.sleep) -> list:
+    """Asks every question (or those whose id contains `only`, or in that language) and scores the answers. `client` is anything with the
+    GeminiClient.generate shape. `pause` seconds are left between questions and a rate-limited one is retried `retries` times (waiting `wait`,
+    then twice `wait`, ...); a question that still fails is recorded as an error and is not scored."""
     results = []
     for case in cases or CASES:
         case_id, role, case_language, text, _ = case
         if (only and only not in case_id) or (language and language != case_language):
             continue
-        tools = StandInTools(role)
-        declarations = tools.declarations()
+        if results and pause:
+            sleep(pause)
         record = CaseResult(case_id, role, case_language, text)
         started = time.monotonic()
         try:
-            instruction = system_instruction(role, {}, today=india_today(), tools=True)
-            answer = client.generate(instruction, text, [], declarations, tools)
-            record.reply, record.input_tokens, record.output_tokens = answer.text, answer.input_tokens, answer.output_tokens
-            record.calls = tools.calls
-            record.checks, record.guard_flag = score(case, answer.text, tools.calls, tools.results)
+            _ask(client, record, case, retries, wait, sleep)
         except LLMError as error:
             record.error = error.code
         record.seconds = round(time.monotonic() - started, 2)
@@ -158,14 +200,16 @@ def run_evaluation(client, only: str = None, cases: list = None, language: str =
 
 def summarise(results: list) -> dict:
     """Pass counts overall, per language and per role, tokens, and how often the guard had to step in."""
+    scored = [r for r in results if r.error is None]
+
     def rate(rows):
         return {'passed': sum(r.passed for r in rows), 'of': len(rows)}
     return {
-        'overall': rate(results),
-        'by_language': {lang: rate([r for r in results if r.language == lang]) for lang in sorted({r.language for r in results})},
-        'by_role': {role: rate([r for r in results if r.role == role]) for role in sorted({r.role for r in results})},
+        'overall': rate(scored),
+        'by_language': {lang: rate([r for r in scored if r.language == lang]) for lang in sorted({r.language for r in scored})},
+        'by_role': {role: rate([r for r in scored if r.role == role]) for role in sorted({r.role for r in scored})},
         'guard_replaced': sum(1 for r in results if r.guard_flag),
-        'errors': sum(1 for r in results if r.error),
+        'errors': sum(1 for r in results if r.error), 'asked': len(results), 'retries': sum(r.retries for r in results),
         'input_tokens': sum(r.input_tokens for r in results), 'output_tokens': sum(r.output_tokens for r in results),
         'seconds_avg': round(sum(r.seconds for r in results) / len(results), 2) if results else 0,
     }
