@@ -6,7 +6,7 @@ from sunndari.constants import Constants
 from sunndari_apps.common.admin_columns import preview_column
 from sunndari_apps.core.models import (
     ServiceCategory, ServiceSubCategory, LocationType,
-    BookingStatus, PaymentStatus, ApprovalStatus, Brand,
+    BookingStatus, PaymentStatus, ApprovalStatus, Brand, Faq,
 )
 from sunndari_apps.core.models.service_sub_category import ANNOUNCEMENT_MESSAGE_MAX
 
@@ -45,6 +45,54 @@ class BrandAdmin(ModelAdmin):
     list_display = ('brand_id', 'name', 'is_active', 'created_at')
     list_filter = ('is_active',)
     search_fields = ('name',)
+
+
+@admin.register(Faq)
+class FaqAdmin(ModelAdmin):
+    """The questions and answers shown in the Customer and the Artist app. Each entry belongs to one app (Type) and cannot be moved to the
+    other after it is saved. Only Active entries are shown; the numbers in Order decide the sequence, smallest first."""
+
+    list_display = ('faq_id', 'app', 'category', 'question', 'answer_preview', 'display_order', 'is_active', 'updated_at')
+    list_display_links = ('faq_id', 'question')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('user_type', 'is_active', 'category')
+    search_fields = ('question', 'answer', 'category')
+    ordering = ('user_type', 'display_order', 'faq_id')
+    list_per_page = 100
+    actions = ('activate_selected', 'deactivate_selected')
+    fieldsets = (
+        ('Which app', {'fields': ('user_type', 'category')}),
+        ('Content', {'fields': ('question', 'answer')}),
+        ('Showing', {'fields': ('display_order', 'is_active')}),
+        ('History', {'fields': ('created_at', 'updated_at')}),
+    )
+    readonly_fields = ('created_at', 'updated_at')
+    answer_preview = preview_column('Answer', 'answer')
+
+    @admin.display(description='App', ordering='user_type')
+    def app(self, obj):
+        return obj.get_user_type_display()
+
+    def get_readonly_fields(self, request, obj=None):
+        # A saved entry stays in its app: moving it would silently show customer text to artists (or the other way round).
+        return self.readonly_fields + (('user_type',) if obj else ())
+
+    @admin.action(description='Show the selected entries in the app', permissions=['change'])
+    def activate_selected(self, request, queryset):
+        self._set_active(request, queryset, True)
+
+    @admin.action(description='Hide the selected entries from the app', permissions=['change'])
+    def deactivate_selected(self, request, queryset):
+        self._set_active(request, queryset, False)
+
+    def _set_active(self, request, queryset, active: bool) -> None:
+        changed = 0
+        for entry in queryset.exclude(is_active=active):
+            entry.is_active = active
+            entry.save()
+            self.log_change(request, entry, 'Shown in the app' if active else 'Hidden from the app')
+            changed += 1
+        self.message_user(request, f'{changed} FAQ entr{"y" if changed == 1 else "ies"} {"shown" if active else "hidden"}.')
 
 
 class ServiceSubCategoryForm(forms.ModelForm):

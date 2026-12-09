@@ -248,10 +248,11 @@ class WrongScriptReplyTest(ToolsBase):
 
 class PromptAndHarnessTest(ToolsBase):
 
-    def test_every_prompt_asks_for_hinglish_and_keeps_the_app_name(self):
+    def test_every_prompt_matches_english_to_english_and_hinglish_to_hinglish_and_keeps_the_app_name(self):
         for role, tools in (('customer', True), ('artist', True), ('customer', False)):
             text = system_instruction(role, tools=tools)
-            self.assertIn('never in plain English', text)
+            self.assertIn('an English message gets an English reply', text)
+            self.assertIn('a Hinglish message (Hindi words in English letters) gets a Hinglish reply', text)
             self.assertIn('Sundari, never translated', text)
 
     def test_the_tool_check_accepts_the_right_tool_after_the_faq_and_still_fails_without_it(self):

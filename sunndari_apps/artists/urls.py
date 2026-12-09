@@ -18,8 +18,13 @@ from sunndari_apps.artists.controllers.brand_request import ArtistBrandRequestCo
 from sunndari_apps.artists.controllers.service_area import ServiceAreaController
 from sunndari_apps.artists.controllers.salon_address import SalonAddressController
 from sunndari_apps.artists.controllers.account import ArtistAccountController
+from sunndari_apps.core.controllers.faq import ArtistFaqController
 
 urlpatterns = [
+    # FAQs (public: no login)
+    path('faqs/get_all/', ArtistFaqController.get_all_faqs, name='artist_get_all_faqs'),
+    path('faqs/get/', ArtistFaqController.get_faq, name='artist_get_faq'),
+
     # Profile
     path('profile/get/', ArtistProfileController.get_profile, name='artist_get_profile'),
     path('profile/update/', ArtistProfileController.update_profile, name='artist_update_profile'),

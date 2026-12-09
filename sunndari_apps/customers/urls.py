@@ -9,8 +9,13 @@ from sunndari_apps.customers.controllers.account import CustomerAccountControlle
 from sunndari_apps.customers.controllers.reschedule import RescheduleController
 from sunndari_apps.customers.controllers.service_pin import StartPinController, CompletionPinController
 from sunndari_apps.customers.controllers.promo import CustomerPromoController
+from sunndari_apps.core.controllers.faq import CustomerFaqController
 
 urlpatterns = [
+    # FAQs (public: no login)
+    path('faqs/get_all/', CustomerFaqController.get_all_faqs, name='customer_get_all_faqs'),
+    path('faqs/get/', CustomerFaqController.get_faq, name='customer_get_faq'),
+
     # Search & Discovery
     path('artists/search/', SearchArtistController.search_artists, name='customer_search_artists'),
 
