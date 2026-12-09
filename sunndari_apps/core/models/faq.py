@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
@@ -24,6 +25,25 @@ class Faq(models.Model):
         ordering = ['user_type', 'display_order', 'faq_id']
         indexes = [models.Index(fields=['user_type', 'is_active', 'display_order'], name='faq_app_list_idx')]
         constraints = [models.UniqueConstraint('user_type', Lower('question'), name='unique_faq_question_ci_per_type')]
+
+    def _tidy(self):
+        """Browsers send line breaks as \\r\\n and editors paste stray spaces: store one clean form, so the apps, the importer and the duplicate rule agree."""
+        self.question = self.question.strip() if self.question else self.question
+        if self.answer:
+            self.answer = self.answer.replace('\r\n', '\n').replace('\r', '\n').strip()
+        if self.category:
+            self.category = self.category.strip()
+
+    def clean(self):
+        self._tidy()                     # runs before the duplicate-question check, so ' Question B? ' is caught as a duplicate
+        super().clean()
+        # Django skips a constraint that uses a field the form leaves out, and the admin makes `user_type` read-only on saved entries: check here
+        if self.user_type and self.question and Faq.objects.filter(user_type=self.user_type, question__iexact=self.question).exclude(pk=self.pk).exists():
+            raise ValidationError('This question already exists for this app.')
+
+    def save(self, *args, **kwargs):
+        self._tidy()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.user_type}: {self.question[:60]}'

@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand, CommandError
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 
 from sunndari_apps.core.faq_import import FaqDocumentError, parse_faq_document
 from sunndari_apps.core.models import Faq
@@ -48,7 +48,15 @@ class Command(BaseCommand):
             new.append(Faq(user_type=user_type, category=entry.category, question=entry.question, answer=entry.answer,
                            display_order=position * ORDER_STEP, is_active=True))
         if not dry_run:
-            Faq.objects.bulk_create(new)
+            added = []
+            for entry in new:
+                try:
+                    with transaction.atomic():                         # a savepoint: a question an editor added a moment ago is skipped, never a crash
+                        entry.save()
+                    added.append(entry)
+                except IntegrityError:
+                    kept += 1
+            new = added
         verb = 'would be added' if dry_run else 'added'
         self.stdout.write(self.style.SUCCESS(
             f'{user_type}: {len(entries)} in the document; {len(new)} {verb} (live); {kept} already there and left unchanged.'))

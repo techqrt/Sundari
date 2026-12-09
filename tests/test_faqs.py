@@ -21,7 +21,7 @@ class FaqModelTest(TestCase):
         answer = 'Line one.\n\nLine two: ₹1,999 – "quoted" & <b>tag</b>\nગુજરાતી नमस्ते 😊'
         entry = faq(question='  Spaces  & ‘quotes’ ?', answer=answer)
         entry.refresh_from_db()
-        self.assertEqual((entry.question, entry.answer), ('  Spaces  & ‘quotes’ ?', answer))
+        self.assertEqual((entry.question, entry.answer), ('Spaces  & ‘quotes’ ?', answer))
 
     def test_updating_changes_updated_at_but_not_created_at(self):
         entry = faq()
