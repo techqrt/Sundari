@@ -1,5 +1,6 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+from sunndari_apps.common.admin_private_files import PrivateFileAdminMixin
 from sunndari_apps.common.admin_columns import related_column, preview_column
 from sunndari_apps.help_center.models import (
     SupportConversation, SupportMessage, SupportTicket, SupportTicketAttachment,
@@ -34,7 +35,8 @@ class SupportTicketAdmin(ModelAdmin):
 
 
 @admin.register(SupportTicketAttachment)
-class SupportTicketAttachmentAdmin(ModelAdmin):
+class SupportTicketAttachmentAdmin(PrivateFileAdminMixin, ModelAdmin):
+    private_file_fields = ('file',)
     list_display = ('attachment_id', 'ticket_subject', 'user_name', 'created_at')
     search_fields = ('ticket__subject', 'ticket__user__name', 'ticket__user__phone_number')
     list_select_related = ('ticket__user',)

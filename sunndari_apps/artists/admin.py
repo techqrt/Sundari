@@ -10,6 +10,7 @@ from sunndari_apps.artists.models import (
     PromoCode, CustomerPromoCode, PromoRedemption, ArtistRegistrationPayment,
 )
 from sunndari_apps.common.admin_columns import related_column, preview_column
+from sunndari_apps.common.admin_private_files import PrivateFileAdminMixin
 from sunndari_apps.core.models.approval_status import ApprovalStatus
 
 ARTIST_SEARCH = ('artist__user__name', 'artist__user__phone_number', 'artist__display_name')
@@ -71,13 +72,14 @@ class ArtistClientNoteAdmin(ModelAdmin):
 
 
 @admin.register(ArtistDocument)
-class ArtistDocumentAdmin(ModelAdmin):
+class ArtistDocumentAdmin(PrivateFileAdminMixin, ModelAdmin):
     # The ID number and the file are deliberately not columns: they are personal data, shown only on the edit page.
     list_display = ('document_id', 'artist_name', 'document_type', 'id_type', 'verification_status', 'created_at')
     list_filter = ('verification_status', 'document_type', 'id_type')
     search_fields = ARTIST_SEARCH
     list_select_related = ('artist__user', 'verification_status')
     artist_name = related_column('Artist', 'artist__user__name', 'artist__user__phone_number')
+    private_file_fields = ('file', 'back_file')
 
 
 @admin.register(ArtistLocationPreference)
@@ -174,7 +176,7 @@ class PackageInclusionAdmin(ModelAdmin):
 
 
 @admin.register(Portfolio)
-class PortfolioAdmin(ModelAdmin):
+class PortfolioAdmin(PrivateFileAdminMixin, ModelAdmin):
     list_display = (
         'portfolio_id', 'artist_name', 'media_type', 'sub_category', 'approval_status', 'is_work_sample', 'is_active', 'created_at',
     )
@@ -183,6 +185,7 @@ class PortfolioAdmin(ModelAdmin):
     list_select_related = ('artist__user', 'sub_category', 'approval_status')
     artist_name = related_column('Artist', 'artist__user__name', 'artist__user__phone_number')
     actions = ('approve_selected', 'reject_selected')
+    private_file_fields = ('original_file',)
 
     @admin.action(description='Approve selected portfolio items', permissions=['change'])
     def approve_selected(self, request, queryset):
