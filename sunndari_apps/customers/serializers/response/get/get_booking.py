@@ -72,6 +72,7 @@ class BookingSerializer(serializers.Serializer):
     discountAmount = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)   # "0.00" without a code
     promoCode = serializers.CharField(allow_null=True, required=False)   # send it again when retrying the payment
     travelFee = serializers.DecimalField(max_digits=8, decimal_places=2, required=False)
+    visitGroup = serializers.CharField(allow_null=True, required=False)     # bookings sharing it are one visit: the travel fee is on one of them
     addOns = serializers.ListField(child=BookingAddOnSerializer(), required=False)
     # Artist-side only (never present in customer responses)
     platformFee = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True, required=False)

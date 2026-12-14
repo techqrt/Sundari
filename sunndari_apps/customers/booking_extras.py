@@ -16,9 +16,10 @@ class BookingExtras:
     additionally gets the platform fee / net amount / travel buffers. Those are the artist's
     own earnings figures and are never returned to the customer."""
 
-    CUSTOMER_COLUMNS = {'travelFee': 'travel_fee'}
+    CUSTOMER_COLUMNS = {'travelFee': 'travel_fee', 'visitGroup': 'visit_group'}
     ARTIST_COLUMNS = {
         'travelFee': 'travel_fee',
+        'visitGroup': 'visit_group',
         'platformFee': 'platform_fee',
         'netAmount': 'net_amount',
         'travelMinutesBefore': 'travel_minutes_before',

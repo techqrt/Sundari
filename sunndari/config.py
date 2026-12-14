@@ -119,6 +119,15 @@ class Configurations:
     sms_gateway_flashsms = config('SMS_GATEWAY_FLASHSMS', default='0')
     # ErrorCode the gateway returns in its JSON body when it accepted the message for sending.
     sms_gateway_success_code = config('SMS_GATEWAY_SUCCESS_CODE', default='000')
+    # SMS to the admin when an artist finishes onboarding and submits for review. ADMIN_ALERT_PHONE is the only place the number lives
+    # (empty = the alert is off). The wording must match the template registered with the SMS provider (DLT), so it can be changed
+    # here or in the environment without a code change; {name} and {artist_id} are the only placeholders.
+    admin_alert_phone = config('ADMIN_ALERT_PHONE', default='')
+    sms_admin_onboarding_template = config(
+        'SMS_ADMIN_ONBOARDING_TEMPLATE',
+        default='Sunndari: Naye artist ne onboarding poori kar li hai. Artist: {name}, ID: {artist_id}. '
+                'Kripya admin panel mein review karke approve karein. - Sunndari',
+    )
     # The AI assistant (Google Gemini, through the backend only). Off until CHATBOT_ENABLED is set on the server. The key is
     # a secret that only ever lives in the server's environment: it is never logged and never sent to an app.
     chatbot_enabled = config('CHATBOT_ENABLED', default=False, cast=bool)

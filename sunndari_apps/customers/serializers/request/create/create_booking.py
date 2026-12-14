@@ -17,6 +17,9 @@ class CreateBookingSerializer(serializers.Serializer):
     # 'advance' = pay 20% online now and the rest to the artist at the end of the service (the amount is worked out on the
     # server); 'full' (the default, and what an app that does not send this gets) = pay everything online.
     payment_option = serializers.ChoiceField(choices=['full', 'advance'], required=False, default='full')
+    # Booking another service for the SAME visit (same artist, day, place): send the visit_group the first booking returned, so the
+    # artist's travel fee is charged once. Leave it out for a new visit; the response always returns this booking's visit_group.
+    visit_group = serializers.CharField(max_length=40, required=False, allow_null=True, allow_blank=True, default=None)
 
     def create(self, validated_data) -> CreateBookingRequest:
         return CreateBookingRequest(**validated_data)

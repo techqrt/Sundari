@@ -80,7 +80,7 @@ ARTIST = [
      'You can switch new bookings off at any time; bookings you already have are not affected. Switching them on needs an approved profile and a settled '
      'registration fee. If Sundari switched your bookings off, only Sundari can switch them back on.'),
     ('packages', 'How do packages work?',
-     'A package is a service you sell: a name, a price (at least \u20b9500), a duration, optionally a makeup type, up to 10 brands and what is included. You need at '
+     'A package is a service you sell: a name, a price (at least \u20b91), a duration, optionally a makeup type, up to 10 brands and what is included. You need at '
      'least one active package. Customers see only your active packages.'),
     ('add-ons', 'What are add-ons?',
      'Add-ons are extras you offer on top of a package, each with its own price and time, and each linked to the packages it applies to. Customers choose them when '

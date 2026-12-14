@@ -50,7 +50,8 @@ class SMSDeliveryError(Exception):
     requests puts the full credential-bearing URL in its error text."""
 
 
-def _submit_to_gateway(phone_number: str, otp: int) -> None:
+def _submit_text_to_gateway(phone_number: str, text: str) -> None:
+    """Hands one message to the SMS gateway; raises SMSDeliveryError when it is not accepted. Used for the OTP and for admin alerts."""
     c = Configurations
     required = (c.sms_gateway_url, c.sms_gateway_user, c.sms_gateway_password,
                 c.sms_gateway_sender_id, c.sms_gateway_route)
@@ -71,7 +72,7 @@ def _submit_to_gateway(phone_number: str, otp: int) -> None:
         'DCS': c.sms_gateway_dcs,
         'flashsms': c.sms_gateway_flashsms,
         'number': number,
-        'text': c.sms_otp_template.format(otp=otp, expiry_minutes=c.otp_expiry_minutes),
+        'text': text,
         'route': c.sms_gateway_route,
     }
     try:
@@ -95,6 +96,21 @@ def _submit_to_gateway(phone_number: str, otp: int) -> None:
     if error_code != c.sms_gateway_success_code:
         logger.warning('SMS gateway rejected the message (ErrorCode %s)', error_code[:10])
         raise SMSDeliveryError()
+
+
+def _submit_to_gateway(phone_number: str, otp: int) -> None:
+    c = Configurations
+    _submit_text_to_gateway(phone_number, c.sms_otp_template.format(otp=otp, expiry_minutes=c.otp_expiry_minutes))
+
+
+def send_admin_sms(phone_number: str, text: str) -> None:
+    """An operational message to an admin (not an OTP). Goes through the same gateway, sender and route as the OTP and raises
+    SMSDeliveryError when it is not accepted. With no gateway configured it only prints in local development."""
+    from django.conf import settings
+    if not settings.DEBUG or Configurations.sms_gateway_url:
+        _submit_text_to_gateway(phone_number, text)
+    else:
+        print(f"[SMS] {text} -> {phone_number}")
 
 
 def send_otp_sms(phone_number: str, otp: int, via_gateway: bool = False) -> None:

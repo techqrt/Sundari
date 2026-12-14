@@ -120,6 +120,8 @@ class PaymentOrder(models.Model):
             Payment.objects.filter(order_id=order_id).update(
                 status_id=status_id, failure_reason=failure_reason, updated_at=timezone.now(),
             )
+            # An order that took no money does not keep the customer's promo code reserved.
+            PromoRedemption.objects.filter(order_id=order_id, status='reserved').update(status='released', updated_at=timezone.now())
 
 
 class Payment(models.Model):

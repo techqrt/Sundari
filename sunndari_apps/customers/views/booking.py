@@ -17,6 +17,7 @@ from sunndari_apps.customers.utils import CustomersUtils
 from sunndari_apps.customers.booking_extras import BookingExtras
 from sunndari_apps.customers.firebase_utils import BookingFirebaseUtils
 from sunndari_apps.notifications.utils import NotificationService
+from sunndari_apps.customers.visit_travel_fee import VisitTravelFee
 from sunndari_apps.customers.dataclasses.request.get.get_booking import GetBookingRequest
 from sunndari_apps.customers.dataclasses.request.update.cancel_booking import CancelBookingRequest
 from sunndari_apps.customers.serializers.response.get.get_booking import BookingResponseSerializer
@@ -112,6 +113,7 @@ class BookingView:
         # fully refunds the payment above, so the customer shouldn't also permanently
         # lose the coins for a service they never received.
         CustomerWallet.reverse_all_redemptions_for_booking(booking_id=params.booking_id)
+        VisitTravelFee.hand_over(params.booking_id)         # the visit's travel fee moves on if this booking carried it unpaid
         # A promo code held by an unpaid attempt goes back too (a paid one goes back with its refund).
         PromoRedemption.release_unpaid_for_booking(params.booking_id)
 

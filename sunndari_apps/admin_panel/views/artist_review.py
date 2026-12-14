@@ -17,6 +17,7 @@ from sunndari_apps.artists.registration_fee import RegistrationFee
 from sunndari_apps.artists.registration_payment_service import RegistrationPaymentService
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari_apps.artists.utils import ArtistsUtils
+from sunndari_apps.artists.approval_notice import notify_artist_approved
 from sunndari_apps.core.models.approval_status import ApprovalStatus
 from sunndari_apps.admin_panel.dataclasses.request.get.get_all_artists import GetAllArtistsRequest
 from sunndari_apps.admin_panel.serializers.response.get_all.get_all_artist import ArtistAdminResponseGetAllSerializer
@@ -108,15 +109,7 @@ class AdminArtistReviewView:
                 artist_id=params.artist_id, admin_user_id=params.user_id,
                 decision='approved', message=params.message,
             )
-            NotificationService.notify(
-                user_id=artist['user_id'], title='Profile approved',
-                message=(
-                    'Your artist profile has been approved. You can now receive bookings.'
-                    if ArtistProfile.is_eligible(params.artist_id) else
-                    'Your artist profile has been approved. Complete your registration payment to start receiving bookings.'
-                ),
-                type='artist_approved',
-            )
+            notify_artist_approved(params.artist_id)
         return Response(
             status=status.HTTP_200_OK,
             data=Utils.success_response_data(message='Artist approved successfully')

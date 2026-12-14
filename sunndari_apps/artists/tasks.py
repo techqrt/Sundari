@@ -112,3 +112,19 @@ def requeue_stuck_portfolio_videos() -> dict:
         elif enqueue(process_portfolio_video, item.pk):
             requeued += 1
     return {'requeued': requeued, 'failed': failed}
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=120)
+def send_admin_onboarding_alert(self, artist_id: int) -> str:
+    """SMS to the admin that this artist finished onboarding (see artists/admin_alert.py). Safe to run twice: the send is claimed
+    first, so a duplicate does nothing, and the claim is handed back if the gateway refuses so the retry (3 more tries, 2 minutes
+    apart) can finish the job. If it still fails it is logged and dropped; the artist is already waiting in the review queue."""
+    from sunndari_apps.artists.admin_alert import AdminOnboardingAlert
+    from sunndari_apps.authentication.utils import SMSDeliveryError
+    try:
+        return AdminOnboardingAlert.deliver(artist_id)
+    except SMSDeliveryError as error:
+        if self.request.retries >= self.max_retries:
+            logger.error('Admin onboarding alert for artist %s was not delivered', artist_id)
+            return 'failed'
+        raise self.retry(exc=error)

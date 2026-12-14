@@ -226,13 +226,18 @@ class RivalTamperingTest(TestCase):
         self.assertEqual(self.rival_client.get('/artists/addons/get/', {'addon_id': self.addon.addon_id}).status_code, 400)
 
     def test_package_price_floor_cannot_be_dodged_by_editing(self):
+        """The floor is the payment gateway's minimum (₹1): zero, negative and sub-rupee prices stay refused, and a low price is allowed."""
         own_client, _, own = make_artist(phone_number='+919100000803')
         own_package = make_package(own, sub_category=make_sub_category(), price=1500, duration=60)
-        for price in ('1', '-5', '0', '499.99'):
+        for price in ('-5', '0', '0.99', '-499.99'):
             resp = own_client.put('/artists/packages/update/', {'package_id': own_package.package_id, 'price': price}, format='json')
             self.assertEqual(resp.status_code, 400, price)
         own_package.refresh_from_db()
         self.assertEqual(own_package.price, Decimal('1500.00'))
+        resp = own_client.put('/artists/packages/update/', {'package_id': own_package.package_id, 'price': '499.99'}, format='json')
+        self.assertEqual(resp.status_code, 200)
+        own_package.refresh_from_db()
+        self.assertEqual(own_package.price, Decimal('499.99'))
 
 
 # ─── 9. Review and rating abuse ───────────────────────────────────────────────

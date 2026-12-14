@@ -23,9 +23,13 @@ class NotificationGateway:
     @staticmethod
     def send(user_id: int, title: str, message: str, data: dict = None) -> dict:
         from sunndari_apps.authentication.models import User
-        token = User.objects.filter(user_id=user_id).values_list('fcm_token', flat=True).first()
+        recipient = User.objects.filter(user_id=user_id).values('fcm_token', 'role').first() or {}
+        token = recipient.get('fcm_token')
         if not token:
             return {'success': False, 'message_id': None, 'reason': 'No device token registered'}
+        # Which app the push is for (customer / artist / admin), taken from the recipient's own account, never from the caller,
+        # so the app can route it and a push can never claim to be for the other app.
+        data = {**(data or {}), 'role': recipient.get('role')}
         try:
             FirebaseUtils._ensure_initialized()
             with warnings.catch_warnings():
@@ -55,21 +59,21 @@ class NotificationService:
 
     @staticmethod
     def notify(user_id: int, title: str, message: str, type: str = 'generic', booking_id: int = None,
-               reference_id: int = None):
+               reference_id: int = None, extra: dict = None):
         """Best-effort: a notification problem (database, Firestore, push) is logged and swallowed.
         The business action that triggered it has already happened, and reporting it as failed
         (or rolling it back) because a notification could not be written would be worse. The inner
         atomic() is a savepoint so a failed insert cannot poison the caller's transaction."""
         try:
             with transaction.atomic():
-                return NotificationService._notify(user_id, title, message, type, booking_id, reference_id)
+                return NotificationService._notify(user_id, title, message, type, booking_id, reference_id, extra)
         except Exception:
             logger.exception('Notification %r for user %s could not be delivered', type, user_id)
             return None
 
     @staticmethod
     def _notify(user_id: int, title: str, message: str, type: str = 'generic', booking_id: int = None,
-                reference_id: int = None) -> int:
+                reference_id: int = None, extra: dict = None) -> int:
         notification_id = Notification().create(
             user_id=user_id, title=title, message=message, type=type, booking_id=booking_id, reference_id=reference_id,
         )
@@ -79,7 +83,8 @@ class NotificationService:
         )
         result = NotificationGateway.send(
             user_id=user_id, title=title, message=message,
-            data={'type': type, 'notificationId': notification_id, 'bookingId': booking_id, 'referenceId': reference_id},
+            data={'type': type, 'notificationId': notification_id, 'bookingId': booking_id, 'booking_id': booking_id, 'referenceId': reference_id,
+                  **(extra or {})},
         )
         if result['success']:
             Notification.mark_delivery(

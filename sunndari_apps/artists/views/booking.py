@@ -37,6 +37,7 @@ from sunndari_apps.customers import balance_confirmation
 from sunndari_apps.customers.firebase_utils import BookingFirebaseUtils
 from sunndari_apps.notifications.models.notification import Notification
 from sunndari_apps.notifications.utils import NotificationService
+from sunndari_apps.customers.visit_travel_fee import VisitTravelFee
 from sunndari_apps.chat.services import ChatService
 from sunndari_apps.customers.serializers.response.get.get_booking import BookingResponseSerializer
 from sunndari_apps.customers.serializers.response.get_all.get_all_booking import BookingResponseGetAllSerializer
@@ -185,6 +186,7 @@ class ArtistBookingView:
             # redeemed against it must come back here too, not just on their own
             # cancellation path.
             CustomerWallet.reverse_all_redemptions_for_booking(booking_id=params.booking_id)
+            VisitTravelFee.hand_over(params.booking_id)     # the visit's travel fee moves on if this booking carried it unpaid
         if params.status == 'confirmed':
             NotificationService.notify(
                 user_id=booking['customer_id'],

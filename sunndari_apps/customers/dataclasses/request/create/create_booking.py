@@ -14,3 +14,4 @@ class CreateBookingRequest:
     notes: str = None
     addon_ids: list = None
     payment_option: str = 'full'
+    visit_group: str = None

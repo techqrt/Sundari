@@ -25,6 +25,7 @@ from sunndari_apps.customers.dataclasses.request.create.create_booking import Cr
 from sunndari_apps.customers.firebase_utils import BookingFirebaseUtils
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari_apps.authentication.utils import send_otp_sms, send_otp_email
+from sunndari_apps.customers.visit_travel_fee import VisitTravelFee
 from sunndari_apps.core.models.service_sub_category import ServiceSubCategory
 from sunndari_apps.customers.advance_payment import advance_amount_for, payment_fields
 from sunndari.constants import Constants
@@ -128,6 +129,11 @@ class CreateBookingView:
 
             # Travel: only Home Visits, and only once the artist has configured service areas
             # (an artist with none keeps the previous behaviour — no restriction, no charge).
+            # One visit, one travel fee: when this booking is for a visit that already has a standing booking carrying the fee, it is
+            # still checked against the service area below, but charged nothing for travel. Every booking gets a visit reference.
+            visit_group, visit_has_travel_fee = VisitTravelFee.resolve(
+                params.user_id, params.artist_id, params.booking_date, params.location_type_id, address_id, params.visit_group,
+            )
             travel_fee = Decimal('0.00')
             if location_name == 'Home Visit' and ArtistServiceArea.has_active(params.artist_id):
                 if not params.address_id:
@@ -138,7 +144,7 @@ class CreateBookingView:
                 area = ArtistServiceArea.find_for_city(params.artist_id, address_city)
                 if not area:
                     raise ValueError(Constants.service_area_outside)
-                if area.travel_charge_type == 'per_visit':
+                if area.travel_charge_type == 'per_visit' and not visit_has_travel_fee:
                     travel_fee = area.charge_amount
 
             # The total is always computed here — nothing the client sends affects the price.
@@ -170,7 +176,7 @@ class CreateBookingView:
                     data=Utils.success_response_data(
                         message=Constants.slot_locked,
                         data={'booking_id': repeat.booking_id, 'total_amount': str(repeat.total_amount), 'travel_fee': str(repeat.travel_fee),
-                              **payment_fields(repeat)},
+                              'visit_group': repeat.visit_group, **payment_fields(repeat)},
                     )
                 )
 
@@ -198,6 +204,7 @@ class CreateBookingView:
                 return_buffer_minutes=return_buffer,
                 payment_option=params.payment_option,
                 advance_amount=advance_amount,
+                visit_group=visit_group,
             )
             BookingAddOn.objects.bulk_create([
                 BookingAddOn(
@@ -216,6 +223,6 @@ class CreateBookingView:
             data=Utils.success_response_data(
                 message=Constants.slot_locked,
                 data={'booking_id': booking_id, 'total_amount': str(total_amount), 'travel_fee': str(travel_fee),
-                      **payment_fields(Booking.objects.get(booking_id=booking_id))},
+                      'visit_group': visit_group, **payment_fields(Booking.objects.get(booking_id=booking_id))},
             )
         )

@@ -108,6 +108,10 @@ class Booking(models.Model):
     # at creation. The fields below are snapshots taken at that moment (null on bookings that
     # pre-date them) so later changes to the artist's rates/settings never rewrite history.
     travel_fee = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    # One visit = one trip for the artist, however many services (bookings) it holds. Every booking gets a random reference when it is
+    # made; an app booking more services for the same visit sends that reference back, and the travel fee is then charged only once
+    # across the visit's active bookings (see customers/visit_travel_fee.py). Null on bookings that pre-date it, which stand alone.
+    visit_group = models.CharField(max_length=40, null=True, blank=True, db_index=True)
     commission_rate = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     platform_fee = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     net_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
@@ -226,6 +230,7 @@ class Booking(models.Model):
         return_buffer_minutes: int = None,
         payment_option: str = 'full',
         advance_amount=None,
+        visit_group: str = None,
     ) -> int:
         self.customer_id = customer_id
         self.artist_id = artist_id
@@ -250,6 +255,7 @@ class Booking(models.Model):
         self.return_buffer_minutes = return_buffer_minutes
         self.payment_option = payment_option
         self.advance_amount = advance_amount
+        self.visit_group = visit_group
         self.expires_at = timezone.now() + timedelta(minutes=lock_minutes)
         self.save()
         return self.booking_id

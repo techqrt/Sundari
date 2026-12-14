@@ -17,6 +17,11 @@ from sunndari_apps.wallet.models.redemption_tier import RedemptionTier
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
 from sunndari.constants import Constants
 from sunndari_apps.payments.views.initiate_payment import InitiatePaymentView
+from django.db import IntegrityError
+from django.db.models import F
+from django.utils import timezone
+from sunndari_apps.artists.models.promo_code import PromoCode, PromoRedemption
+from sunndari_apps.customers.promo import BookingPromo
 
 
 class InitiateGroupPaymentView:
@@ -24,8 +29,9 @@ class InitiateGroupPaymentView:
     @Common().exception_handler
     def initiate_group_extract(self, params: InitiateGroupPaymentRequest):
         booking_ids = params.booking_ids
-        if (params.promo_code or '').strip():
-            raise ValueError(Constants.promo_not_in_group)
+        promo_code = (params.promo_code or '').strip()
+        if promo_code and params.redemption_tier_id is not None:
+            raise ValueError(Constants.promo_with_coins)
         if len(set(booking_ids)) != len(booking_ids):
             raise ValueError(Constants.duplicate_booking_in_group)
 
@@ -86,11 +92,29 @@ class InitiateGroupPaymentView:
 
         total_amount = sum(entry['charge_amount'] for entry in entries)
 
+        quote = None
         with transaction.atomic():
-            # These bookings are now being paid without a code: an earlier promo attempt on any of them is replaced, so the
-            # code is not left locked (as when a single booking is paid without one).
+            if promo_code:
+                # The code is written to first, before anything is read: that takes the database's write lock now, so two requests
+                # for the same customer's use queue here and the second one sees the first one's use (as when one booking is paid).
+                PromoCode.objects.filter(code=promo_code.upper(), audience='customer').update(is_active=F('is_active'))
+                PromoRedemption.release_stale_reservations(customer_id=params.user_id)
+            # An earlier promo attempt on any of these bookings is replaced (with a code now, or without), so the code is not left
+            # locked and an old checkout cannot discount these bookings a second time. An old group checkout is replaced whole.
+            view = InitiatePaymentView()
             for entry in entries:
-                InitiatePaymentView()._release_open_promo_attempts(entry['booking']['booking_id'])
+                booking_id = entry['booking']['booking_id']
+                old_orders = set(PromoRedemption.objects.filter(
+                    payment__booking_id=booking_id, payment__status__name='pending', status='reserved', order__isnull=False,
+                ).values_list('order_id', flat=True))
+                for order_payment_id in Payment.objects.filter(order_id__in=old_orders, status__name='pending').values_list('payment_id', flat=True):
+                    view._release_promo_attempt(order_payment_id, 'Replaced by a new checkout')
+                view._release_open_promo_attempts(booking_id)
+            if promo_code:
+                quote = BookingPromo.quote_group(entries, params.user_id, promo_code)
+                for entry, share in zip(entries, quote['shares']):
+                    entry['charge_amount'] = entry['amount'] - share
+                total_amount = sum(entry['charge_amount'] for entry in entries)
             order_id = PaymentOrder().create(
                 customer_id=params.user_id, total_amount=total_amount, status_id=pending_status.status_id,
             )
@@ -126,6 +150,16 @@ class InitiateGroupPaymentView:
                 payment_ids.append(payment_id)
                 if index == 0:
                     first_booking_payment_id = payment_id
+            if quote:
+                # One row per booking payment, each with that booking's own share; together they are ONE use of the code. The use is
+                # counted as used only when the payment is paid, and a booking cancelled later gives back only its own share.
+                try:
+                    with transaction.atomic():
+                        for payment_id, share in zip(payment_ids, quote['shares']):
+                            PromoRedemption.objects.create(
+                                promo=quote['promo'], customer_id=params.user_id, payment_id=payment_id, order_id=order_id, discount_amount=share)
+                except IntegrityError:
+                    raise ValueError(Constants.promo_already_used)      # a simultaneous request took this customer's use
 
         # Razorpay amounts are in paise, never a client-supplied figure — always the
         # sum of the same server-authoritative per-booking charge amounts above (already
@@ -154,6 +188,9 @@ class InitiateGroupPaymentView:
             'amount': amount_in_paise,
             'currency': Configurations.razorpay_currency,
         }
+
+        if quote:
+            response_data.update(InitiatePaymentView._promo_fields(total_amount, quote['discount'], quote['promo'].code))
 
         if redemption_tier:
             # Coins are only spent once the gateway has actually accepted the order —

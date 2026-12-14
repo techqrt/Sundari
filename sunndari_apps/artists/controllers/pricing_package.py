@@ -22,7 +22,7 @@ from sunndari_apps.artists.views.pricing_package import PricingPackageView
 class PricingPackageController:
 
     @extend_schema(
-        description='Create a pricing package. Price must be ≥ ₹500.',
+        description='Create a pricing package. Price must be at least ₹1 (the payment gateway minimum).',
         request=CreatePackageSerializer,
         responses=SwaggerPage.response(description='Package created successfully'),
         tags=['Artists - Packages'],

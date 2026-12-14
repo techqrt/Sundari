@@ -1,5 +1,6 @@
 import io
 import tempfile
+from decimal import Decimal
 from django.test import TestCase
 from django.utils import timezone
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -593,16 +594,46 @@ class PricingPackageTest(TestCase):
         self.assertEqual(resp.status_code, 201)
         self.assertIn('package_id', resp.data['data'])
 
-    def test_create_package_price_below_500_returns_400(self):
+    def _create_at(self, client, sub, price, name='Priced Package'):
+        return client.post(self.create_url, {
+            'sub_category_id': sub.sub_category_id, 'name': name, 'price': price, 'duration_minutes': 30,
+        }, format='json')
+
+    def test_create_package_below_500_is_now_accepted(self):
         client, _ = make_authenticated_client()
         sub = make_sub_category()
-        resp = client.post(self.create_url, {
-            'sub_category_id': sub.sub_category_id,
-            'name': 'Cheap Package',
-            'price': '499.00',
-            'duration_minutes': 30,
-        }, format='json')
-        self.assertEqual(resp.status_code, 400)
+        for price in ('1.00', '100.00', '250.00', '499.00', '499.99', '500.00', '501.00', '9999.00'):
+            resp = self._create_at(client, sub, price, name=f'Package {price}')
+            self.assertEqual(resp.status_code, 201, (price, resp.data))
+
+    def test_create_package_stores_the_low_price_exactly(self):
+        client, _ = make_authenticated_client()
+        sub = make_sub_category()
+        package_id = self._create_at(client, sub, '250.00').data['data']['package_id']
+        self.assertEqual(PricingPackage.objects.get(package_id=package_id).price, Decimal('250.00'))
+
+    def test_create_package_below_the_gateway_minimum_zero_negative_or_junk_returns_400(self):
+        client, _ = make_authenticated_client()
+        sub = make_sub_category()
+        for price in ('0', '0.00', '0.99', '0.50', '-1', '-500.00', 'abc', '', None, '1e400', '99999999999.00'):
+            self.assertEqual(self._create_at(client, sub, price).status_code, 400, price)
+        self.assertEqual(PricingPackage.objects.count(), 0)
+
+    def test_update_package_from_500_down_to_250_is_accepted_and_below_the_minimum_is_not(self):
+        client, user = make_authenticated_client()
+        pkg = make_package(get_artist_profile(user), make_sub_category(), price=500)
+        self.assertEqual(client.put(self.update_url, {'package_id': pkg.package_id, 'price': '250.00'}, format='json').status_code, 200)
+        pkg.refresh_from_db()
+        self.assertEqual(pkg.price, Decimal('250.00'))
+        for price in ('0', '-5', '0.99'):
+            self.assertEqual(client.put(self.update_url, {'package_id': pkg.package_id, 'price': price}, format='json').status_code, 400, price)
+        pkg.refresh_from_db()
+        self.assertEqual(pkg.price, Decimal('250.00'))
+
+    def test_a_low_price_package_can_be_read_back_and_listed(self):
+        client, user = make_authenticated_client()
+        pkg = make_package(get_artist_profile(user), make_sub_category(), price=100)
+        self.assertEqual(client.get(f'{self.get_url}?package_id={pkg.package_id}').data['data']['price'], '100.00')
 
     def test_create_package_stores_inclusions(self):
         client, user = make_authenticated_client()

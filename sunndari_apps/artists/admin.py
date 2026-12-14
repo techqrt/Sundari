@@ -9,6 +9,7 @@ from sunndari_apps.artists.models import (
     PackageAddOn, ArtistServiceArea, ArtistSalonAddress, ArtistClientNote, BrandRequest,
     PromoCode, CustomerPromoCode, PromoRedemption, ArtistRegistrationPayment,
 )
+from sunndari_apps.artists.approval_notice import notify_artist_approved
 from sunndari_apps.common.admin_columns import related_column, preview_column
 from sunndari_apps.common.admin_private_files import PrivateFileAdminMixin
 from sunndari_apps.core.models.approval_status import ApprovalStatus
@@ -33,6 +34,13 @@ class ArtistProfileAdmin(ModelAdmin):
     # admin's switch-off. They are still shown, just not editable. The fee waiver (registration_fee_exempt) stays
     # editable: it is the admin's deliberate way to waive the fee.
     readonly_fields = ('is_accepting_bookings', 'accepting_locked_by_admin')
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # Changing the status to Approved here is an approval like the admin panel's: the artist is pushed once, and only when the
+        # status really changed (saving an already approved profile again says nothing).
+        if change and 'approval_status' in form.changed_data and obj.approval_status and obj.approval_status.name == 'approved':
+            notify_artist_approved(obj.artist_id)
 
     @admin.display(description='Name', ordering='user__name')
     def artist_name(self, obj):

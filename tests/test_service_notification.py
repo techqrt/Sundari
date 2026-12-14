@@ -155,7 +155,7 @@ class FanoutTest(_Fanout):
         n = self.got(self.approved_with_token[1]).get()
         self.assertEqual(sent.token, 'token-1')
         self.assertEqual((sent.notification.title, sent.notification.body), ('New service: Diwali Special', MESSAGE))
-        self.assertEqual(sent.data, {'type': TYPE, 'notificationId': str(n.notification_id), 'referenceId': str(self.service.pk)})
+        self.assertEqual(sent.data, {'type': TYPE, 'notificationId': str(n.notification_id), 'referenceId': str(self.service.pk), 'role': 'artist'})
         n.refresh_from_db()
         self.assertEqual((n.delivery_status, n.fcm_message_id), ('sent', 'projects/p/messages/1'))
 
@@ -316,7 +316,7 @@ class GatewayTest(TestCase):
             result = self.send(data={'type': 'x', 'bookingId': 7, 'referenceId': None})
         message = send.call_args.args[0]
         self.assertEqual((message.token, message.notification.title, message.notification.body), ('device-token', 'T', 'M'))
-        self.assertEqual(message.data, {'type': 'x', 'bookingId': '7'})                  # strings only; None left out
+        self.assertEqual(message.data, {'type': 'x', 'bookingId': '7', 'role': 'customer'})                  # strings only; None left out
         self.assertEqual(result, {'success': True, 'message_id': 'msg-1', 'reason': None})
 
     def test_a_user_with_no_token_is_a_reported_failure_not_an_error(self):

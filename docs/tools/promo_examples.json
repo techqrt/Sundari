@@ -8,7 +8,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "09-12-26",
+   "booking_date": "16-12-26",
    "start_time": "10:00:00"
   },
   "params": null,
@@ -21,6 +21,7 @@
     "booking_id": 1,
     "total_amount": "2000.00",
     "travel_fee": "0.00",
+    "visit_group": "631b8e53a24d47ce96a781258fe3d449",
     "paymentOption": "full",
     "advanceAmount": null,
     "balanceAmount": null
@@ -189,7 +190,7 @@
    "data": {
     "payment_id": 1,
     "gateway_order_id": "order_payment_1",
-    "razorpay_key_id": "rzp_test_<key_id>",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
     "amount": 200000,
     "currency": "INR"
    }
@@ -214,7 +215,7 @@
    "data": {
     "payment_id": 2,
     "gateway_order_id": "order_payment_2",
-    "razorpay_key_id": "rzp_test_<key_id>",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
     "amount": 180000,
     "currency": "INR",
     "promo_code": "SAVE10",
@@ -243,7 +244,7 @@
    "data": {
     "payment_id": 2,
     "gateway_order_id": "order_payment_2",
-    "razorpay_key_id": "rzp_test_<key_id>",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
     "amount": 180000,
     "currency": "INR",
     "promo_code": "SAVE10",
@@ -320,7 +321,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": 1,
-    "bookingDate": "2026-12-09",
+    "bookingDate": "2026-12-16",
     "startTime": "10:00:00",
     "endTime": "11:00:00",
     "statusId": 1,
@@ -328,14 +329,15 @@
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
-    "expiresAt": "2026-12-03T05:46:29.313611+00:00",
-    "createdAt": "2026-12-03T05:31:29.313603+00:00",
-    "updatedAt": "2026-12-03T05:31:29.314159+00:00",
+    "expiresAt": "2026-12-14T07:21:08.685636+00:00",
+    "createdAt": "2026-12-14T07:06:08.685629+00:00",
+    "updatedAt": "2026-12-14T07:06:08.686168+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
     "serviceCompletedAt": null,
     "travelFee": "0.00",
+    "visitGroup": "631b8e53a24d47ce96a781258fe3d449",
     "addOns": [],
     "address": {
      "addressId": 1,
@@ -404,7 +406,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": 1,
-    "bookingDate": "2026-12-09",
+    "bookingDate": "2026-12-16",
     "startTime": "10:00:00",
     "endTime": "11:00:00",
     "statusId": 1,
@@ -412,14 +414,15 @@
     "notes": null,
     "cancelledBy": null,
     "cancellationReason": null,
-    "expiresAt": "2026-12-03T05:46:29.313611+00:00",
-    "createdAt": "2026-12-03T05:31:29.313603+00:00",
-    "updatedAt": "2026-12-03T05:31:29.314159+00:00",
+    "expiresAt": "2026-12-14T07:21:08.685636+00:00",
+    "createdAt": "2026-12-14T07:06:08.685629+00:00",
+    "updatedAt": "2026-12-14T07:06:08.686168+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
     "serviceCompletedAt": null,
     "travelFee": "0.00",
+    "visitGroup": "631b8e53a24d47ce96a781258fe3d449",
     "addOns": [],
     "address": {
      "addressId": 1,
@@ -456,7 +459,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "09-12-26",
+   "booking_date": "16-12-26",
    "start_time": "12:00:00",
    "address_id": 1
   },
@@ -470,34 +473,11 @@
     "booking_id": 2,
     "total_amount": "2000.00",
     "travel_fee": "0.00",
+    "visit_group": "3c29f4dc298c4d9ca5c097c714a8b7cb",
     "paymentOption": "full",
     "advanceAmount": null,
     "balanceAmount": null
    }
-  },
-  "type": "application/json",
-  "cache": ""
- },
- {
-  "method": "POST",
-  "path": "/customers/payments/initiate_group/",
-  "query": null,
-  "request": {
-   "booking_ids": [
-    1,
-    2
-   ],
-   "promo_code": "SAVE10"
-  },
-  "params": null,
-  "format": "json",
-  "status": 400,
-  "body": {
-   "status": false,
-   "message": "Value Error Promo codes cannot be used when paying several bookings together yet",
-   "error": [
-    "Promo codes cannot be used when paying several bookings together yet"
-   ]
   },
   "type": "application/json",
   "cache": ""
@@ -648,7 +628,7 @@
     "packageId": 1,
     "locationTypeId": 1,
     "addressId": 1,
-    "bookingDate": "2026-12-09",
+    "bookingDate": "2026-12-16",
     "startTime": "10:00:00",
     "endTime": "11:00:00",
     "statusId": 5,
@@ -657,13 +637,14 @@
     "cancelledBy": "customer",
     "cancellationReason": null,
     "expiresAt": null,
-    "createdAt": "2026-12-03T05:31:29.313603+00:00",
-    "updatedAt": "2026-12-03T05:31:29.395500+00:00",
+    "createdAt": "2026-12-14T07:06:08.685629+00:00",
+    "updatedAt": "2026-12-14T07:06:08.764284+00:00",
     "onMyWayAt": null,
     "arrivedAt": null,
     "serviceStartedAt": null,
     "serviceCompletedAt": null,
     "travelFee": "0.00",
+    "visitGroup": "631b8e53a24d47ce96a781258fe3d449",
     "addOns": [],
     "address": {
      "addressId": 1,
@@ -700,7 +681,7 @@
    "artist_id": 1,
    "package_id": 1,
    "location_type_id": 1,
-   "booking_date": "09-12-26",
+   "booking_date": "16-12-26",
    "start_time": "15:00:00",
    "address_id": 1
   },
@@ -714,6 +695,7 @@
     "booking_id": 3,
     "total_amount": "2000.00",
     "travel_fee": "0.00",
+    "visit_group": "939f8fd852be4e408e60e70f930b7832",
     "paymentOption": "full",
     "advanceAmount": null,
     "balanceAmount": null
@@ -745,6 +727,97 @@
     "payableAmount": "1800.00",
     "currency": "INR",
     "requiresPayment": true
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/bookings/create/",
+  "query": null,
+  "request": {
+   "artist_id": 1,
+   "package_id": 1,
+   "location_type_id": 1,
+   "booking_date": "16-12-26",
+   "start_time": "17:00:00",
+   "address_id": 1
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Slot locked for 15 minutes pending payment",
+   "data": {
+    "booking_id": 4,
+    "total_amount": "2000.00",
+    "travel_fee": "0.00",
+    "visit_group": "2f1b888d8c6049c28c9de3c62c1c4a61",
+    "paymentOption": "full",
+    "advanceAmount": null,
+    "balanceAmount": null
+   }
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate_group/",
+  "query": null,
+  "request": {
+   "booking_ids": [
+    3,
+    4
+   ],
+   "promo_code": "FULL"
+  },
+  "params": null,
+  "format": "json",
+  "status": 400,
+  "body": {
+   "status": false,
+   "message": "Value Error This code covers the whole amount, so it cannot be used when paying several bookings together. Pay the bookings one at a time",
+   "error": [
+    "This code covers the whole amount, so it cannot be used when paying several bookings together. Pay the bookings one at a time"
+   ]
+  },
+  "type": "application/json",
+  "cache": ""
+ },
+ {
+  "method": "POST",
+  "path": "/customers/payments/initiate_group/",
+  "query": null,
+  "request": {
+   "booking_ids": [
+    3,
+    4
+   ],
+   "promo_code": "SAVE10"
+  },
+  "params": null,
+  "format": "json",
+  "status": 201,
+  "body": {
+   "status": true,
+   "message": "Payment initiated. Complete payment using the returned order reference.",
+   "data": {
+    "order_id": 1,
+    "payment_ids": [
+     4,
+     5
+    ],
+    "gateway_order_id": "order_payment_order_1",
+    "razorpay_key_id": "rzp_test_TaGq9btpUPU0kf",
+    "amount": 360000,
+    "currency": "INR",
+    "promo_code": "SAVE10",
+    "discount_amount": "400.00",
+    "payable_amount": "3600.00",
+    "fully_covered_by_promo": false
    }
   },
   "type": "application/json",

@@ -9,6 +9,7 @@ from sunndari_apps.common.utils import Utils
 from sunndari_apps.common.dataclasses.request.get_all import GetAll
 from sunndari_apps.common.exceptions.validation_errors import ValidationErrors
 from sunndari_apps.authentication.models import User
+from sunndari_apps.artists.admin_alert import AdminOnboardingAlert
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.artists.models.pricing_package import PricingPackage
 from sunndari_apps.artists.models.availability_schedule import ArtistAvailabilitySchedule
@@ -128,7 +129,14 @@ class ArtistOnboardingView:
             missing = [STEP_LABELS[key] for key, done in steps.items() if not done and key in STEP_LABELS]
             if missing:
                 raise ValidationErrors(errors=[f'Incomplete: {label}' for label in missing])
+            # Only the first submission of a review round alerts the admin: a repeat call while the artist is already waiting, or a
+            # double tap, finds the submission time set. A rejection clears it, so a resubmission after one alerts again.
+            first_submission = ArtistProfile.objects.select_for_update().filter(
+                user_id=params.user_id, submitted_for_review_at__isnull=True,
+            ).exists()
             ArtistProfile.submit_for_review(user_id=params.user_id)
+            if first_submission:
+                AdminOnboardingAlert.queue(profile['artist_id'])
         return Response(
             status=status.HTTP_200_OK,
             data=Utils.success_response_data(message='Onboarding submitted for review')

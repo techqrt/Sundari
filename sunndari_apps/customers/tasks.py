@@ -6,6 +6,7 @@ from sunndari_apps.payments.models import Payment
 from sunndari_apps.artists.models.promo_code import PromoRedemption
 from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
 from sunndari_apps.notifications.utils import NotificationService
+from sunndari_apps.customers.visit_travel_fee import VisitTravelFee
 
 
 @shared_task
@@ -37,6 +38,7 @@ def cancel_stale_pending_bookings() -> int:
     for booking_id in stale_booking_ids:
         CustomerWallet.reverse_all_redemptions_for_booking(booking_id=booking_id)
         PromoRedemption.release_unpaid_for_booking(booking_id)
+        VisitTravelFee.hand_over(booking_id)
 
     return updated_count
 

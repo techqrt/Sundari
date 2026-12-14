@@ -85,7 +85,7 @@ class PromoCode(models.Model):
         mine = live.filter(artist_id=artist_id) if audience == 'artist' else live.filter(customer_id=customer_id)
         if mine.exists():
             raise ValueError(Constants.promo_already_used)
-        if promo.max_redemptions is not None and live.count() >= promo.max_redemptions:
+        if promo.max_redemptions is not None and PromoRedemption.count_uses(live) >= promo.max_redemptions:
             raise ValueError(Constants.promo_fully_redeemed)
         return promo
 
@@ -116,6 +116,12 @@ class PromoRedemption(models.Model):
         'payments.Payment', on_delete=models.CASCADE, related_name='promo_redemption', null=True, blank=True,
     )
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # A code used on a multi-booking checkout (/payments/initiate_group/) has one row per booking payment, each holding that booking's own
+    # share of the discount, and all pointing at the checkout's order: together they are ONE use of the code. Null for a use on a single
+    # payment, which is every use before this existed.
+    order = models.ForeignKey(
+        'payments.PaymentOrder', on_delete=models.CASCADE, related_name='promo_redemptions', null=True, blank=True,
+    )
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='reserved')
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
@@ -127,8 +133,10 @@ class PromoRedemption(models.Model):
                 fields=['promo', 'artist'], condition=models.Q(status__in=['reserved', 'redeemed']),
                 name='one_live_redemption_per_artist_per_promo',
             ),
+            # The rows of one checkout share a use, so only a use on a single payment (no order) is held to one row here. A checkout's
+            # single use is guarded by find_usable() under the code's write lock, which every payment start takes first.
             models.UniqueConstraint(
-                fields=['promo', 'customer'], condition=models.Q(status__in=['reserved', 'redeemed']),
+                fields=['promo', 'customer'], condition=models.Q(status__in=['reserved', 'redeemed'], order__isnull=True),
                 name='one_live_redemption_per_customer_per_promo',
             ),
             models.CheckConstraint(
@@ -209,6 +217,13 @@ class PromoRedemption(models.Model):
         }
 
     @staticmethod
+    def count_uses(redemptions) -> int:
+        """How many uses of the code these rows are: one per single payment, and one per multi-booking checkout however many bookings
+        it paid for."""
+        return (redemptions.filter(order__isnull=True).count()
+                + redemptions.filter(order__isnull=False).values('order_id').distinct().count())
+
+    @staticmethod
     def release_for_payment(payment_id: int) -> None:
         """The payment took no money (it failed, or its capture could not be applied): a reserved use is freed."""
         PromoRedemption.objects.filter(payment_id=payment_id, status='reserved').update(
@@ -229,10 +244,13 @@ class PromoRedemption(models.Model):
 
     @staticmethod
     def blocking_use_of_other_payment(redemption: 'PromoRedemption'):
-        """The live use of the same code by the same customer on a different payment, if any."""
-        return PromoRedemption.objects.filter(
+        """The live use of the same code by the same customer on a different payment (and a different checkout), if any."""
+        others = PromoRedemption.objects.filter(
             promo_id=redemption.promo_id, customer_id=redemption.customer_id, status__in=['reserved', 'redeemed'],
-        ).exclude(redemption_id=redemption.redemption_id).first()
+        ).exclude(redemption_id=redemption.redemption_id)
+        if redemption.order_id is not None:
+            others = others.exclude(order_id=redemption.order_id)      # the other bookings of the same checkout share this use
+        return others.first()
 
     @staticmethod
     def claim_for_payment(payment_id: int) -> None:

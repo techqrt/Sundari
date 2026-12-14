@@ -70,7 +70,6 @@ class CollectPromoExamples(PromoFixture, TestCase):
         c.get('/customers/bookings/get/', {'booking_id': b})
         # The code is used up: a second booking cannot use it again, but another code works.
         other = self.second_booking()
-        c.post('/customers/payments/initiate_group/', {'booking_ids': [b, other], 'promo_code': 'SAVE10'}, format='json')
         c.post('/customers/promo/validate/', {'booking_id': other, 'promo_code': 'SAVE10'}, format='json')
         c.get('/customers/promo/get_all/', {'booking_id': other})
         # A code that covers everything.
@@ -82,6 +81,11 @@ class CollectPromoExamples(PromoFixture, TestCase):
         c.get('/customers/bookings/get/', {'booking_id': b})                                # after the refund
         again = self.second_booking_at('15:00:00')
         c.post('/customers/promo/validate/', {'booking_id': again, 'promo_code': 'SAVE10'}, format='json')
+        third = self.second_booking_at('17:00:00')
+        self.code('FULL', 100)
+        # Several bookings in one checkout: a percent code works (the code is free again); one covering everything is refused.
+        c.post('/customers/payments/initiate_group/', {'booking_ids': [again, third], 'promo_code': 'FULL'}, format='json')
+        c.post('/customers/payments/initiate_group/', {'booking_ids': [again, third], 'promo_code': 'SAVE10'}, format='json')
 
     def second_booking_at(self, start):
         from sunndari_apps.customers.models import Booking

@@ -126,14 +126,17 @@ def initiate_card():
 
 
 def group_card():
-    group = find('POST', '/customers/payments/initiate_group/', 400, promo_code='SAVE10')
+    ok = find('POST', '/customers/payments/initiate_group/', 201, promo_code='SAVE10')
+    full = find('POST', '/customers/payments/initiate_group/', 400, promo_code='FULL')
     return G.card(
         'POST', '/customers/payments/initiate_group/',
-        'Accepts <code>promo_code</code> only to refuse it: a promo code cannot be used when several bookings are paid together yet. Do not offer the code field on the group checkout.',
+        'Accepts an optional <code>promo_code</code> (a percent code). The percent comes off each booking, so the group pays the services plus one travel fee minus the code\'s percent of that total. All the bookings together count as <b>one use</b> of the code. A code that covers the whole amount (100%) is refused for a group; the customer pays those bookings one at a time. A code cannot be combined with coins.',
         'Customer', 'changed',
-        G.before_now([('<code>promo_code</code> in the body', 'Not accepted', '<b>400</b> <em>Promo codes cannot be used when paying several bookings together yet</em>. Nothing is created'),
-                      ('A group payment without it', 'Works', 'The same')])
-        + G.req_sample(group, title='Request') + G.resp_sample(group, title='Response · 400', open_=True))
+        G.before_now([('<code>promo_code</code> in the body', 'Refused', 'Works. The response carries <code>promo_code</code>, <code>discount_amount</code>, <code>payable_amount</code> and <code>fully_covered_by_promo</code>, like the single payment'),
+                      ('A code covering 100%', 'Refused', '<b>400</b> <em>This code covers the whole amount, so it cannot be used when paying several bookings together. Pay the bookings one at a time</em>. Nothing is created'),
+                      ('Cancelling one booking of a paid group', 'n/a', 'Gives back only that booking\'s share; the code stays in use for the others. Cancelling all of them returns the code')])
+        + G.req_sample(ok, title='Request') + G.resp_sample(ok, title='Response · 201', open_=True)
+        + G.req_sample(full, title='Request · a code covering everything') + G.resp_sample(full, title='Response · 400'))
 
 
 def cancel_card():
@@ -207,7 +210,7 @@ def build():
         <tr><td>Who pays for it</td><td>The platform. The artist&#39;s commission and payout are worked out on the full price, so a promo never lowers what an artist earns.</td></tr>
         <tr><td>How often</td><td><b>Once per customer per code.</b> A code can also have a total limit and a start and end date. The use is given back if the booking is cancelled and refunded, or if the payment fails or is abandoned.</td></tr>
         <tr><td>Which codes are listed</td><td>An admin marks a code <em>show in app</em>. Other codes are not listed but work when typed.</td></tr>
-        <tr><td>Not allowed (this version)</td><td>A booking on the <b>20% advance</b> plan, a <b>group</b> checkout, a payment that also <b>redeems coins</b>, and a <b>part amount</b>. A booking that already has money paid on it cannot take a code either.</td></tr>
+        <tr><td>Not allowed (this version)</td><td>A booking on the <b>20% advance</b> plan, a code covering <b>100%</b> on a <b>group</b> checkout, a payment that also <b>redeems coins</b>, and a <b>part amount</b>. A booking that already has money paid on it cannot take a code either.</td></tr>
         <tr><td>A 100% code</td><td>Nothing is charged and no gateway order is made. The booking is paid immediately.</td></tr>
         <tr><td>Never below ₹1</td><td>A code that would leave less than ₹1 (but not nothing) to pay is refused for that booking: the gateway cannot charge it.</td></tr>
       </table></div>
@@ -225,7 +228,7 @@ def build():
       <h2>What the app does</h2>
       <ol class="check">
         <li><b>Send the whole booking.</b> With a code, send only <code>booking_id</code> and <code>promo_code</code>. Do not send <code>amount</code>, <code>payment_type</code> or <code>redemption_tier_id</code>: they are refused. If the customer has coins selected, ask them to choose coins or a code.</li>
-        <li><b>Hide the code field</b> on the group checkout and on a booking on the advance plan.</li>
+        <li><b>Hide the code field</b> on a booking on the advance plan. On the group checkout, show it and send <code>promo_code</code> along with <code>booking_ids</code>.</li>
         <li><b>Trust the initiate response.</b> The validate call is a preview. The discount can differ if the code ended, was used up or was used on another device between the two calls. Show the amounts from the response that creates the payment.</li>
         <li><b>Handle the 200.</b> The same code sent twice returns the open order with status 200. Treat it as the same payment, not an error.</li>
         <li><b>Changing the code.</b> If the customer changes or removes the code and pays again, just call initiate again: the earlier attempt is replaced and its code freed. Do not wait for the first order to expire.</li>
@@ -250,7 +253,7 @@ def build():
           <em>A promo code cannot be used together with coin redemption</em><br>
           <em>A promo code applies to the whole booking, so a part amount or another payment type cannot be chosen with it</em><br>
           <em>Promo codes cannot be used on a booking with the advance payment option yet</em><br>
-          <em>Promo codes cannot be used when paying several bookings together yet</em><br>
+          <em>This code covers the whole amount, so it cannot be used when paying several bookings together. Pay the bookings one at a time</em><br>
           <em>Booking not found</em> (not this customer&#39;s booking)<br>
           <em>A payment for this booking is already in progress; complete or wait for it before starting another</em> (a second request arrived while the first was still creating its order: wait a moment and retry)</td></tr>
         <tr><td>A late payment</td><td>If the customer pays an order that was already replaced, and the booking is still open, the payment is accepted and the code counts as used. If the booking is closed, or the code was used elsewhere in the meantime, the payment is refunded to the customer automatically.</td></tr>

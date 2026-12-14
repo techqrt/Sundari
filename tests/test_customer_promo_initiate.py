@@ -2,7 +2,7 @@
 promo_code). The server works the discount out again, under a lock, whatever the app showed; the cash charged is the booking's total
 minus the discount; the code is reserved for the payment (it is counted as used only when the payment is paid, which is the next
 task); the artist's commission and payout stay on the full price; a code that covers the whole booking completes with no
-gateway order; and the cases a promo is not allowed in (advance plan, a part amount, coins, group checkout) are refused."""
+gateway order; and the cases a promo is not allowed in (advance plan, a part amount, coins, a code covering a whole group) are refused."""
 from datetime import timedelta
 from decimal import Decimal
 
@@ -227,10 +227,11 @@ class InitiateWithPromoTest(PromoFixture, TestCase):
         self.refused(resp, Constants.booking_not_found)
         self.assertEqual(Payment.objects.count(), 0)
 
-    def test_a_group_checkout_with_a_code_is_refused(self):
+    def test_a_group_checkout_with_a_code_that_covers_everything_is_refused(self):
+        self.code('FREE100', 100)
         other = self.second_booking()
-        resp = self.client.post(GROUP, {'booking_ids': [self.booking_id, other], 'promo_code': 'SAVE10'}, format='json')
-        self.refused(resp, Constants.promo_not_in_group)
+        resp = self.client.post(GROUP, {'booking_ids': [self.booking_id, other], 'promo_code': 'FREE100'}, format='json')
+        self.refused(resp, Constants.promo_group_covers_all)
         self.assertEqual((Payment.objects.count(), PromoRedemption.objects.count()), (0, 0))
 
     def test_a_blank_code_means_no_code(self):
