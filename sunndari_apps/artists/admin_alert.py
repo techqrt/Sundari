@@ -11,6 +11,8 @@ from sunndari_apps.authentication.utils import send_admin_sms
 logger = logging.getLogger(__name__)
 
 CLAIM_SECONDS = 7 * 24 * 3600
+DEFAULT_TEMPLATE = ('Sunndari: Naye artist ne onboarding poori kar li hai. Artist: {name}, ID: {artist_id}. '
+                    'Kripya admin panel mein review karke approve karein. - Sunndari')
 
 
 class AdminOnboardingAlert:
@@ -48,7 +50,14 @@ class AdminOnboardingAlert:
         claim = f'admin-onboarding-alert:{profile.artist_id}:{profile.submitted_for_review_at.isoformat()}'
         if not cache.add(claim, 1, CLAIM_SECONDS):
             return 'already sent'
-        text = Configurations.sms_admin_onboarding_template.format(name=AdminOnboardingAlert._display_name(profile), artist_id=profile.artist_id)
+        values = {'name': AdminOnboardingAlert._display_name(profile), 'artist_id': profile.artist_id}
+        try:
+            text = Configurations.sms_admin_onboarding_template.format(**values)
+        except (KeyError, IndexError, ValueError):
+            # A typo in the server setting (an unknown or unbalanced {placeholder}) must not lose the alert: use the approved wording.
+            text = DEFAULT_TEMPLATE.format(**values)
+        if not text.strip():
+            text = DEFAULT_TEMPLATE.format(**values)
         try:
             send_admin_sms(phone, text)
         except Exception:

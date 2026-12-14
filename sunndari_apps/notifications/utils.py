@@ -23,10 +23,12 @@ class NotificationGateway:
     @staticmethod
     def send(user_id: int, title: str, message: str, data: dict = None) -> dict:
         from sunndari_apps.authentication.models import User
-        recipient = User.objects.filter(user_id=user_id).values('fcm_token', 'role').first() or {}
-        token = recipient.get('fcm_token')
+        recipient = User.objects.filter(user_id=user_id).values('fcm_token', 'role', 'is_active').first() or {}
+        token = (recipient.get('fcm_token') or '').strip()
         if not token:
             return {'success': False, 'message_id': None, 'reason': 'No device token registered'}
+        if recipient.get('is_active') is False:
+            return {'success': False, 'message_id': None, 'reason': 'The account is deactivated'}   # whoever holds that phone now is not this person
         # Which app the push is for (customer / artist / admin), taken from the recipient's own account, never from the caller,
         # so the app can route it and a push can never claim to be for the other app.
         data = {**(data or {}), 'role': recipient.get('role')}
