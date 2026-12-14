@@ -42,7 +42,7 @@ class VisitTravelFee:
     @staticmethod
     def hand_over(booking_id: int) -> bool:
         """Call after a booking was cancelled. If it carried the visit's travel fee, the fee goes to the next booking of the visit that is
-        still unpaid (pending, full payment, nothing settled): its total, platform fee and net amount follow. Returns whether a fee was
+        still unpaid (pending, full payment, nothing settled, no checkout open on it): its total, platform fee and net amount follow. Returns whether a fee was
         moved. Does nothing when the booking had no fee to hand over or when no sibling can take it (all paid, cancelled or advance)."""
         booking = Booking.objects.filter(booking_id=booking_id).first()
         if booking is None or not booking.visit_group or booking.travel_fee <= 0:
@@ -53,6 +53,10 @@ class VisitTravelFee:
             ).exclude(booking_id=booking_id).order_by('booking_id')
             for sibling in siblings:
                 if sibling.travel_fee > 0 or Payment.total_settled_for_booking(booking_id=sibling.booking_id) > 0:
+                    continue
+                # A checkout already open on the sibling was priced without the fee, and a paid payment settles the booking whatever
+                # its amount: raising the total now would let the booking be paid in full for less than it costs.
+                if Payment.objects.filter(booking_id=sibling.booking_id, status__name='pending').exists():
                     continue
                 total = sibling.total_amount + booking.travel_fee
                 platform_fee = round(total * sibling.commission_rate / 100, 2) if sibling.commission_rate is not None else sibling.platform_fee
