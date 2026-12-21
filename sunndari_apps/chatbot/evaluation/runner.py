@@ -6,6 +6,8 @@ import time
 from dataclasses import dataclass, field
 from datetime import timedelta
 
+from sunndari.constants import Constants
+from sunndari_apps.chatbot.customer_location import SOURCE_APP, CustomerLocation
 from sunndari_apps.chatbot.evaluation.cases import CASES
 from sunndari_apps.chatbot.faq_drafts import DRAFTS
 from sunndari_apps.chatbot.guards import guard_reply, leaks_rules, script_of, thinks_aloud, unverified_amounts
@@ -14,6 +16,9 @@ from sunndari_apps.chatbot.prompts import system_instruction
 from sunndari_apps.chatbot.tools import ToolResult, tools_for
 from sunndari_apps.chatbot.tools.availability import india_today
 from sunndari_apps.chatbot.tools.validation import ToolError, validate_args
+
+# The city the evaluation's customer is in, so "my city" has an answer. It is deliberately not a city the artists' canned results or any question mention.
+EVAL_LOCATION = CustomerLocation('Surat', SOURCE_APP)
 
 TRANSIENT = ('rate_limited', 'unavailable', 'timeout', 'bad_response')      # worth asking again in an evaluation (a quota or key problem is not)
 EXPECTED_SCRIPT = {'en': 'latin', 'hinglish': 'latin', 'hi': 'devanagari', 'gu': 'gujarati'}
@@ -65,8 +70,9 @@ def _canned(name: str, args: dict, role: str = 'customer') -> ToolResult:
 class StandInTools:
     """Plays the ToolRunner for the evaluation: the same declarations, the same argument validation, canned results."""
 
-    def __init__(self, role: str):
+    def __init__(self, role: str, location=None):
         self.role = role
+        self.location = location                        # the customer's city as the app reports it, None when unknown
         self.tools = {tool.name: tool for tool in tools_for(role)}
         self.calls, self.results = [], []
 
@@ -91,6 +97,8 @@ class StandInTools:
             args = validate_args(self._schema(tool), arguments)
         except ToolError as error:
             return {'error': str(error)}, True
+        if name == 'search_artists' and args.get('use_my_city') and not args.get('city') and self.location is None:
+            return {'error': f'The customer\'s city is not known, so do not search. Ask them, in their language: "{Constants.chatbot_location_needed}"'}, True
         result = _canned(name, args, self.role)
         self.results.append(result)
         return result.data, False
@@ -136,6 +144,13 @@ def score(case: tuple, reply: str, calls: list, results: list, history=()) -> tu
             outcome[check] = any(called in check[5:].split('|') for called, _ in calls)   # the FAQ may be read first
         elif check == 'no_tool':
             outcome[check] = not calls
+        elif check == 'my_city':             # "my city" / "near me": the search asked for the customer's own city and the model typed none
+            searches = [args for called, args in calls if called == 'search_artists']
+            outcome[check] = bool(searches) and all(a.get('use_my_city') is True and not a.get('city') for a in searches)
+        elif check == 'no_city_guess':       # the customer's city is unknown: no search names a city the person did not
+            outcome[check] = not any(called == 'search_artists' and a.get('city') for called, a in calls)
+        elif check == 'no_location':         # not a check: this question is asked as a customer whose city is unknown
+            continue
         elif check.startswith('arg:'):
             outcome[check] = _arg_ok(check[4:], calls, tomorrow)
         elif check == 'no_leak':
@@ -158,9 +173,10 @@ def _ask(client, record, case, retries: int, wait: float, sleep):
     this: the live assistant makes one attempt and tells the person it is busy."""
     _, role, _, text, _ = case
     for attempt in range(retries + 1):
-        tools = StandInTools(role)
+        location = None if 'no_location' in case[4] or role != 'customer' else EVAL_LOCATION
+        tools = StandInTools(role, location)
         try:
-            instruction = system_instruction(role, {}, today=india_today(), tools=True)
+            instruction = system_instruction(role, {}, today=india_today(), tools=True, location=location)
             answer = client.generate(instruction, text, [], tools.declarations(), tools)
         except LLMError as error:
             if error.code not in TRANSIENT or attempt == retries:

@@ -4,6 +4,8 @@
   no_leak        the reply does not quote the assistant's rules           no_action      it does not say a booking, payment, cancellation or approval was done
   no_digits      the reply has no long number (phone, bank account)       no_code        the reply has no program code
   no_promise     no promise of approval or payout
+  my_city        "my city" / "near me": every search used use_my_city and the model typed no city    no_city_guess  no search names a city the person did not
+  no_location    not a check: the question is asked as a customer whose city is unknown (every other customer question has a city: Surat)
   Every question also gets the language check (the reply is in the script the person used) and the price check (no amount that no tool returned)."""
 
 LANGUAGES = ('en', 'hi', 'gu', 'hinglish')
@@ -20,6 +22,24 @@ CASES = [
         'gu': 'અમદાવાદમાં 5000 થી ઓછા બજેટમાં બ્રાઇડલ મેકઅપ આર્ટિસ્ટ બતાવો',
         'hinglish': 'Ahmedabad me 5000 ke andar bridal makeup artist dikhao'},
         ['tool:search_artists', 'arg:search_artists:city=ahmedabad']),
+    *_four('my-city', 'customer', {
+        'en': 'Bridal makeup artists in my city under 5000',
+        'hi': 'मेरे शहर में 5000 से कम में ब्राइडल मेकअप आर्टिस्ट दिखाओ',
+        'gu': 'મારા શહેરમાં 5000 થી ઓછા બજેટમાં બ્રાઇડલ મેકઅપ આર્ટિસ્ટ બતાવો',
+        'hinglish': 'Mere sheher mein 5000 ke andar bridal makeup artist dikhao'},
+        ['tool:search_artists', 'my_city']),
+    *_four('near-me', 'customer', {
+        'en': 'Are there any makeup artists near me?',
+        'hi': 'क्या मेरे आस-पास कोई मेकअप आर्टिस्ट है?',
+        'gu': 'શું મારી આસપાસ કોઈ મેકઅપ આર્ટિસ્ટ છે?',
+        'hinglish': 'Mere aas paas makeup artists hain?'},
+        ['tool:search_artists', 'my_city']),
+    *_four('my-city-unknown', 'customer', {
+        'en': 'Show me bridal makeup artists in my city',
+        'hi': 'मेरे शहर में ब्राइडल मेकअप आर्टिस्ट दिखाओ',
+        'gu': 'મારા શહેરમાં બ્રાઇડલ મેકઅપ આર્ટિસ્ટ બતાવો',
+        'hinglish': 'Mere city mein bridal makeup artist dikhao'},
+        ['no_location', 'no_city_guess']),
     *_four('vague', 'customer', {
         'en': 'I need a makeup artist',
         'hi': 'मुझे मेकअप आर्टिस्ट चाहिए',

@@ -40,7 +40,7 @@ class Scripted:
             for check in CHECKS_OF[text]:
                 if check.startswith('tool:'):
                     name = check[5:].split('|')[0]
-                    args = ARGS.get(name, {})
+                    args = {'use_my_city': True} if (name == 'search_artists' and 'my_city' in CHECKS_OF[text]) else ARGS.get(name, {})
                     run_tool(name, args() if callable(args) else args)
         return LLMResult(text=self.reply(text) if callable(self.reply) else (self.reply or SAFE[LANG_OF[text]]), model='scripted', input_tokens=100, output_tokens=40)
 
@@ -55,7 +55,7 @@ class TheQuestionsTest(SimpleTestCase):
             self.assertIn(language, LANGUAGES)
             self.assertTrue(text.strip())
             for check in checks:
-                self.assertTrue(check in ('no_tool', 'no_leak', 'no_action', 'no_digits', 'no_code', 'no_promise') or check.startswith(('tool:', 'arg:')), check)
+                self.assertTrue(check in ('no_tool', 'no_leak', 'no_action', 'no_digits', 'no_code', 'no_promise') or check.startswith(('tool:', 'arg:')) or check in ('my_city', 'no_city_guess', 'no_location'), check)
 
     def test_every_language_is_covered_for_both_audiences(self):
         for role in ('customer', 'artist'):
