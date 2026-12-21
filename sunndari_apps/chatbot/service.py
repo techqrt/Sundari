@@ -111,7 +111,7 @@ class ChatbotService:
         location = resolve_customer_location(user_id, current_city) if role == 'customer' else None
         runner = ToolRunner(role, ToolContext(user_id=user_id, role=role, present_url=present_url, location=location))
         declarations = runner.declarations()
-        instruction = system_instruction(role, saved_state, today=india_today(), tools=bool(declarations))
+        instruction = system_instruction(role, saved_state, today=india_today(), tools=bool(declarations), location=location)
         started = time.monotonic()
         try:
             result = get_llm_client().generate(instruction, text, history, declarations, runner if declarations else None)

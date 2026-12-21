@@ -24,7 +24,7 @@ def _valid_names(model, **live) -> list:
 
 def _search_schema() -> dict:
     return {'type': 'object', 'properties': {
-        'city': {'type': 'string', 'maxLength': 100, 'description': 'City the artist works in, in English letters even if the person wrote it in another script, e.g. Ahmedabad (never अहमदाबाद or અમદાવાદ).'},
+        'city': {'type': 'string', 'maxLength': 100, 'description': 'City to search, written in English letters even if the person wrote it in another script. Use the city the person named; for "my city" or "near me" use the customer\'s current city from your instructions.'},
         'service': {'type': 'string', 'maxLength': 150, 'description': 'Exact name of a service or makeup type, e.g. "HD Makeup". If unsure of the name, ask for it without this and read the valid names from the error.'},
         'category': {'type': 'string', 'maxLength': 100, 'description': 'Exact name of a service category.'},
         'keyword': {'type': 'string', 'maxLength': 100, 'description': 'A word to look for in the artist name or bio.'},
