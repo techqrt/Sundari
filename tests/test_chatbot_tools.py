@@ -51,6 +51,8 @@ class ToolsBase(ArtistPageBase):
         _, _, self.other = make_artist(phone_number='+919400000011', name='Second Artist')
         ArtistProfile.objects.filter(pk=self.other.pk).update(city='Pune', avg_rating='3.80', total_reviews=4)
         self.pricey = make_package(self.other, sub_category=self.sub, price=3500, duration=90, name='Bridal Glam')
+        ArtistServiceArea.objects.create(artist=self.profile, city='Ahmedabad')       # city search follows the cities an artist serves
+        ArtistServiceArea.objects.create(artist=self.other, city='Pune')
 
     def ask(self, script, text='hello', client=None, url=SEND, **extra):
         fake = FakeLLM(script=script)
@@ -201,7 +203,7 @@ class SearchTest(ToolsBase):
         result, error = self.lookup('search_artists', {})
         self.assertFalse(error)
         self.assertEqual([a['artistId'] for a in result['artists']], [self.profile.artist_id, self.other.artist_id])      # best rating first
-        pune, _ = self.lookup('search_artists', {'city': 'pun'})
+        pune, _ = self.lookup('search_artists', {'city': 'Pune'})
         self.assertEqual([a['artistId'] for a in pune['artists']], [self.other.artist_id])
         cheap, _ = self.lookup('search_artists', {'max_price': 2500})
         self.assertEqual([a['artistId'] for a in cheap['artists']], [self.profile.artist_id])
@@ -276,7 +278,7 @@ class ArtistDetailTest(ToolsBase):
         result, error = self.lookup('get_artist', {'artist_id': self.profile.artist_id})
         self.assertFalse(error)
         self.assertEqual((result['city'], result['makeupTypes'], result['brands'], result['specialities'], result['serviceAreas'], result['startingPrice']),
-                         ('Ahmedabad', ['HD Makeup'], ['Huda', 'MAC'], [self.sub.name], ['Surat'], 2000.0))
+                         ('Ahmedabad', ['HD Makeup'], ['Huda', 'MAC'], [self.sub.name], ['Ahmedabad', 'Surat'], 2000.0))
         text = json.dumps(result)
         for private in ('userId', 'phone', 'email', 'instagram', 'publicSlug', 'http://', 'photoUrl', 'commission', 'approvalStatus'):
             self.assertNotIn(private, text)

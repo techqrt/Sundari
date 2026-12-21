@@ -16,7 +16,8 @@ class SearchArtistController:
     @extend_schema(
         description=(
             'Search approved, publicly visible artists (≥1 active package). '
-            'Filter by city, category/sub-category, price range, and minimum rating.'
+            'Filter by city, category/sub-category, price range, and minimum rating. The city filter returns artists who serve that '
+            'city (their active service areas), whatever city they registered in; an artist with no service area is not shown for a city search.'
         ),
         parameters=SearchArtistSerializer.get_parameters(),
         responses=SwaggerPage.response(response=ArtistSearchResponseGetAllSerializer),

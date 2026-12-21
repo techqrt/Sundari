@@ -29,7 +29,7 @@ class SearchArtistSerializer(serializers.Serializer):
     def get_parameters() -> list:
         params = SwaggerPage.get_all_parameters()
         params.append(OpenApiParameter(
-            name='city', description='Filter by artist city (partial match)',
+            name='city', description='Only artists who serve this city (their active service areas; the city they registered in does not matter). Whole city name, case ignored',
             required=False, type=OpenApiTypes.STR, location=OpenApiParameter.QUERY,
         ))
         params.append(OpenApiParameter(

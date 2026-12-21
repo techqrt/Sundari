@@ -1,6 +1,6 @@
 import json
 from django.core.paginator import Paginator
-from django.db.models import Min, Q
+from django.db.models import Exists, Min, OuterRef, Q
 from rest_framework import status
 from rest_framework.response import Response
 
@@ -8,6 +8,7 @@ from sunndari_apps.common.common import Common
 from sunndari_apps.common.utils import Utils
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.artists.models.pricing_package import PricingPackage
+from sunndari_apps.artists.models.service_area import ArtistServiceArea
 from sunndari_apps.core.models.service_category import ServiceCategory
 from sunndari_apps.core.models.service_sub_category import ServiceSubCategory
 from sunndari_apps.customers.serializers.response.get_all.search_artist import ArtistSearchResponseGetAllSerializer
@@ -37,8 +38,14 @@ class SearchArtistView:
             starting_price=Min('pricing_packages__price', filter=bookable),
         ).filter(starting_price__isnull=False)
 
-        if params.city:
-            qs = qs.filter(city__icontains=params.city)
+        if params.city and params.city.strip():
+            # The cities an artist serves decide who a customer sees, not the city they registered in: an Ahmedabad artist who
+            # travels to Vadodara shows up for Vadodara, and one who does not never does. Whole-city match, case ignored,
+            # exactly the rule Home Visit booking applies (ArtistServiceArea.find_for_city), so search and booking agree.
+            # An EXISTS subquery, so several areas can never repeat an artist or touch the starting price.
+            qs = qs.filter(Exists(ArtistServiceArea.objects.filter(
+                artist_id=OuterRef('artist_id'), is_active=True, city__iexact=params.city.strip(),
+            )))
         if params.min_rating is not None:
             qs = qs.filter(avg_rating__gte=params.min_rating)
         if params.min_price is not None:

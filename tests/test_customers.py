@@ -10,7 +10,7 @@ from tests.booking_address import address_for
 from tests.booking_paid import pay_response
 from sunndari_apps.authentication.utils import generate_jwt_token
 from sunndari_apps.artists.models import (
-    ArtistProfile, PricingPackage, ArtistLocationPreference, ArtistAvailabilitySchedule,
+    ArtistProfile, PricingPackage, ArtistLocationPreference, ArtistAvailabilitySchedule, ArtistServiceArea,
 )
 from sunndari_apps.core.models import (
     ServiceCategory, ServiceSubCategory, LocationType, ApprovalStatus, BookingStatus, PaymentStatus,
@@ -193,6 +193,8 @@ class SearchArtistTest(TestCase):
         profile2.city = 'Mumbai'
         profile2.save()
         make_package(profile2)
+        for profile, city in ((profile1, 'Faridabad'), (profile2, 'Mumbai')):
+            ArtistServiceArea.objects.create(artist=profile, city=city)
         resp = client.get(self.url, {'city': 'Faridabad'})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(len(resp.data['data']['data']), 1)
