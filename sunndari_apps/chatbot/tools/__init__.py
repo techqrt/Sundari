@@ -21,6 +21,7 @@ class ToolContext:
     user_id: int
     role: str
     present_url: str = None         # the address the app used, so photo links come back absolute
+    location: object = None         # the customer's CustomerLocation (city + where it came from), None when unknown; customers only
 
 
 @dataclass

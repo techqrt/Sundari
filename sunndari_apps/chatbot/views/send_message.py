@@ -20,7 +20,7 @@ class ChatbotView:
         if not User.objects.filter(user_id=params.user_id, role=role, is_active=True).exists():
             raise ValueError(Constants.user_not_found)
         try:
-            done = ChatbotService.send(params.user_id, role, params.message, params.conversation_id, params.client_message_id, params.present_url)
+            done = ChatbotService.send(params.user_id, role, params.message, params.conversation_id, params.client_message_id, params.present_url, params.current_city)
         except ChatbotRefused as refused:
             return Response(status=refused.status, data=Utils.error_response_data(message=refused.message, error=[refused.message]))
         asked, answer = done['asked'], done['answer']

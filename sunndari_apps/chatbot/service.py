@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from sunndari.config import Configurations
 from sunndari.constants import Constants
+from sunndari_apps.chatbot.customer_location import resolve_customer_location
 from sunndari_apps.chatbot.guards import guard_reply
 from sunndari_apps.chatbot.llm import LLMError, LLMUnavailable, get_llm_client
 from sunndari_apps.chatbot.models import ChatbotConversation, ChatbotMessage, ChatbotUsage
@@ -74,7 +75,8 @@ class ChatbotService:
         return earlier
 
     @staticmethod
-    def send(user_id: int, role: str, text: str, conversation_id: int = None, client_message_id: str = None, present_url: str = None) -> dict:
+    def send(user_id: int, role: str, text: str, conversation_id: int = None, client_message_id: str = None, present_url: str = None,
+             current_city: str = None) -> dict:
         if not Configurations.chatbot_enabled:
             raise ChatbotRefused(Constants.chatbot_unavailable, 503)
 
@@ -106,7 +108,8 @@ class ChatbotService:
         usage_id = ChatbotUsage.begin(user_id)
         history = ChatbotService.build_history(conversation_id, asked.message_id)
         saved_state = ChatbotConversation.get_state(conversation_id)
-        runner = ToolRunner(role, ToolContext(user_id=user_id, role=role, present_url=present_url))
+        location = resolve_customer_location(user_id, current_city) if role == 'customer' else None
+        runner = ToolRunner(role, ToolContext(user_id=user_id, role=role, present_url=present_url, location=location))
         declarations = runner.declarations()
         instruction = system_instruction(role, saved_state, today=india_today(), tools=bool(declarations))
         started = time.monotonic()

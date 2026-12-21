@@ -23,6 +23,7 @@ class CustomerChatbotController:
             'conversation; send the returned one to continue it (earlier messages of it are remembered). Send a client_message_id '
             '(any unique text, e.g. a UUID) with every message: sending the same one again returns the answer already given instead of asking again. '
             'The assistant answers in the language of the message. '
+            'Send current_city (optional) with every message: the city the customer selected in the app, or the one their phone\'s location resolved to. It is what "my city" and "near me" will mean; it is not remembered between messages, and a value that is not a plain city name is ignored. Without it the customer\'s default saved address city is used. '
             'The assistant can look things up for the signed-in person only and never changes anything: artists, packages, portfolios, availability, the customer\'s own bookings and approved how-it-works answers. Alongside its text it may return cards and actions built by the server (see the response). A price in the text is checked by the server against what the lookups returned; otherwise the text is replaced by a short apology. '
             '503 when the assistant is switched off, busy or out of budget (the message says which to show), '
             '429 at the daily or per-minute limit, 409 while the same client_message_id is still being answered.'
