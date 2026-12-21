@@ -44,13 +44,25 @@ def _faq(role: str, topic: str) -> dict:
     return {'topic': topic, 'answer': 'No approved information about that.'}
 
 
+def _search_result(artist: dict, args: dict) -> dict:
+    """The search result as the real tool shapes it: the profile city is `registeredCity` and, once a city was searched, a note says all of them serve it.
+    The artists are registered in a city other than the customer's, as an artist who serves another city is in real life."""
+    listed = [{k: v for k, v in a.items() if k != 'city'} | {'registeredCity': a['city']}
+              for a in (artist, {**artist, 'artistId': 2, 'name': 'Meera Patel', 'startingPrice': 3500})]
+    city = args.get('city') or ('the customer\'s city' if args.get('use_my_city') else None)
+    data = {'artists': listed, 'total': 2}
+    if city:
+        data['note'] = f'Every artist listed serves {city}. registeredCity is only where they signed up, not where the customer is or where they work.'
+    return data
+
+
 def _canned(name: str, args: dict, role: str = 'customer') -> ToolResult:
     """A fixed, plausible result for each tool: enough for the model to answer from, and with real prices so the price check can be scored."""
     artist = {'artistId': 1, 'name': 'Riya Shah', 'city': 'Ahmedabad', 'avgRating': 4.5, 'startingPrice': 2000, 'currency': 'INR'}
     booking = {'bookingId': 41, 'date': '2030-01-20', 'startTime': '10:00', 'status': 'Confirmed', 'package': 'Bridal Basic',
                'bookingTotal': 4000, 'sundariCommission': 600, 'yourEarning': 3400, 'stillToCollect': 0, 'currency': 'INR'}
     data = {
-        'search_artists': {'artists': [artist, {**artist, 'artistId': 2, 'name': 'Meera Patel', 'startingPrice': 3500}], 'total': 2},
+        'search_artists': _search_result(artist, args),
         'get_artist': {**artist, 'packages': [{'packageId': 3, 'name': 'Bridal Basic', 'price': 2000, 'durationMinutes': 120}]},
         'compare_packages': {'cheapestArtistId': 1, 'artists': [{'artistId': 1, 'lowestPrice': 2000}, {'artistId': 2, 'lowestPrice': 3500}]},
         'check_availability': {'date': args.get('date'), 'startTimes': ['10:00', '10:30', '14:00']},

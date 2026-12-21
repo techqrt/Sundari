@@ -78,9 +78,15 @@ def search_artists(ctx, args) -> ToolResult:
     # the customer may have moved by the next message, and the model must ask for their city again, not repeat an old one.
     filters = {key: value for key, value in {'city': None if my_city else city, 'useMyCity': True if my_city else None, 'service': service, 'category': category,
                                              'maxPrice': args.get('max_price'), 'minRating': args.get('min_rating')}.items() if value is not None}
-    data = {'currency': CURRENCY, 'artists': artists, 'shown': len(artists)}
+    # The model is shown each artist's profile city as registeredCity, never as "city": an artist registered in one city serves the searched one
+    # too (that is why they are listed), and a plain "city" made the model say an artist was in a place the customer is not. The app's card keeps city.
+    for_model = [{**{k: v for k, v in artist.items() if k != 'city'}, 'registeredCity': artist['city']} for artist in artists]
+    data = {'currency': CURRENCY, 'artists': for_model, 'shown': len(artists)}
     if city:
         data['searchedCity'] = city
+    if artists and city:
+        data['note'] = (f'Every artist listed serves {city}. registeredCity is only where they signed up, not where the customer is or where they work: '
+                        f'never name it as the customer\'s city or as a reason there are no artists in {city}.')
     if not artists:
         data['note'] = _nothing_found(city)
     return ToolResult(

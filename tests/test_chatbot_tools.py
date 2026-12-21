@@ -216,7 +216,7 @@ class SearchTest(ToolsBase):
 
     def test_the_model_sees_only_a_short_allow_list_of_fields(self):
         result, _ = self.lookup('search_artists', {})
-        self.assertEqual(set(result['artists'][0]), {'artistId', 'name', 'city', 'avgRating', 'totalReviews', 'startingPrice', 'yearsExperience', 'experienceRange'})
+        self.assertEqual(set(result['artists'][0]), {'artistId', 'name', 'registeredCity', 'avgRating', 'totalReviews', 'startingPrice', 'yearsExperience', 'experienceRange'})
         text = json.dumps(result)
         for private in ('bio', 'userId', 'phone', 'email', 'publicSlug', 'instagram'):
             self.assertNotIn(private, text)

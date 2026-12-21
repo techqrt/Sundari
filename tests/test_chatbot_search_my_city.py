@@ -162,3 +162,38 @@ class EndToEndTest(MyCityBase):
         conversation = first['conversationId']
         _, fake = self.ask([('search_artists', {'use_my_city': True})], 'and again', current_city='Surat', conversation_id=conversation)
         self.assertEqual(fake.tool_results[0][0]['searchedCity'], 'Surat')
+
+
+class RegisteredCityTest(MyCityBase):
+    """The model is shown an artist's profile city as registeredCity, with a note that every listed artist serves the searched city, so an artist
+    registered in Ahmedabad who serves Surat is never described as being somewhere the customer is not. The app's card keeps city."""
+
+    def test_the_model_gets_registered_city_and_never_a_plain_city_per_artist(self):
+        data, _ = self.my_city('Surat')
+        artist = data['artists'][0]
+        self.assertEqual(artist['registeredCity'], 'Ahmedabad')                  # registered in Ahmedabad, serves Surat
+        self.assertNotIn('city', artist)
+
+    def test_a_found_search_says_every_listed_artist_serves_the_searched_city(self):
+        data, _ = self.my_city('Surat')
+        self.assertIn('Every artist listed serves Surat', data['note'])
+        self.assertIn('registeredCity is only where they signed up', data['note'])
+        named, _ = self.lookup('search_artists', {'city': 'Pune'})
+        self.assertIn('Every artist listed serves Pune', named['note'])
+
+    def test_a_search_without_a_city_has_no_serves_note(self):
+        data, _ = self.lookup('search_artists', {})
+        self.assertNotIn('note', data)
+
+    def test_an_empty_search_keeps_its_own_note(self):
+        data, _ = self.my_city('Surat', max_price=1)
+        self.assertNotIn('Every artist listed serves', data['note'])
+        self.assertIn('in Surat', data['note'])
+
+    def test_the_apps_card_still_carries_city_for_each_artist(self):
+        runner = ToolRunner('customer', ToolContext(user_id=self.customer.user_id, role='customer', location=self.here('Surat')))
+        runner('search_artists', {'use_my_city': True})
+        cards, _, _ = runner.collected()
+        item = cards[0]['items'][0]
+        self.assertEqual(item['city'], 'Ahmedabad')
+        self.assertNotIn('registeredCity', item)
