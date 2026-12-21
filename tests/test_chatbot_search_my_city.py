@@ -59,11 +59,11 @@ class MyCitySearchTest(MyCityBase):
         data, _ = self.lookup('search_artists', {'use_my_city': True}, location=self.here('Surat', SOURCE_DEFAULT_ADDRESS))
         self.assertEqual(self.ids(data), [self.profile.pk])
 
-    def test_the_city_is_remembered_for_the_follow_up_as_the_one_searched(self):
+    def test_my_city_is_remembered_as_my_city_not_as_the_city_it_was(self):
         runner = ToolRunner('customer', ToolContext(user_id=self.customer.user_id, role='customer', location=self.here('Surat')))
         runner('search_artists', {'use_my_city': True, 'max_price': 5000})
         _, _, state = runner.collected()
-        self.assertEqual(state['lastSearch'], {'city': 'Surat', 'maxPrice': 5000.0})
+        self.assertEqual(state['lastSearch'], {'useMyCity': True, 'maxPrice': 5000.0})
 
     def test_without_the_flag_and_without_a_city_nothing_filters_by_city(self):
         data, _ = self.lookup('search_artists', {}, location=self.here('Surat'))

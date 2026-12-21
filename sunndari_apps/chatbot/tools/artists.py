@@ -58,7 +58,8 @@ def search_artists(ctx, args) -> ToolResult:
     if category and not ServiceCategory.live_ids_named(category):
         raise ToolError(f'There is no category called "{category}". Valid category names: {", ".join(_valid_names(ServiceCategory, is_active=True))}.')
     city = args.get('city')                                  # a city the person named wins over "my city"
-    if city is None and args.get('use_my_city'):
+    my_city = city is None and bool(args.get('use_my_city'))
+    if my_city:
         if ctx.location is None:
             raise ToolError(f'The customer\'s city is not known, so do not search. Ask them, in their language: "{Constants.chatbot_location_needed}"')
         city = ctx.location.city
@@ -73,7 +74,9 @@ def search_artists(ctx, args) -> ToolResult:
         'totalReviews': row.get('totalReviews'), 'startingPrice': number(row.get('startingPrice')),
         'yearsExperience': row.get('yearsExperience'), 'experienceRange': row.get('experienceRange'),
     } for row in rows]
-    filters = {key: value for key, value in {'city': city, 'service': service, 'category': category,
+    # What is remembered for the follow-up. A named city is kept by name. "My city" is kept as that fact, never as the city it happened to be:
+    # the customer may have moved by the next message, and the model must ask for their city again, not repeat an old one.
+    filters = {key: value for key, value in {'city': None if my_city else city, 'useMyCity': True if my_city else None, 'service': service, 'category': category,
                                              'maxPrice': args.get('max_price'), 'minRating': args.get('min_rating')}.items() if value is not None}
     data = {'currency': CURRENCY, 'artists': artists, 'shown': len(artists)}
     if city:
