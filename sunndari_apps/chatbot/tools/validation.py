@@ -47,6 +47,10 @@ def _coerce(name: str, value, spec: dict):
         return _bounded(name, int(number), spec)
     if kind == 'number':
         return _bounded(name, float(_number(name, value)), spec)
+    if kind == 'boolean':
+        if not isinstance(value, bool):
+            raise ToolError(f'{name} must be true or false.')
+        return value
     if kind == 'array':
         if not isinstance(value, list):
             raise ToolError(f'{name} must be a list.')

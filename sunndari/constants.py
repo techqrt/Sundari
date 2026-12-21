@@ -32,6 +32,7 @@ class Constants:
     chatbot_unavailable = 'The assistant is not available right now. Please try again later.'
     chatbot_busy = 'The assistant is busy right now. Please try again in a moment.'
     chatbot_daily_limit = 'You have reached the number of assistant messages allowed for today. Please try again tomorrow.'
+    chatbot_location_needed = 'Please select your city or share your location so I can find artists near you.'
     chatbot_conversation_not_found = 'Conversation not found'
     chatbot_in_progress = 'This message is already being answered. Please wait a moment.'
     chatbot_duplicate_conflict = 'This client_message_id was already used for a different message'

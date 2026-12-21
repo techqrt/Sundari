@@ -1,6 +1,8 @@
 """Finding artists and reading what is on an artist's public page. Both go through the customer app's own views, so only artists a
 customer may see, and only approved portfolio items, ever come back."""
 from sunndari.config import Configurations
+from sunndari.constants import Constants
+from sunndari_apps.artists.models.service_area import ArtistServiceArea
 from sunndari_apps.artists.models.portfolio import Portfolio
 from sunndari_apps.common.uploads import absolute_file_url
 from sunndari_apps.chatbot.tools import Tool, ToolResult
@@ -24,7 +26,8 @@ def _valid_names(model, **live) -> list:
 
 def _search_schema() -> dict:
     return {'type': 'object', 'properties': {
-        'city': {'type': 'string', 'maxLength': 100, 'description': 'City to search, written in English letters even if the person wrote it in another script. Use the city the person named; for "my city" or "near me" use the customer\'s current city from your instructions.'},
+        'city': {'type': 'string', 'maxLength': 100, 'description': 'A city the person named, written in English letters even if they wrote it in another script. A named city wins over use_my_city. Leave it out for "my city" or "near me".'},
+        'use_my_city': {'type': 'boolean', 'description': 'Set true when the person says "my city", "near me", "around me", "my area" or the same in another language and did not name a city. The system then searches the customer\'s own city; you never type it.'},
         'service': {'type': 'string', 'maxLength': 150, 'description': 'Exact name of a service or makeup type, e.g. "HD Makeup". If unsure of the name, ask for it without this and read the valid names from the error.'},
         'category': {'type': 'string', 'maxLength': 100, 'description': 'Exact name of a service category.'},
         'keyword': {'type': 'string', 'maxLength': 100, 'description': 'A word to look for in the artist name or bio.'},
@@ -36,6 +39,17 @@ def _search_schema() -> dict:
     }}
 
 
+def _nothing_found(city) -> str:
+    """What the model is told when a search finds no one: which city was searched, and what to offer first. The city is only changed
+    by the person, never by the assistant on its own."""
+    if not city:
+        return 'No artists match these filters. Say so, and offer to loosen one (service, budget or rating).'
+    served = ArtistServiceArea.objects.filter(is_active=True, city__iexact=city).exists()
+    reason = '' if served else f' No artist has {city} as a service area yet, so say Sundari has no artists there yet.'
+    return (f'No artists match these filters in {city}.{reason} Say so naming {city}. Offer first to loosen the budget, rating or service; '
+            f'suggest a different city only after that, and only as a question: never search another city on your own.')
+
+
 def search_artists(ctx, args) -> ToolResult:
     service, category = args.get('service'), args.get('category')
     live = ServiceSubCategory.live_filter()
@@ -43,9 +57,14 @@ def search_artists(ctx, args) -> ToolResult:
         raise ToolError(f'There is no service called "{service}". Valid service names: {", ".join(_valid_names(ServiceSubCategory, **live))}.')
     if category and not ServiceCategory.live_ids_named(category):
         raise ToolError(f'There is no category called "{category}". Valid category names: {", ".join(_valid_names(ServiceCategory, is_active=True))}.')
+    city = args.get('city')                                  # a city the person named wins over "my city"
+    if city is None and args.get('use_my_city'):
+        if ctx.location is None:
+            raise ToolError(f'The customer\'s city is not known, so do not search. Ask them, in their language: "{Constants.chatbot_location_needed}"')
+        city = ctx.location.city
     request = request_with(SearchArtistRequest(
         page_num=1, limit=Configurations.chatbot_search_results, sort_by=args.get('sort_by', 'rating'), sort_order=args.get('sort_order', 'desc'),
-        search_key=args.get('keyword', ''), city=args.get('city'), category_name=category, sub_category_name=service,
+        search_key=args.get('keyword', ''), city=city, category_name=category, sub_category_name=service,
         min_price=args.get('min_price'), max_price=args.get('max_price'), min_rating=args.get('min_rating'),
     ), ctx)
     rows = call_view(SearchArtistView().search_extract, request)['data']
@@ -54,11 +73,13 @@ def search_artists(ctx, args) -> ToolResult:
         'totalReviews': row.get('totalReviews'), 'startingPrice': number(row.get('startingPrice')),
         'yearsExperience': row.get('yearsExperience'), 'experienceRange': row.get('experienceRange'),
     } for row in rows]
-    filters = {key: value for key, value in {'city': args.get('city'), 'service': service, 'category': category,
+    filters = {key: value for key, value in {'city': city, 'service': service, 'category': category,
                                              'maxPrice': args.get('max_price'), 'minRating': args.get('min_rating')}.items() if value is not None}
     data = {'currency': CURRENCY, 'artists': artists, 'shown': len(artists)}
+    if city:
+        data['searchedCity'] = city
     if not artists:
-        data['note'] = 'No artists match these filters. Say so, and offer to loosen one (city, service, budget or rating).'
+        data['note'] = _nothing_found(city)
     return ToolResult(
         data=data, card={'type': 'artist_list', 'currency': CURRENCY, 'items': artists} if artists else None,
         state={'lastSearch': filters, 'artistIds': [a['artistId'] for a in artists]} if artists else {'lastSearch': filters},
