@@ -39,6 +39,16 @@ class SupportTicket(models.Model):
     def __str__(self):
         return f"Ticket #{self.ticket_id} ({self.status}) by User #{self.user_id}"
 
+    # What the customer or artist submitted never changes afterwards; only status and resolution_note do.
+    IMMUTABLE_FIELDS = ('user_id', 'issue_type', 'subject', 'description')
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding and self.pk:
+            stored = SupportTicket.objects.filter(pk=self.pk).values(*self.IMMUTABLE_FIELDS).first()
+            if stored and any(stored[field] != getattr(self, field) for field in self.IMMUTABLE_FIELDS):
+                raise ValueError('The details of a support ticket cannot be edited after it is submitted')
+        super().save(*args, **kwargs)
+
 
 def ticket_attachment_upload_path(instance, filename):
     extension = os.path.splitext(filename)[1].lower()
