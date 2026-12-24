@@ -34,14 +34,22 @@ class PaymentSettlementService:
     CUSTOMER_GONE = 'customer_gone'  # the customer deleted their account while this payment was on its way
     ARTIST_GONE = 'artist_gone'      # the artist deleted their account while this payment was on its way
     PROMO_UNAVAILABLE = 'promo_unavailable'  # its promo use was given to a payment that settled first: this one is refunded
+    COINS_RETURNED = 'coins_returned'  # the coins spent with this attempt were given back when a newer attempt replaced it: the cash is refunded
     UNAPPLIED = 'unapplied'          # already recorded as unapplied (a replay): nothing more to do
 
-    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE, CUSTOMER_GONE, PROMO_UNAVAILABLE)
+    REFUND_OUTCOMES = (OVERPAID, BOOKING_CLOSED, SLOT_TAKEN, ARTIST_GONE, CUSTOMER_GONE, PROMO_UNAVAILABLE, COINS_RETURNED)
 
     @staticmethod
     def _decide(payment: Payment, booking: Booking) -> str:
         if booking.status.name not in Booking.ACTIVE_STATUSES:
             return PaymentSettlementService.BOOKING_CLOSED
+        # An attempt whose coins were already given back (a newer attempt replaced it) must not also settle the booking when its
+        # cash turns up late: the customer would have the coins and the value both. Its cash is refunded instead.
+        from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
+        if CoinTransaction.objects.filter(
+            payment_id=payment.payment_id, transaction_type='REDEMPTION', reversals__isnull=False,
+        ).exists():
+            return PaymentSettlementService.COINS_RETURNED
         # A request nobody can accept any more (the artist's account is switched off) must not keep the customer's money:
         # it is refunded now, not left to wait for a booking time that will pass unanswered.
         if booking.status.name == 'pending' and not ArtistProfile.objects.filter(
@@ -81,6 +89,7 @@ class PaymentSettlementService:
             PaymentSettlementService.SLOT_TAKEN: Constants.payment_slot_taken,
             PaymentSettlementService.ARTIST_GONE: Constants.payment_artist_cannot_accept,
             PaymentSettlementService.PROMO_UNAVAILABLE: Constants.payment_promo_unavailable,
+            PaymentSettlementService.COINS_RETURNED: Constants.payment_coins_returned,
         }.get(outcome, Constants.payment_booking_closed)
 
     @staticmethod
@@ -89,6 +98,8 @@ class PaymentSettlementService:
             return 'Overpayment: captured by the gateway but exceeds the booking total; refund owed'
         if outcome == PaymentSettlementService.PROMO_UNAVAILABLE:
             return 'The promo code use was already taken by another payment before this one completed; refund owed'
+        if outcome == PaymentSettlementService.COINS_RETURNED:
+            return 'The coins spent with this attempt were returned when a newer attempt replaced it; the cash is refunded'
         if outcome == PaymentSettlementService.CUSTOMER_GONE:
             return 'The customer account was deleted before this payment was captured; refund owed'
         if outcome == PaymentSettlementService.ARTIST_GONE:
@@ -96,6 +107,17 @@ class PaymentSettlementService:
         if outcome == PaymentSettlementService.SLOT_TAKEN:
             return 'Time slot was taken by another booking before this payment completed; refund owed'
         return f"Booking was '{booking_status}' when the payment was captured; refund owed"
+
+    @staticmethod
+    def _return_coins(payment_id: int) -> None:
+        """A payment whose cash is being refunded did not settle its booking, so the coins spent with it go back too (once: a redemption
+        that was already reversed, for example by a cancellation, is skipped). Runs inside the caller's transaction."""
+        from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
+        from sunndari_apps.wallet.models.customer_wallet import CustomerWallet
+        for transaction_id in list(CoinTransaction.objects.filter(
+            payment_id=payment_id, transaction_type='REDEMPTION', reversals__isnull=True,
+        ).values_list('transaction_id', flat=True)):
+            CustomerWallet.reverse_redemption(redemption_transaction_id=transaction_id)
 
     @staticmethod
     def _apply_one(payment: Payment, booking: Booking, gateway_payment_id: str, paid_status_id: int, failed_status_id: int) -> str:
@@ -113,6 +135,7 @@ class PaymentSettlementService:
                 payment_id=payment.payment_id, gateway_payment_id=gateway_payment_id, status_id=failed_status_id,
                 failure_reason=PaymentSettlementService._reason(outcome, booking.status.name),
             )
+            PaymentSettlementService._return_coins(payment.payment_id)
             logger.warning(
                 'Captured payment %s (gateway %s) not applied to booking %s: %s',
                 payment.payment_id, gateway_payment_id, payment.booking_id, outcome,

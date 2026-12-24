@@ -80,6 +80,37 @@ class InitiatePaymentView:
             status='released', updated_at=timezone.now(),
         )
 
+    @staticmethod
+    def _void_superseded_attempts(booking_id: int, amount, payment_type: str, with_coins: bool) -> None:
+        """A new attempt replaces earlier ones that can no longer be completed, so they neither block it nor keep the customer's coins.
+          - An attempt that spent coins and was abandoned (older than the pending window, which is when it stops blocking anything) is
+            marked failed and its coins are given back. Its cash may still arrive late: settlement refunds that (COINS_RETURNED), so the
+            customer never ends up with the coins and the value both.
+          - When the new attempt uses coins, the customer's own earlier cash-only attempt for the same amount is marked failed: it took
+            no money and would otherwise block the coin payment for the whole pending window. If its cash does arrive, the usual
+            overpayment rule applies.
+        An attempt still being created, a group order and a promo attempt are left alone."""
+        window_start = timezone.now() - timedelta(minutes=Configurations.payment_pending_window_minutes)
+        with transaction.atomic():
+            Booking.objects.select_for_update().get(booking_id=booking_id)
+            for payment in Payment.objects.select_for_update().filter(booking_id=booking_id, status__name='pending', order__isnull=True):
+                if (payment.gateway_order_id or '').startswith('PENDING-') and payment.created_at >= timezone.now() - ORDER_CREATION_GRACE:
+                    continue
+                redemption_ids = list(CoinTransaction.objects.filter(
+                    payment_id=payment.payment_id, transaction_type='REDEMPTION', reversals__isnull=True,
+                ).values_list('transaction_id', flat=True))
+                if redemption_ids:
+                    if payment.created_at >= window_start:
+                        continue                                  # still open: the pending-window rule below answers it
+                    reason = 'Replaced by a newer attempt; its coins were returned'
+                elif with_coins and payment.amount == amount and payment.payment_type == payment_type:
+                    reason = 'Replaced by a payment with coins'
+                else:
+                    continue
+                InitiatePaymentView._release_promo_attempt(payment.payment_id, reason)
+                for transaction_id in redemption_ids:
+                    CustomerWallet.reverse_redemption(redemption_transaction_id=transaction_id)
+
     def _release_open_promo_attempts(self, booking_id: int) -> None:
         """The customer is paying without a promo code now: any earlier attempt on this booking that was holding a code is
         replaced, so its amount cannot block this payment and the code is not left reserved."""
@@ -254,6 +285,7 @@ class InitiatePaymentView:
         if promo_code:
             return self._initiate_with_promo(params, booking, promo_code, requested_amount, payment_type)
         self._release_open_promo_attempts(params.booking_id)
+        self._void_superseded_attempts(params.booking_id, amount, payment_type, with_coins=params.redemption_tier_id is not None)
 
         # Orders for this booking that were started recently and not yet paid or failed. A
         # double-tap or a retry must not create a second order for the same money: the same
