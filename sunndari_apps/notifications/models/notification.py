@@ -23,6 +23,7 @@ class Notification(models.Model):
         ('help_center_artist_message', 'Help Center — Artist Message'),
         ('help_center_admin_reply', 'Help Center — Admin Reply'),
         ('service_activated', 'New Service Available'),
+        ('artist_onboarding_completed', 'Artist Onboarding Completed'),
         ('generic', 'Generic'),
     ]
     DELIVERY_STATUS_CHOICES = [('pending', 'Pending'), ('sent', 'Sent'), ('failed', 'Failed')]

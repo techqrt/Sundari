@@ -190,9 +190,13 @@ if TESTING:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+from django.templatetags.static import static  # noqa: E402
+
 UNFOLD = {
     "SITE_TITLE": "SUNNDARI Admin",
     "SITE_HEADER": "SUNNDARI",
+    # The bell in the corner of every admin page: new artists waiting for approval (notifications/admin_bell.py).
+    "SCRIPTS": [lambda request: static('notifications/admin_bell.js')],
 }
 
 # Request rate limits (see common/throttles.py). The test runner gets limits no test will reach; the

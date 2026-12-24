@@ -10,6 +10,7 @@ from sunndari_apps.common.dataclasses.request.get_all import GetAll
 from sunndari_apps.common.exceptions.validation_errors import ValidationErrors
 from sunndari_apps.authentication.models import User
 from sunndari_apps.artists.admin_alert import AdminOnboardingAlert
+from sunndari_apps.artists.admin_notification import notify_admins_onboarding_completed
 from sunndari_apps.artists.models.artist_profile import ArtistProfile
 from sunndari_apps.artists.models.pricing_package import PricingPackage
 from sunndari_apps.artists.models.availability_schedule import ArtistAvailabilitySchedule
@@ -137,6 +138,7 @@ class ArtistOnboardingView:
             ArtistProfile.submit_for_review(user_id=params.user_id)
             if first_submission:
                 AdminOnboardingAlert.queue(profile['artist_id'])
+                notify_admins_onboarding_completed(profile['artist_id'])
         return Response(
             status=status.HTTP_200_OK,
             data=Utils.success_response_data(message='Onboarding submitted for review')

@@ -5,6 +5,8 @@ from django.conf.urls.static import static
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 urlpatterns = [
+    # Must come before admin.site.urls, which would otherwise answer every /admin/... path itself.
+    path('admin/notifications/bell/', include('sunndari_apps.notifications.admin_bell_urls')),
     path('admin/', admin.site.urls),
 
     # API Docs
