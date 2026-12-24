@@ -131,6 +131,7 @@ class Constants:
     # Wallet
     redemption_tier_not_found = 'Selected redemption tier is not available'
     redemption_exceeds_amount = 'Selected redemption tier exceeds the payable amount'
+    coins_not_spendable = 'Some of your coins cannot be spent right now. Please contact support.'
     wallet_busy_please_retry = 'Your wallet is currently busy processing another request. Please try again in a moment.'
 
     # Portfolio

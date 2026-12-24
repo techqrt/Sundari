@@ -3,6 +3,8 @@ from decimal import Decimal, ROUND_FLOOR
 from django.db import models, transaction
 from django.utils import timezone
 
+from sunndari.constants import Constants
+
 
 class CustomerWallet(models.Model):
     customer = models.OneToOneField(
@@ -26,6 +28,21 @@ class CustomerWallet(models.Model):
         return CustomerWallet.objects.filter(customer_id=customer_id).values(
             'customer_id', 'balance_coins', 'created_at', 'updated_at',
         ).first()
+
+    @staticmethod
+    def spendable_coins(customer_id: int) -> int:
+        """Coins this customer can actually spend right now: what is left in their unexpired batches, which is exactly what
+        debit() draws from. Normally the same as balance_coins; it is lower when part of the balance is expired but not yet
+        swept, or has no batch behind it. Anything that decides whether a redemption is possible must use this, not balance_coins."""
+        from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
+
+        total = CoinTransaction.objects.filter(
+            wallet_id=customer_id,
+            transaction_type__in=CoinTransaction.BATCH_TRANSACTION_TYPES,
+            remaining_coins__gt=0,
+            expires_at__gt=timezone.now(),
+        ).aggregate(total=models.Sum('remaining_coins'))['total']
+        return int(total or 0)
 
     @staticmethod
     def get_or_create_for_customer(customer_id: int) -> 'CustomerWallet':
@@ -123,8 +140,9 @@ class CustomerWallet(models.Model):
                 # have passed their expiry and the periodic sweep just hasn't caught up
                 # yet. Roll back (any batch decrements above are undone with this raise)
                 # rather than let the debit proceed against coins that are effectively
-                # already expired.
-                raise ValueError('Insufficient coin balance.')
+                # already expired. Its own message: the balance does cover the request, so "insufficient balance" would
+                # be untrue and would hide that the wallet needs attention.
+                raise ValueError(Constants.coins_not_spendable)
 
             wallet.balance_coins -= coins
             wallet.save()

@@ -29,8 +29,9 @@ class EligibleTiersView:
         if amount <= 0 or amount > remaining_due:
             raise ValueError(Constants.invalid_payment_amount)
 
+        # What debit() can really spend, never the stored balance alone: a tier is only offered if the payment would accept it.
         wallet = CustomerWallet.get(customer_id=params.user_id)
-        balance_coins = wallet['balance_coins'] if wallet else 0
+        balance_coins = min(wallet['balance_coins'], CustomerWallet.spendable_coins(params.user_id)) if wallet else 0
 
         # Same two guards initiate_extract enforces before accepting a redemption_tier_id
         # — a tier is only "eligible" here if it would actually be accepted there.
