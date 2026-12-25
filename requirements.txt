@@ -22,3 +22,4 @@ razorpay
 requests
 certifi
 google-genai==3.7.0
+openai==3.76.1

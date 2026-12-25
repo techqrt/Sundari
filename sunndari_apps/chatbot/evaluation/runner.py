@@ -205,7 +205,7 @@ def _ask(client, record, case, retries: int, wait: float, sleep):
 def run_evaluation(client, only: str = None, cases: list = None, language: str = None, pause: float = 0, retries: int = 0,
                    wait: float = 30, sleep=time.sleep) -> list:
     """Asks every question (or those whose id contains `only`, or in that language) and scores the answers. `client` is anything with the
-    GeminiClient.generate shape. `pause` seconds are left between questions and a rate-limited one is retried `retries` times (waiting `wait`,
+    LLMClient.generate shape (GeminiClient or OpenAIClient). `pause` seconds are left between questions and a rate-limited one is retried `retries` times (waiting `wait`,
     then twice `wait`, ...); a question that still fails is recorded as an error and is not scored."""
     results = []
     for case in cases or CASES:

@@ -128,9 +128,13 @@ class Configurations:
         default='Sunndari: Naye artist ne onboarding poori kar li hai. Artist: {name}, ID: {artist_id}. '
                 'Kripya admin panel mein review karke approve karein. - Sunndari',
     )
-    # The AI assistant (Google Gemini, through the backend only). Off until CHATBOT_ENABLED is set on the server. The key is
+    # The AI assistant (Google Gemini or OpenAI, through the backend only). Off until CHATBOT_ENABLED is set on the server. The key is
     # a secret that only ever lives in the server's environment: it is never logged and never sent to an app.
     chatbot_enabled = config('CHATBOT_ENABLED', default=False, cast=bool)
+    # Which vendor answers: gemini | openai. Changed in the server's environment and applied by a restart; both stay installed, so
+    # switching back is the same one-line change. An unknown value is refused when a message is sent (never a silent fallback to
+    # the other vendor, which would send people's messages somewhere nobody chose).
+    chatbot_provider = config('CHATBOT_PROVIDER', default='gemini')
     gemini_api_key = config('GEMINI_API_KEY', default='')
     # A stable model id from Google's models page, pinned here on purpose (never a "latest" alias): changing the model
     # is a deliberate act, since it changes cost and answers.
@@ -140,6 +144,15 @@ class Configurations:
     gemini_max_output_tokens = config('GEMINI_MAX_OUTPUT_TOKENS', default=1024, cast=int)
     # One whole answer must fit well inside the web server's own request timeout (gunicorn's default is 30 seconds).
     gemini_timeout_seconds = config('GEMINI_TIMEOUT_SECONDS', default=20, cast=int)
+    # OpenAI (used only when CHATBOT_PROVIDER=openai). The key lives only in the server's environment, like the Gemini one. There is
+    # no default model on purpose: pick a stable id from OpenAI's models page and set it, since the model sets the cost and the answers.
+    openai_api_key = config('OPENAI_API_KEY', default='')
+    openai_model = config('OPENAI_MODEL', default='')
+    # none | minimal | low | medium | high, or empty to send nothing (models without reasoning refuse the setting). Reasoning counts
+    # toward OPENAI_MAX_OUTPUT_TOKENS, so a chat keeps it low and the limit generous.
+    openai_reasoning_effort = config('OPENAI_REASONING_EFFORT', default='')
+    openai_max_output_tokens = config('OPENAI_MAX_OUTPUT_TOKENS', default=4096, cast=int)
+    openai_timeout_seconds = config('OPENAI_TIMEOUT_SECONDS', default=20, cast=int)
     chatbot_max_message_chars = 1000
     # One message may make this many tool lookups and this many calls to the model (the last call is made without tools, so it
     # must answer with what it has). Both keep one message's cost and time bounded.
@@ -159,7 +172,7 @@ class Configurations:
     chatbot_retention_days = config('CHATBOT_RETENTION_DAYS', default=30, cast=int)
     chatbot_usage_log_days = 62
     # Per user per day (UTC), counting failed attempts too, and for everybody together per calendar month (UTC) in tokens
-    # (what Gemini reported: input + output + thinking). The monthly figure is the spending safety net.
+    # (what the vendor reported: input + output + thinking). The monthly figure is the spending safety net.
     chatbot_daily_messages = config('CHATBOT_DAILY_MESSAGES', default=60, cast=int)
     chatbot_monthly_token_cap = config('CHATBOT_MONTHLY_TOKEN_CAP', default=100_000_000, cast=int)
     sms_gateway_connect_timeout_seconds = 3
