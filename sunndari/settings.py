@@ -3,7 +3,13 @@ from datetime import timedelta
 import os
 import sys
 from decouple import config
-from sunndari.config import Configurations
+
+# The test suite must never reach a real AI vendor, whatever the developer's .env holds. A real environment variable beats
+# .env, so these are fixed before the configuration is read: Gemini with a dummy key, OpenAI with none, the assistant off.
+if 'test' in sys.argv or 'pytest' in sys.modules:
+    os.environ.update({'CHATBOT_PROVIDER': 'gemini', 'GEMINI_API_KEY': 'test-key-not-real', 'OPENAI_API_KEY': '', 'CHATBOT_ENABLED': 'False'})
+
+from sunndari.config import Configurations  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
