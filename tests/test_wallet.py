@@ -785,6 +785,46 @@ class WalletBalanceEndpointTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data['data']['balanceCoins'], 1234)
 
+    def test_spendable_coins_equals_balance_for_a_healthy_wallet(self):
+        client, customer = make_customer(phone_number='+919000000583')
+        CustomerWallet.credit(customer_id=customer.user_id, coins=1234, transaction_type='CASHBACK')
+        data = client.get(self.url).data['data']
+        self.assertEqual((data['balanceCoins'], data['spendableCoins'], data['expiredCoins']), (1234, 1234, 0))
+
+    def test_spendable_coins_is_lower_when_part_of_the_balance_has_no_batch(self):
+        client, customer = make_customer(phone_number='+919000000584')
+        CustomerWallet.credit(customer_id=customer.user_id, coins=1234, transaction_type='CASHBACK')
+        CustomerWallet.objects.filter(customer_id=customer.user_id).update(balance_coins=5000)
+        data = client.get(self.url).data['data']
+        # Coins that never had a batch are not 'expired': they are simply not spendable.
+        self.assertEqual((data['balanceCoins'], data['spendableCoins'], data['expiredCoins']), (5000, 1234, 0))
+
+    def test_spendable_coins_ignores_an_expired_batch(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        client, customer = make_customer(phone_number='+919000000585')
+        row = CustomerWallet.credit(customer_id=customer.user_id, coins=700, transaction_type='CASHBACK')
+        CustomerWallet.credit(customer_id=customer.user_id, coins=300, transaction_type='CASHBACK')
+        type(row).objects.filter(pk=row.pk).update(expires_at=timezone.now() - timedelta(days=1))
+        data = client.get(self.url).data['data']
+        self.assertEqual((data['balanceCoins'], data['spendableCoins'], data['expiredCoins']), (1000, 300, 700))
+
+    def test_the_daily_sweep_moves_expired_coins_out_of_the_balance(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from sunndari_apps.wallet.tasks import expire_lapsed_coins
+        client, customer = make_customer(phone_number='+919000000588')
+        row = CustomerWallet.credit(customer_id=customer.user_id, coins=700, transaction_type='CASHBACK')
+        CustomerWallet.credit(customer_id=customer.user_id, coins=300, transaction_type='CASHBACK')
+        type(row).objects.filter(pk=row.pk).update(expires_at=timezone.now() - timedelta(days=1))
+        expire_lapsed_coins()
+        data = client.get(self.url).data['data']
+        self.assertEqual((data['balanceCoins'], data['spendableCoins'], data['expiredCoins']), (300, 300, 0))
+
+    def test_new_customer_has_zero_spendable_coins(self):
+        client, _ = make_customer(phone_number='+919000000586')
+        self.assertEqual(client.get(self.url).data['data']['spendableCoins'], 0)
+
     def test_unauthenticated_returns_401(self):
         from rest_framework.test import APIClient
         resp = APIClient().get(self.url)

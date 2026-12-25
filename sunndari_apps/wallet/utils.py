@@ -9,6 +9,8 @@ class WalletUtils:
         'wallet': {
             'customer_id': 'customerId',
             'balance_coins': 'balanceCoins',
+            'spendable_coins': 'spendableCoins',
+            'expired_coins': 'expiredCoins',
             'created_at': 'createdAt',
             'updated_at': 'updatedAt',
         },

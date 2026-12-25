@@ -26,6 +26,9 @@ class WalletView:
         # brand-new customer's balance is treated everywhere else in this feature.
         CustomerWallet.get_or_create_for_customer(customer_id=params.user_id)
         wallet = CustomerWallet.get(customer_id=params.user_id)
+        # Same rule as the tier list: never offer more than the batches can pay for.
+        wallet['spendable_coins'] = min(wallet['balance_coins'], CustomerWallet.spendable_coins(params.user_id))
+        wallet['expired_coins'] = CustomerWallet.expired_unswept_coins(params.user_id)
         utils = WalletUtils(entity='wallet', columns_required=[c for c in params.values.split(',') if c])
         data = json.loads(utils.mapper([wallet]))[0]
         return Response(

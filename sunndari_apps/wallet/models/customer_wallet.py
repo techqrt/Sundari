@@ -45,6 +45,20 @@ class CustomerWallet(models.Model):
         return int(total or 0)
 
     @staticmethod
+    def expired_unswept_coins(customer_id: int) -> int:
+        """Coins still counted in balance_coins whose batch has already lapsed: the daily expire_lapsed_coins job has not removed them yet.
+        Summed from the lapsed batches themselves, so coins that never had a batch are not called expired."""
+        from sunndari_apps.wallet.models.coin_transaction import CoinTransaction
+
+        total = CoinTransaction.objects.filter(
+            wallet_id=customer_id,
+            transaction_type__in=CoinTransaction.BATCH_TRANSACTION_TYPES,
+            remaining_coins__gt=0,
+            expires_at__lte=timezone.now(),
+        ).aggregate(total=models.Sum('remaining_coins'))['total']
+        return int(total or 0)
+
+    @staticmethod
     def get_or_create_for_customer(customer_id: int) -> 'CustomerWallet':
         wallet, _ = CustomerWallet.objects.get_or_create(customer_id=customer_id)
         return wallet
