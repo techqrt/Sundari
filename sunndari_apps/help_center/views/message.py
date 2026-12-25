@@ -50,9 +50,12 @@ class MessageView:
 
     @Common(response_handler=SupportMessageResponseSerializer).exception_handler
     def create_extract(self, params: CreateMessageRequest):
-        message = SupportChatService.send_customer_message(
-            customer_id=params.user_id, content=params.content, subject=params.subject,
-        )
+        if params.ticket_id:
+            message = SupportChatService.send_ticket_message(user_id=params.user_id, ticket_id=params.ticket_id, content=params.content)
+        else:
+            message = SupportChatService.send_customer_message(
+                customer_id=params.user_id, content=params.content, subject=params.subject,
+            )
         utils = HelpCenterUtils(entity='message')
         data = json.loads(utils.mapper([message]))[0]
         return Response(

@@ -15,6 +15,7 @@ from sunndari_apps.common.dataclasses.request.get_all import GetAll
 from sunndari_apps.authentication.models import User
 from sunndari_apps.customers.models.booking import Booking
 from sunndari_apps.help_center.models.ticket import SupportTicket, SupportTicketAttachment
+from sunndari_apps.help_center.services import SupportChatService
 from sunndari_apps.notifications.utils import NotificationService
 from sunndari.constants import Constants
 
@@ -31,6 +32,8 @@ def _ticket_dict(ticket: SupportTicket, with_user: bool = False) -> dict:
         'bookingId': ticket.booking_id,
         'status': ticket.status,
         'resolutionNote': ticket.resolution_note,
+        # The ticket's own conversation: read it with messages/get_all, write to it with messages/create (ticket_id). None for a ticket without one.
+        'conversationId': getattr(getattr(ticket, 'conversation', None), 'conversation_id', None),
         'attachments': [
             {'attachmentId': a.attachment_id, 'url': f'/help_center/tickets/attachment/?attachment_id={a.attachment_id}'}
             for a in ticket.attachments.all().order_by('attachment_id')
@@ -94,6 +97,10 @@ class TicketView:
             )
             for upload in files:
                 SupportTicketAttachment.objects.create(ticket=ticket, file=upload)
+            SupportChatService.open_ticket_thread(ticket)                    # its conversation, starting with what the user wrote
+        SupportChatService.notify_admins(
+            role=User.objects.filter(user_id=params.user_id).values_list('role', flat=True).first(), content=ticket.description,
+        )
         return Response(
             status=status.HTTP_201_CREATED,
             data=Utils.success_response_data(message='Ticket created', data={'ticket_id': ticket.ticket_id}),
@@ -110,7 +117,7 @@ class TicketView:
 
     @Common().exception_handler
     def get_all_extract(self, params: GetAll):
-        qs = _apply_filters(SupportTicket.objects.filter(user_id=params.user_id), params).prefetch_related('attachments')
+        qs = _apply_filters(SupportTicket.objects.filter(user_id=params.user_id), params).select_related('conversation').prefetch_related('attachments')
         order = 'created_at' if params.sort_order == 'asc' and params.sort_by else '-created_at'
         return _paginated([_ticket_dict(t) for t in qs.order_by(order, '-ticket_id')], params)
 
@@ -157,7 +164,7 @@ class AdminTicketView:
     @Common().exception_handler
     def get_all_extract(self, params: GetAll):
         require_admin(params.user_id)
-        qs = _apply_filters(SupportTicket.objects.select_related('user'), params).prefetch_related('attachments')
+        qs = _apply_filters(SupportTicket.objects.select_related('user', 'conversation'), params).prefetch_related('attachments')
         return _paginated([_ticket_dict(t, with_user=True) for t in qs.order_by('created_at', 'ticket_id')], params)
 
     @Common().exception_handler

@@ -5,3 +5,4 @@ from dataclasses import dataclass
 class CreateMessageRequest:
     content: str
     subject: str = None
+    ticket_id: int = None

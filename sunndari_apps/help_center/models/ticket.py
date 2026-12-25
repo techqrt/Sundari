@@ -48,6 +48,16 @@ class SupportTicket(models.Model):
             if stored and any(stored[field] != getattr(self, field) for field in self.IMMUTABLE_FIELDS):
                 raise ValueError('The details of a support ticket cannot be edited after it is submitted')
         super().save(*args, **kwargs)
+        self.sync_thread_status()
+
+    # The thread's status follows the ticket's, so the chat's own rules (a closed conversation takes no new message) hold for tickets too.
+    THREAD_STATUS = {'open': 'open', 'in_progress': 'running', 'resolved': 'running', 'closed': 'closed'}
+
+    def sync_thread_status(self) -> None:
+        from sunndari_apps.help_center.models.conversation import SupportConversation
+        SupportConversation.objects.filter(ticket_id=self.pk).update(
+            status=self.THREAD_STATUS[self.status], closed_at=timezone.now() if self.status == 'closed' else None,
+        )
 
 
 def ticket_attachment_upload_path(instance, filename):

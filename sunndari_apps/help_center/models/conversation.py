@@ -16,6 +16,11 @@ class SupportConversation(models.Model):
         on_delete=models.CASCADE,
         related_name='support_conversations',
     )
+    # Set on the thread of one support ticket (one thread per ticket); empty on the running help-center chat. A ticket's thread is
+    # never the customer's "open conversation": the running chat and the tickets stay separate.
+    ticket = models.OneToOneField(
+        'help_center.SupportTicket', on_delete=models.CASCADE, null=True, blank=True, related_name='conversation',
+    )
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
     subject = models.CharField(max_length=150, null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
@@ -47,7 +52,7 @@ class SupportConversation(models.Model):
     @staticmethod
     def get_open_for_customer(customer_id: int) -> dict:
         return SupportConversation.objects.filter(
-            customer_id=customer_id,
+            customer_id=customer_id, ticket__isnull=True,
         ).exclude(status='closed').order_by('-created_at').values(*SupportConversation.VALUES_FIELDS).first()
 
     @staticmethod
@@ -66,7 +71,7 @@ class SupportConversation(models.Model):
         sort_order: str = 'desc',
         search_key: str = '',
     ) -> list:
-        data = SupportConversation.objects.all()
+        data = SupportConversation.objects.filter(ticket__isnull=True)      # the running chats; ticket threads are read on their ticket
         if status:
             data = data.filter(status=status)
         if role:
