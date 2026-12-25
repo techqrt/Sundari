@@ -4,6 +4,8 @@ it), the customer's balance says one thing and what they can spend says another.
 
 It changes only `remaining_coins`. It never touches the balance and never writes a ledger row, and it refuses a wallet whose balance and
 ledger already disagree (those coins have no record, which is a decision for a person, not something to replay)."""
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
@@ -81,3 +83,35 @@ def reconcile_wallet(customer_id: int, apply: bool = False) -> dict:
 def spendable_report(customer_id: int) -> tuple:
     wallet = CustomerWallet.objects.filter(customer_id=customer_id).first()
     return (wallet.balance_coins if wallet else 0, CustomerWallet.spendable_coins(customer_id))
+
+
+def record_unexplained_coins(customer_id: int, expiry_days: int, apply: bool = False) -> dict:
+    """For a wallet whose balance is HIGHER than its ledger: writes the missing coins into the ledger as one ADJUSTMENT credit that is also
+    a spendable batch (expiring in `expiry_days`). The balance is not changed: the ledger is brought up to it. Refuses when the ledger is
+    higher than the balance (that would mean taking coins away), when the batches do not match the ledger first (run reconcile_wallet), or
+    when the wallet already agrees. Returns {'customer_id', 'status': 'ok' | 'recorded' | 'would_record' | 'skipped', 'reason', 'coins'}."""
+    result = {'customer_id': customer_id, 'status': 'ok', 'reason': '', 'coins': 0}
+    if expiry_days is None or expiry_days <= 0:
+        return {**result, 'status': 'skipped', 'reason': 'expiry days must be a positive number'}
+    with transaction.atomic():
+        wallet = CustomerWallet.objects.select_for_update().filter(customer_id=customer_id).first()
+        if wallet is None:
+            return {**result, 'status': 'skipped', 'reason': 'no wallet'}
+        ledger = CoinTransaction.objects.filter(wallet_id=customer_id).aggregate(total=Sum('coins'))['total'] or 0
+        gap = wallet.balance_coins - ledger
+        if gap == 0:
+            return {**result, 'reason': 'balance and ledger already agree'}
+        if gap < 0:
+            return {**result, 'status': 'skipped', 'coins': gap,
+                    'reason': f'the ledger ({ledger}) is higher than the balance ({wallet.balance_coins}); this command only adds missing coins'}
+        if CustomerWallet.spendable_coins(customer_id) != ledger:
+            return {**result, 'status': 'skipped', 'coins': gap,
+                    'reason': 'the batches do not match the ledger yet; run reconcile_wallet_batches for this wallet first'}
+        result['coins'] = gap
+        if not apply:
+            return {**result, 'status': 'would_record'}
+        CoinTransaction.objects.create(
+            wallet=wallet, transaction_type='ADJUSTMENT', coins=gap, balance_after=wallet.balance_coins,
+            remaining_coins=gap, expires_at=timezone.now() + timedelta(days=expiry_days),
+        )
+    return {**result, 'status': 'recorded'}
