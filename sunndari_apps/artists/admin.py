@@ -1,5 +1,4 @@
 from django.contrib import admin, messages
-from django.db import transaction
 from unfold.admin import ModelAdmin
 from sunndari_apps.artists.models import (
     ArtistProfile, ArtistServiceOffering, ArtistLocationPreference,
@@ -10,9 +9,9 @@ from sunndari_apps.artists.models import (
     PromoCode, CustomerPromoCode, PromoRedemption, ArtistRegistrationPayment,
 )
 from sunndari_apps.artists.approval_notice import notify_artist_approved
+from sunndari_apps.artists.portfolio_review import review_portfolio_items
 from sunndari_apps.common.admin_columns import related_column, preview_column
 from sunndari_apps.common.admin_private_files import PrivateFileAdminMixin
-from sunndari_apps.core.models.approval_status import ApprovalStatus
 
 ARTIST_SEARCH = ('artist__user__name', 'artist__user__phone_number', 'artist__display_name')
 
@@ -204,28 +203,18 @@ class PortfolioAdmin(PrivateFileAdminMixin, ModelAdmin):
         self._set_approval(request, queryset, 'rejected')
 
     def _set_approval(self, request, queryset, name: str) -> None:
-        """Records the review decision on each selected item and in the admin history. Items already in that state are
-        left alone, so a repeated click changes nothing. The artist is not notified and no file is touched."""
-        status = ApprovalStatus.objects.filter(name=name).first()
-        if status is None:
+        """Records the review decision on each selected item and in the admin history (see portfolio_review). Items already in that state
+        are left alone, so a repeated click changes nothing. The artist is not notified and no file is touched."""
+        items = list(queryset)
+        result = review_portfolio_items(items, name, log=lambda item, message: self.log_change(request, item, message))
+        if result.missing_status:
             self.message_user(request, f"The '{name}' approval status is missing; run the seed_core command.", level=messages.ERROR)
             return
-        items = list(queryset)
-        changed = [item for item in items if item.approval_status_id != status.status_id]
-        # A video still being processed (or that failed) cannot be watched, so it cannot be approved: it would go public
-        # unseen once processed.
-        unready = [item for item in changed if name == 'approved' and item.processing_status != 'ready']
-        changed = [item for item in changed if item not in unready]
-        with transaction.atomic():
-            for item in changed:
-                Portfolio.set_approval(item.portfolio_id, status.status_id)
-                self.log_change(request, item, f'Portfolio item {name}')
-        message = f'{len(changed)} portfolio item(s) {name}.'
-        already = len(items) - len(changed) - len(unready)
-        if already:
-            message += f' {already} already {name}, left unchanged.'
-        if unready:
-            message += f' {len(unready)} not ready to be viewed yet, not approved.'
+        message = f'{len(result.changed)} portfolio item(s) {name}.'
+        if result.already:
+            message += f' {result.already} already {name}, left unchanged.'
+        if result.unready:
+            message += f' {len(result.unready)} not ready to be viewed yet, not approved.'
         self.message_user(request, message)
 
 

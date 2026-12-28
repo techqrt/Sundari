@@ -1,0 +1,31 @@
+{% comment %}
+A copy of unfold's own unfold/helpers/navigation.html (django-unfold 0.104.1) with one addition: the link to the Centralized Approval
+Management page above the model list. It is a project-level template because unfold, listed first in INSTALLED_APPS, would win over an app's.
+When unfold is upgraded, compare this file with the new original.
+{% endcomment %}
+{% load i18n unfold %}
+
+<nav id="nav-sidebar-inner" class="bg-base-50 flex flex-col min-h-screen dark:text-font-default-dark dark:bg-base-950/20 {% element_classes 'navigation_inner' %}">
+    {% include "unfold/helpers/navigation_header.html" %}
+
+    {% include "unfold/helpers/search.html" %}
+
+    {% if perms.artists.view_artistprofile or perms.artists.view_artistdocument or perms.artists.view_portfolio or perms.artists.view_brandrequest %}
+        {% url 'admin_approvals' as approvals_url %}
+        <div class="px-6 mb-1">
+            <a href="{{ approvals_url }}" id="link-centralized-approvals"
+               class="flex items-center h-[38px] -mx-3 px-3 rounded-default truncate hover:text-primary-600 dark:hover:text-primary-500 {% if request.path == approvals_url %}bg-base-100 font-semibold text-primary-600 dark:bg-white/[.06] dark:text-primary-500 active{% endif %}">
+                <span class="material-symbols-outlined md-18 mr-3 w-[18px]">fact_check</span>
+                <span>Centralized Approval Management</span>
+            </a>
+        </div>
+    {% endif %}
+
+    {% if sidebar_navigation|length > 0 %}
+        {% include "unfold/helpers/app_list.html" with app_list=available_apps %}
+    {% else %}
+        {% include "admin/app_list.html" with app_list=available_apps show_changelinks=False %}
+    {% endif %}
+
+    {% include "unfold/helpers/navigation_user.html" %}
+</nav>

@@ -7,6 +7,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 urlpatterns = [
     # Must come before admin.site.urls, which would otherwise answer every /admin/... path itself.
     path('admin/notifications/bell/', include('sunndari_apps.notifications.admin_bell_urls')),
+    path('admin/approvals/', include('sunndari_apps.admin_panel.approvals_urls')),
     path('admin/', admin.site.urls),
 
     # API Docs

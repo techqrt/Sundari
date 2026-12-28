@@ -1,0 +1,117 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+{% if messages %}
+<ul class="mb-4 text-sm">
+  {% for message in messages %}<li class="mb-1 {% if message.tags == 'error' %}text-red-600{% else %}text-green-700{% endif %}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
+<section id="approval-summary" class="mb-6" aria-label="Summary of all approval requests">
+  <div class="flex flex-wrap gap-3 mb-3">
+    <a href="{% url 'admin_approvals' %}" class="block border border-base-200 rounded-default px-4 py-3 bg-white dark:bg-base-900 dark:border-base-800">
+      <div class="text-xs uppercase text-font-subtle-light dark:text-font-subtle-dark">Pending</div>
+      <div class="text-2xl font-semibold" id="count-pending">{{ summary.pending }}</div>
+    </a>
+    <a href="{% url 'admin_approvals' %}?status=approved" class="block border border-base-200 rounded-default px-4 py-3 bg-white dark:bg-base-900 dark:border-base-800">
+      <div class="text-xs uppercase text-font-subtle-light dark:text-font-subtle-dark">Approved</div>
+      <div class="text-2xl font-semibold" id="count-approved">{{ summary.approved }}</div>
+    </a>
+    <a href="{% url 'admin_approvals' %}?status=rejected" class="block border border-base-200 rounded-default px-4 py-3 bg-white dark:bg-base-900 dark:border-base-800">
+      <div class="text-xs uppercase text-font-subtle-light dark:text-font-subtle-dark">Rejected</div>
+      <div class="text-2xl font-semibold" id="count-rejected">{{ summary.rejected }}</div>
+    </a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="text-sm text-left">
+      <thead><tr><th class="pr-6 py-1">By type</th><th class="pr-6 py-1">Pending</th><th class="pr-6 py-1">Approved</th><th class="pr-6 py-1">Rejected</th></tr></thead>
+      <tbody>
+        {% for item in summary.types %}
+        <tr id="summary-{{ item.key }}">
+          <td class="pr-6 py-1">{{ item.label }}</td>
+          <td class="pr-6 py-1"><a class="font-medium" href="{% url 'admin_approvals' %}?type={{ item.key }}">{{ item.pending }}</a></td>
+          <td class="pr-6 py-1"><a href="{% url 'admin_approvals' %}?type={{ item.key }}&amp;status=approved">{{ item.approved }}</a></td>
+          <td class="pr-6 py-1"><a href="{% url 'admin_approvals' %}?type={{ item.key }}&amp;status=rejected">{{ item.rejected }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<form method="get" class="mb-4 flex flex-wrap items-end gap-3 text-sm" id="approval-filters">
+  <label class="flex flex-col gap-1">Type
+    <select name="type" class="border border-base-200 rounded-default px-2 py-1 dark:bg-base-900 dark:border-base-800">
+      <option value="">All types</option>
+      {% for key, label in types %}<option value="{{ key }}"{% if filters.type_key == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="flex flex-col gap-1">Status
+    <select name="status" class="border border-base-200 rounded-default px-2 py-1 dark:bg-base-900 dark:border-base-800">
+      {% for value in statuses %}<option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ value|title }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="flex flex-col gap-1">Submitted from
+    <input type="date" name="date_from" value="{{ filters.date_from|date:'Y-m-d' }}" class="border border-base-200 rounded-default px-2 py-1 dark:bg-base-900 dark:border-base-800">
+  </label>
+  <label class="flex flex-col gap-1">to
+    <input type="date" name="date_to" value="{{ filters.date_to|date:'Y-m-d' }}" class="border border-base-200 rounded-default px-2 py-1 dark:bg-base-900 dark:border-base-800">
+  </label>
+  <label class="flex flex-col gap-1">Search
+    <input type="search" name="q" value="{{ filters.q }}" maxlength="100" placeholder="Artist name, phone, text or record ID" class="border border-base-200 rounded-default px-2 py-1 w-64 dark:bg-base-900 dark:border-base-800">
+  </label>
+  <button type="submit" class="font-medium px-3 py-1 rounded-default bg-primary-600 text-white">Filter</button>
+  <a href="{% url 'admin_approvals' %}" class="font-medium px-2 py-1">Reset</a>
+</form>
+{% for note in filters.notes %}<p class="mb-2 text-sm text-red-600">{{ note }}</p>{% endfor %}
+<div class="mb-4 text-sm text-font-subtle-light dark:text-font-subtle-dark">
+  {{ total }} record{{ total|pluralize }} shown. Open a record to review it, or decide the pending ones here.
+</div>
+<div class="overflow-x-auto border border-base-200 rounded-default bg-white dark:bg-base-900 dark:border-base-800">
+  <table class="w-full text-left text-sm">
+    <thead>
+      <tr class="border-b border-base-200 dark:border-base-800">
+        <th class="px-3 py-2">Type</th><th class="px-3 py-2">ID</th><th class="px-3 py-2">Artist</th><th class="px-3 py-2">Details</th>
+        <th class="px-3 py-2">Submitted</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="border-b border-base-200 dark:border-base-800">
+        <td class="px-3 py-2">{{ row.type_label }}</td>
+        <td class="px-3 py-2">{{ row.record_id }}</td>
+        <td class="px-3 py-2">{{ row.artist_name }}</td>
+        <td class="px-3 py-2">{{ row.title }}</td>
+        <td class="px-3 py-2">{{ row.submitted_at|date:"d M Y, H:i" }}</td>
+        <td class="px-3 py-2">{{ row.status }}</td>
+        <td class="px-3 py-2">
+          <a class="text-primary-600 dark:text-primary-500 font-medium" href="{{ row.detail_url }}">View</a>
+          {% if row.type_key in decidable and row.status == 'Pending' %}
+          {% if row.type_key in approvable %}
+          <form method="post" action="{% url 'admin_approvals_decide' row.type_key row.record_id 'approve' %}" class="inline-block ml-3">
+            {% include "admin_panel/_filters_hidden.html" %}
+            <button type="submit" class="font-medium text-green-700">Approve</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{% url 'admin_approvals_decide' row.type_key row.record_id 'reject' %}" class="inline-flex items-center gap-1 ml-3">
+            {% include "admin_panel/_filters_hidden.html" %}
+            {% if row.type_key in takes_note %}<input type="text" name="note" maxlength="{% for key, limit in note_limits.items %}{% if key == row.type_key %}{{ limit }}{% endif %}{% endfor %}" {% if row.type_key in reason_required %}required placeholder="Reason (required)"{% else %}placeholder="Reason (optional)"{% endif %} class="border border-base-200 rounded-default px-2 py-1 text-xs w-36 dark:bg-base-900 dark:border-base-800">{% endif %}
+            <button type="submit" class="font-medium text-red-600">Reject</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-3 py-6 text-center">{% if filters.status == 'pending' and not filters.q and not filters.type_key and not filters.date_from and not filters.date_to %}Nothing is waiting for approval.{% else %}Nothing matches these filters.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pages > 1 %}
+<div class="mt-4 flex items-center gap-4 text-sm">
+  {% if has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page|add:'-1' }}" class="font-medium">&larr; Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page|add:'1' }}" class="font-medium">Next &rarr;</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -123,7 +123,8 @@ ROOT_URLCONF = 'sunndari.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # One admin template that must win over django-unfold's own: the sidebar link to the approvals page.
+        'DIRS': [BASE_DIR / 'sunndari_apps' / 'admin_panel' / 'override_templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
